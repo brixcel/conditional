@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Techniques: Recursion, Dynamic Programming, Greedy, Backtracking - DSA Visualizer</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <main class="page-container tq-page" id="main-content">
+        <header class="page-header">
+            <div class="badge">Algorithm Techniques &bull; Recursion, DP, Greedy, Backtracking</div>
+            <h1 class="page-title">Algorithm Techniques Visualization</h1>
+            <p class="page-desc">
+                Four ways to design an algorithm, each shown on small problems that really run:
+                <strong>recursion</strong> (a call stack that grows and unwinds), <strong>dynamic programming</strong>
+                (remember answers to subproblems), <strong>greedy</strong> (take the best-looking choice and never look back)
+                and <strong>backtracking</strong> (try a choice, undo it when it fails). Pick a demo, set its input and step
+                through every call, cell, choice and undo the code recorded.
+            </p>
+        </header>
+
+        <div class="concept-card">
+            <h2 class="concept-title" id="techName">Factorial (recursive)</h2>
+            <p class="concept-body" id="techSummary"></p>
+            <div class="concept-props" id="techProps"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Choose a Technique &amp; Input</h2>
+            </div>
+
+            <form class="control-section" id="runForm" novalidate>
+                <div class="control-section-title">1. Technique and Demo</div>
+                <div class="controls-row">
+                    <div class="field">
+                        <label class="field-label" for="demoSelect">Technique demo</label>
+                        <select id="demoSelect">
+                            <optgroup label="Recursion">
+                                <option value="factorial" selected>Factorial</option>
+                                <option value="fibonacciNaive">Fibonacci (naive recursion)</option>
+                                <option value="towerOfHanoi">Tower of Hanoi</option>
+                            </optgroup>
+                            <optgroup label="Dynamic Programming">
+                                <option value="fibonacciMemo">Fibonacci (memoized, top-down)</option>
+                                <option value="fibonacciTable">Fibonacci (bottom-up table)</option>
+                                <option value="knapsack01">0/1 Knapsack</option>
+                                <option value="lcs">Longest Common Subsequence</option>
+                            </optgroup>
+                            <optgroup label="Greedy">
+                                <option value="coinChange">Coin Change (greedy)</option>
+                                <option value="activitySelection">Activity Selection</option>
+                            </optgroup>
+                            <optgroup label="Backtracking">
+                                <option value="nQueens">N-Queens</option>
+                                <option value="subsetSum">Subset Sum</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-section-title mt-sm" id="inputsHeading">2. Input</div>
+
+                <div class="controls-row tq-inputs" id="in-factorial" data-demo="factorial">
+                    <div class="field">
+                        <label class="field-label" for="factN">n <span class="tq-limit"></span></label>
+                        <input type="text" id="factN" class="input-sm" inputmode="numeric" autocomplete="off" value="5">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-fibonacciNaive" data-demo="fibonacciNaive" hidden>
+                    <div class="field">
+                        <label class="field-label" for="fibNaiveN">n <span class="tq-limit"></span></label>
+                        <input type="text" id="fibNaiveN" class="input-sm" inputmode="numeric" autocomplete="off" value="5">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-towerOfHanoi" data-demo="towerOfHanoi" hidden>
+                    <div class="field">
+                        <label class="field-label" for="hanoiN">Number of discs <span class="tq-limit"></span></label>
+                        <input type="text" id="hanoiN" class="input-sm" inputmode="numeric" autocomplete="off" value="3">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-fibonacciMemo" data-demo="fibonacciMemo" hidden>
+                    <div class="field">
+                        <label class="field-label" for="memoN">n <span class="tq-limit"></span></label>
+                        <input type="text" id="memoN" class="input-sm" inputmode="numeric" autocomplete="off" value="6">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-fibonacciTable" data-demo="fibonacciTable" hidden>
+                    <div class="field">
+                        <label class="field-label" for="tableN">n <span class="tq-limit"></span></label>
+                        <input type="text" id="tableN" class="input-sm" inputmode="numeric" autocomplete="off" value="8">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-knapsack01" data-demo="knapsack01" hidden>
+                    <div class="field field-grow">
+                        <label class="field-label" for="ksWeights">Item weights <span class="tq-limit"></span></label>
+                        <input type="text" id="ksWeights" autocomplete="off" spellcheck="false" value="1, 3, 4, 5">
+                    </div>
+                    <div class="field field-grow">
+                        <label class="field-label" for="ksValues">Item values, same order <span class="tq-limit"></span></label>
+                        <input type="text" id="ksValues" autocomplete="off" spellcheck="false" value="1, 4, 5, 7">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="ksCap">Capacity W <span class="tq-limit"></span></label>
+                        <input type="text" id="ksCap" class="input-sm" inputmode="numeric" autocomplete="off" value="7">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-lcs" data-demo="lcs" hidden>
+                    <div class="field">
+                        <label class="field-label" for="lcsA">First string a <span class="tq-limit"></span></label>
+                        <input type="text" id="lcsA" class="input-md" autocomplete="off" spellcheck="false" value="abcbdab">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="lcsB">Second string b <span class="tq-limit"></span></label>
+                        <input type="text" id="lcsB" class="input-md" autocomplete="off" spellcheck="false" value="bdcaba">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-coinChange" data-demo="coinChange" hidden>
+                    <div class="field field-grow">
+                        <label class="field-label" for="coinValues">Coin values <span class="tq-limit"></span></label>
+                        <input type="text" id="coinValues" autocomplete="off" spellcheck="false" value="1, 3, 4">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="coinAmount">Amount <span class="tq-limit"></span></label>
+                        <input type="text" id="coinAmount" class="input-sm" inputmode="numeric" autocomplete="off" value="6">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-activitySelection" data-demo="activitySelection" hidden>
+                    <div class="field field-grow">
+                        <label class="field-label" for="actList">Activities as start-end pairs <span class="tq-limit"></span></label>
+                        <input type="text" id="actList" autocomplete="off" spellcheck="false" value="1-4, 3-5, 0-6, 5-7, 3-9, 5-9, 6-10, 8-11">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-nQueens" data-demo="nQueens" hidden>
+                    <div class="field">
+                        <label class="field-label" for="queensN">Board size n <span class="tq-limit"></span></label>
+                        <input type="text" id="queensN" class="input-sm" inputmode="numeric" autocomplete="off" value="4">
+                    </div>
+                </div>
+                <div class="controls-row tq-inputs" id="in-subsetSum" data-demo="subsetSum" hidden>
+                    <div class="field field-grow">
+                        <label class="field-label" for="ssNums">Numbers <span class="tq-limit"></span></label>
+                        <input type="text" id="ssNums" autocomplete="off" spellcheck="false" value="3, 34, 4, 12, 5, 2">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="ssTarget">Target <span class="tq-limit"></span></label>
+                        <input type="text" id="ssTarget" class="input-sm" inputmode="numeric" autocomplete="off" value="9">
+                    </div>
+                </div>
+
+                <p class="concept-body tq-hint" id="inputHint"></p>
+
+                <div class="controls-row mt-sm">
+                    <button type="submit" class="btn" id="runBtn">Run</button>
+                    <button type="button" class="btn btn-secondary" id="defaultsBtn">Default input</button>
+                </div>
+            </form>
+
+            <div id="techError" class="alert-banner alert-live bst-live" role="alert"></div>
+            <div id="techStatus" class="alert-banner alert-live bst-live"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" id="playerTitle">Step-by-Step Execution</h2>
+                <span class="step-counter" id="stepCounter" aria-live="off">Step 0 / 0</span>
+            </div>
+
+            <div class="player-controls" role="group" aria-label="Playback controls">
+                <button type="button" class="btn btn-secondary" id="resetBtn" title="First step (Home)"><span><span aria-hidden="true">&#x23EE;</span> Reset</span></button>
+                <button type="button" class="btn btn-secondary" id="stepBackBtn" title="Previous step (&larr;)"><span><span aria-hidden="true">&#x25C0;</span> Back</span></button>
+                <button type="button" class="btn" id="playBtn" title="Play / pause (Space)"><span><span aria-hidden="true" id="playIcon">&#x25B6;</span> <span id="playLabel">Play</span></span></button>
+                <button type="button" class="btn btn-secondary" id="stepFwdBtn" title="Next step (&rarr;)"><span>Step <span aria-hidden="true">&#x25B6;</span></span></button>
+                <div class="field field-inline">
+                    <label class="field-label" for="speedSelect">Speed</label>
+                    <select id="speedSelect">
+                        <option value="0.5">0.5&times;</option>
+                        <option value="1" selected>1&times;</option>
+                        <option value="2">2&times;</option>
+                        <option value="4">4&times;</option>
+                    </select>
+                </div>
+            </div>
+
+            <label for="progress" class="visually-hidden">Execution step</label>
+            <input type="range" class="player-progress" id="progress" min="0" max="0" value="0">
+
+            <!-- Tower of Hanoi pegs -->
+            <div class="viz-stage tq-panel" id="panelHanoi" hidden>
+                <span class="viz-stage-label" id="hanoiLabel">Pegs A, B, C (disc number = size)</span>
+                <svg id="hanoiSvg" class="tq-svg-fluid tq-hanoi" role="img" aria-labelledby="hanoiSvgTitle" aria-describedby="hanoiSvgDesc">
+                    <title id="hanoiSvgTitle">Tower of Hanoi pegs</title>
+                    <desc id="hanoiSvgDesc">Discs on each peg.</desc>
+                </svg>
+                <p class="tq-readout mono" id="hanoiReadout"></p>
+                <div class="bar-legend">
+                    <span><i class="sw sw-select"></i> Disc just moved (dotted, &#x25B2; marker)</span>
+                    <span><i class="sw tq-sw-disc"></i> Other discs</span>
+                </div>
+            </div>
+
+            <!-- Recursion: call stack (top first) -->
+            <div class="viz-stage tq-panel tq-stage-left" id="panelStack" hidden>
+                <span class="viz-stage-label" id="stackLabel">Call Stack (top = running call)</span>
+                <ol id="stackList" class="tq-stack hp-scroll-region" aria-labelledby="stackLabel" tabindex="0"></ol>
+            </div>
+
+            <!-- Recursion: call tree (SVG) -->
+            <div class="viz-stage tq-panel" id="panelTree" hidden>
+                <span class="viz-stage-label" id="treeLabel">Call Tree (number = argument, below = returned value)</span>
+                <div id="treeStage" class="scroll-box scroll-box-clean hp-scroll-region" role="region" aria-labelledby="treeLabel" tabindex="0">
+                    <svg id="treeSvg" class="hp-svg tq-tree-svg" role="img" aria-labelledby="treeSvgTitle" aria-describedby="treeSvgDesc">
+                        <title id="treeSvgTitle">Call tree</title>
+                        <desc id="treeSvgDesc">Every call made so far.</desc>
+                    </svg>
+                </div>
+                <div class="bar-legend">
+                    <span><i class="sw sw-compare"></i> Running call (dashed ring, &#x25B6;)</span>
+                    <span><i class="sw sw-select"></i> Waiting on the stack (dotted ring)</span>
+                    <span><i class="sw sw-sorted"></i> Returned (solid ring, = value)</span>
+                    <span id="repeatLegend"><i class="sw tq-sw-repeat"></i> &#x21BB;k = k-th time this argument is computed</span>
+                </div>
+            </div>
+
+            <!-- Naive Fibonacci: times computed per argument -->
+            <div class="viz-stage tq-panel tq-stage-left" id="panelCounts" hidden>
+                <span class="viz-stage-label" id="countsLabel">Times Computed per Argument (so far)</span>
+                <div class="table-wrap hp-scroll-region tq-table-wrap" role="region" aria-labelledby="countsLabel" tabindex="0">
+                    <table class="cx-table tq-counts">
+                        <thead>
+                            <tr>
+                                <th scope="col">Call</th>
+                                <th scope="col">Times computed</th>
+                                <th scope="col">Repeated?</th>
+                            </tr>
+                        </thead>
+                        <tbody id="countsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DP: 1-D strip -->
+            <div class="viz-stage tq-panel tq-stage-left" id="panelStrip" hidden>
+                <span class="viz-stage-label" id="stripLabel">Table</span>
+                <div class="table-wrap hp-scroll-region tq-table-wrap" role="region" aria-labelledby="stripLabel" tabindex="0">
+                    <table class="tq-grid" id="stripTable">
+                        <caption class="tq-caption" id="stripCaption"></caption>
+                    </table>
+                </div>
+                <div class="bar-legend">
+                    <span><i class="sw sw-compare"></i> &#x25CF; Current cell (dashed)</span>
+                    <span><i class="sw sw-select"></i> &#x25CB; Source cell read (dotted)</span>
+                    <span><i class="sw tq-sw-empty"></i> &middot; Not filled yet</span>
+                </div>
+            </div>
+
+            <!-- DP: 2-D grid -->
+            <div class="viz-stage tq-panel tq-stage-left" id="panelGrid" hidden>
+                <span class="viz-stage-label" id="gridLabel">DP Table</span>
+                <div class="table-wrap hp-scroll-region tq-table-wrap" role="region" aria-labelledby="gridLabel" tabindex="0">
+                    <table class="tq-grid" id="gridTable">
+                        <caption class="tq-caption" id="gridCaption"></caption>
+                    </table>
+                </div>
+                <div class="bar-legend" id="gridLegend">
+                    <span><i class="sw sw-compare"></i> &#x25CF; Current cell (dashed)</span>
+                    <span><i class="sw sw-select"></i> &#x25CB; Source cell (dotted)</span>
+                    <span><i class="sw sw-sorted"></i> &#x25C6; Traceback path (solid)</span>
+                    <span class="tq-legend-ks">&#x2713; take &middot; &#x2717; skip &middot; &#x2298; too heavy</span>
+                    <span class="tq-legend-lcs">= letters match &middot; &ne; no match</span>
+                </div>
+                <ul class="tq-items" id="gridExtra"></ul>
+            </div>
+
+            <!-- Greedy: coin change -->
+            <div class="viz-stage tq-panel tq-stage-left" id="panelCoins" hidden>
+                <span class="viz-stage-label" id="coinsLabel">Coins, Largest First</span>
+                <ol class="tq-chips" id="coinList" aria-labelledby="coinsLabel"></ol>
+                <p class="tq-readout mono" id="coinReadout"></p>
+                <div class="tq-subhead" id="takenLabel">Coins taken by greedy</div>
+                <ol class="tq-chips" id="takenList" aria-labelledby="takenLabel"></ol>
+                <div class="alert-banner tq-verdict" id="coinVerdict" hidden></div>
+                <div class="grid-2 tq-compare" id="coinCompare" hidden>
+                    <div>
+                        <div class="tq-subhead" id="greedyColLabel">Greedy</div>
+                        <ol class="tq-chips" id="greedyCol" aria-labelledby="greedyColLabel"></ol>
+                    </div>
+                    <div>
+                        <div class="tq-subhead" id="optimalColLabel">Optimal</div>
+                        <ol class="tq-chips" id="optimalCol" aria-labelledby="optimalColLabel"></ol>
+                    </div>
+                </div>
+                <div class="bar-legend">
+                    <span><i class="sw sw-compare"></i> &#x25B6; Coin being tried (dashed)</span>
+                    <span><i class="sw sw-sorted"></i> &times;k = taken k times (solid)</span>
+                    <span><i class="sw tq-sw-empty"></i> Not tried yet</span>
+                </div>
+            </div>
+
+            <!-- Greedy: activity selection timeline -->
+            <div class="viz-stage tq-panel" id="panelActivities" hidden>
+                <span class="viz-stage-label" id="actLabel">Activities Sorted by Finish Time</span>
+                <div id="actStage" class="scroll-box scroll-box-clean hp-scroll-region" role="region" aria-labelledby="actLabel" tabindex="0">
+                    <svg id="actSvg" class="tq-act-svg" role="img" aria-labelledby="actSvgTitle" aria-describedby="actSvgDesc">
+                        <title id="actSvgTitle">Activity timeline</title>
+                        <desc id="actSvgDesc">Activities in finish order.</desc>
+                    </svg>
+                </div>
+                <div class="bar-legend">
+                    <span><i class="sw sw-compare"></i> &#x25B6; Considering (dashed)</span>
+                    <span><i class="sw sw-sorted"></i> &#x2713; Selected (solid)</span>
+                    <span><i class="sw sw-swap"></i> &#x2717; Rejected, overlaps (faded, dash-dot)</span>
+                    <span><i class="sw tq-sw-empty"></i> Pending</span>
+                    <span><i class="sw tq-sw-line"></i> lastEnd marker (dashed line)</span>
+                </div>
+            </div>
+
+            <!-- Backtracking: N-Queens board -->
+            <div class="viz-stage tq-panel" id="panelQueens" hidden>
+                <span class="viz-stage-label" id="queensLabel">Board (rows top to bottom)</span>
+                <div class="table-wrap hp-scroll-region tq-table-wrap" role="region" aria-labelledby="queensLabel" tabindex="0">
+                    <table class="tq-board" id="queensBoard">
+                        <caption class="tq-caption" id="queensCaption"></caption>
+                    </table>
+                </div>
+                <p class="tq-readout" id="queensNote"></p>
+                <div class="bar-legend">
+                    <span><i class="sw sw-sorted"></i> &#x265B; Queen</span>
+                    <span><i class="sw sw-select"></i> &#x265B; Just placed, safe (dotted)</span>
+                    <span><i class="sw sw-swap"></i> &#x2717; Square attacked (bands)</span>
+                    <span><i class="sw sw-compare"></i> &#x265B;! Attacking queen and &bull; its line (dashed)</span>
+                    <span><i class="sw tq-sw-empty"></i> &#x21B6; Queen removed (backtrack)</span>
+                </div>
+            </div>
+
+            <!-- Backtracking: subset sum include/exclude tree -->
+            <div class="viz-stage tq-panel" id="panelSubset" hidden>
+                <span class="viz-stage-label" id="subsetLabel">Include / Exclude Tree (node = running sum)</span>
+                <p class="tq-readout mono" id="subsetReadout"></p>
+                <div id="subsetStage" class="scroll-box scroll-box-clean hp-scroll-region" role="region" aria-labelledby="subsetLabel" tabindex="0">
+                    <svg id="subsetSvg" class="hp-svg tq-tree-svg" role="img" aria-labelledby="subsetSvgTitle" aria-describedby="subsetSvgDesc">
+                        <title id="subsetSvgTitle">Subset sum search tree</title>
+                        <desc id="subsetSvgDesc">Every include or exclude choice made so far.</desc>
+                    </svg>
+                </div>
+                <div class="bar-legend">
+                    <span><i class="sw sw-compare"></i> &#x25B6; Current node (dashed)</span>
+                    <span><i class="sw sw-select"></i> Current path (dotted)</span>
+                    <span><i class="sw sw-sorted"></i> &#x2713; Found the target</span>
+                    <span><i class="sw sw-swap"></i> &#x2702; Pruned: over the target</span>
+                    <span><i class="sw tq-sw-empty"></i> &#x2298; Dead end &middot; &#x2717; both choices failed</span>
+                    <span>+x = include x &middot; &minus;x = exclude x</span>
+                </div>
+            </div>
+
+            <p class="step-message" id="stepMessage" aria-live="polite"></p>
+
+            <div class="grid-2 algo-detail">
+                <div>
+                    <div class="control-section-title" id="codeHeading">Pseudocode</div>
+                    <ol class="pseudocode hp-scroll-region" id="pseudocode" aria-labelledby="codeHeading" tabindex="0"></ol>
+                </div>
+                <div>
+                    <div class="control-section-title" id="statHeading">Counters</div>
+                    <div class="state-monitor stat-grid" id="statGrid" role="group" aria-labelledby="statHeading"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Technique Complexity</h2>
+            <div class="table-wrap hp-scroll-region" role="region" aria-label="Algorithm technique complexity table" tabindex="0">
+                <table class="cx-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Technique</th>
+                            <th scope="col">Algorithm</th>
+                            <th scope="col">Best</th>
+                            <th scope="col">Average</th>
+                            <th scope="col">Worst</th>
+                            <th scope="col">Space</th>
+                            <th scope="col">Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cxTable"></tbody>
+                </table>
+            </div>
+            <p class="concept-body table-note">
+                Keyboard shortcuts when focus is outside an input, control, or scroll region: <kbd>Space</kbd> play/pause,
+                <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> step, <kbd>Home</kbd> reset.
+            </p>
+            <div class="grid-2">
+                <div class="check">
+                    <h2>Recursion</h2>
+                    <p>A function solves a problem by calling itself on a smaller version until it reaches a base case it can answer directly. Each pending call keeps a frame on the call stack, so memory grows with the depth of the recursion, and answers are combined as the frames return.</p>
+                </div>
+                <div class="check">
+                    <h2>Dynamic Programming</h2>
+                    <p>When the same subproblems come up again and again, solve each one once and store the answer: top-down with a memo, or bottom-up by filling a table in an order where every cell's inputs are already known. Naive Fibonacci's exponential call tree becomes a single pass.</p>
+                </div>
+                <div class="check">
+                    <h2>Greedy</h2>
+                    <p>Make the choice that looks best right now and never undo it. It is fast and simple, but only correct when the problem has the greedy-choice property: earliest-finish activity selection always is, while largest-coin-first change is optimal for some coin systems and wrong for others.</p>
+                </div>
+                <div class="check">
+                    <h2>Backtracking</h2>
+                    <p>Build a solution one choice at a time, depth first. As soon as a partial solution breaks a rule (an attacked square, a sum over the target), undo the last choice and try the next one, so whole branches of the search tree are never explored.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="shared.js"></script>
+    <script type="module" src="src/pages/techniques-page.js"></script>
+</body>
+</html>
