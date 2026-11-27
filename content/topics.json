@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "topics": [
+    { "id": "stack", "title": "Stack (LIFO)", "page": "stack.html", "category": "Linear Structures" },
+    { "id": "regular-queue", "title": "Regular Queue (FIFO)", "page": "regular-queue.html", "category": "Linear Structures" },
+    { "id": "circular-queue", "title": "Circular Queue", "page": "circular-queue.html", "category": "Linear Structures" },
+    { "id": "priority-queue", "title": "Priority Queue", "page": "priority-queue.html", "category": "Linear Structures" },
+    { "id": "singly-linked-list", "title": "Singly Linked List", "page": "singly-linked-list.html", "category": "Linked Lists" },
+    { "id": "doubly-linked-list", "title": "Doubly Linked List", "page": "doubly-linked-list.html", "category": "Linked Lists" },
+    { "id": "circular-linked-list", "title": "Circular Linked List", "page": "circular-linked-list.html", "category": "Linked Lists" },
+    { "id": "avl-tree", "title": "AVL Tree (Self-Balancing)", "page": "avl-tree.html", "category": "Tree Structures" },
+    { "id": "heap", "title": "Binary Heap (Min / Max)", "page": "heap.html", "category": "Tree Structures" },
+    { "id": "bst", "title": "Binary Search Tree (BST)", "page": "bst.html", "category": "Tree Structures" },
+    { "id": "trie", "title": "Trie (Prefix Tree)", "page": "trie.html", "category": "Tree Structures" },
+    { "id": "red-black-tree", "title": "Red-Black Tree", "page": "red-black-tree.html", "category": "Tree Structures" },
+    { "id": "hash-table", "title": "Hash Table", "page": "hash-table.html", "category": "Hashing" },
+    { "id": "graph", "title": "Graph Representation", "page": "graph.html", "category": "Graphs" },
+    { "id": "dsu", "title": "Disjoint Set Union (DSU)", "page": "dsu.html", "category": "Advanced Structures" },
+    { "id": "fenwick-tree", "title": "Fenwick Tree (BIT)", "page": "fenwick-tree.html", "category": "Advanced Structures" },
+    { "id": "segment-tree", "title": "Segment Tree", "page": "segment-tree.html", "category": "Advanced Structures" },
+    { "id": "sorting", "title": "Sorting Algorithms", "page": "sorting.html", "category": "Algorithms" },
+    { "id": "searching", "title": "Searching Algorithms", "page": "searching.html", "category": "Algorithms" }
+  ]
+}
