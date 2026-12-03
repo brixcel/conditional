@@ -1,0 +1,293 @@
+{
+  "id": "techniques",
+  "title": "Algorithm Techniques",
+  "topic": "techniques",
+  "description": "Recursion, dynamic programming, greedy algorithms, and backtracking — call traces, DP tables, greedy counterexamples, pruning, and complexities on techniques.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "techniques-001",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "How many disc moves does the recursive Tower of Hanoi algorithm make to move n = 4 discs from peg A to peg C?",
+      "answer": "15",
+      "hint": "Moving n discs takes T(n) = 2·T(n − 1) + 1 moves, starting from T(1) = 1.",
+      "explanation": "Moving n discs takes 2ⁿ − 1 moves: first move the top 3 discs to peg B (7 moves), move disc 4 to peg C (1 move), then move the 3 discs from B onto C (7 moves), giving 7 + 1 + 7 = 15 moves (2⁴ − 1 = 15). Answering 16 computes 2⁴ and forgets to subtract 1; answering 7 is the move count for n = 3 discs (the default on techniques.html).",
+      "tags": [
+        "recursion",
+        "tower-of-hanoi",
+        "trace"
+      ],
+      "page": "On techniques.html: choose Tower of Hanoi, set Number of discs to 4, press Run, and read Moves."
+    },
+    {
+      "id": "techniques-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "Greedy Coin Change (always picking the largest coin that still fits) is guaranteed to use the fewest possible coins for every set of coin denominations.",
+      "answer": false,
+      "explanation": "Greedy coin change is optimal for canonical coin systems such as [1, 5, 10, 25], but it can fail on arbitrary denominations: for coins [1, 3, 4] and amount 6, greedy picks 4 + 1 + 1 (3 coins) while the DP optimum is 3 + 3 (2 coins). Answering True overgeneralizes from familiar US-style coin systems to all coin sets.",
+      "tags": [
+        "greedy",
+        "coin-change",
+        "counterexample"
+      ],
+      "page": "On techniques.html: choose Coin Change (greedy) with the default coins 1, 3, 4 and amount 6, then compare Greedy vs Optimal."
+    },
+    {
+      "id": "techniques-003",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the worst-case time complexity of computing fib(n) with top-down memoization or a bottom-up DP table?",
+      "choices": [
+        "O(n)",
+        "O(1)",
+        "O(log n)",
+        "O(φⁿ)"
+      ],
+      "answer": "O(n)",
+      "explanation": "Both memoized top-down Fibonacci (2n − 1 calls for n ≥ 1) and the bottom-up table (n + 1 cell writes) compute each subproblem fib(0)..fib(n) at most once in O(1) work each, giving O(n) total time. O(φⁿ) (roughly O(1.618ⁿ)) is the exponential complexity of naive recursion without caching; O(1) cannot compute n distinct table entries, and O(log n) requires matrix exponentiation rather than DP tabulation or memoization.",
+      "tags": [
+        "dp",
+        "fibonacci",
+        "complexity"
+      ],
+      "page": "On techniques.html: compare Fibonacci (naive recursion), Fibonacci (memoized, top-down), and Fibonacci (bottom-up table) in the Technique Complexity table."
+    },
+    {
+      "id": "techniques-004",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "Consider recursive fact(n) with base case if n ≤ 1: return 1 and recursive step return n × fact(n − 1). When you run fact(5), how many calls are made and what is the maximum call stack depth?",
+      "choices": [
+        "5 calls, maximum stack depth 5",
+        "6 calls, maximum stack depth 6",
+        "5 calls, maximum stack depth 1",
+        "120 calls, maximum stack depth 5"
+      ],
+      "answer": "5 calls, maximum stack depth 5",
+      "explanation": "fact(5) calls fact(4), fact(3), fact(2), and fact(1) before hitting the base case n ≤ 1, so 5 calls are made and all 5 frames sit on the call stack at once (maximum depth 5) before unwinding to 5! = 120. Answering 6 calls assumes the base case waits until n = 0; answering maximum stack depth 1 describes an iterative loop rather than recursion; answering 120 confuses the returned value 5! with the call count.",
+      "tags": [
+        "recursion",
+        "factorial",
+        "call-stack"
+      ],
+      "page": "On techniques.html: keep the default Factorial demo with n = 5, step to the end, and check Calls and Max depth."
+    },
+    {
+      "id": "techniques-005",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Greedy Coin Change always takes the largest coin that still fits. Given coin denominations [1, 3, 4] and target amount 6, how many coins does the greedy algorithm take?",
+      "answer": "3",
+      "hint": "Start by taking the largest coin ≤ 6, then repeat with the remaining amount.",
+      "explanation": "Greedy first takes 4 (leaving 2), skips 3 because 3 > 2, and then takes 1 and 1 (4 + 1 + 1 = 6), using 3 coins in total. Answering 2 gives the true optimal answer found by dynamic programming (3 + 3 = 6), which is why [1, 3, 4] with amount 6 is a classic counterexample showing greedy coin change is not always optimal.",
+      "tags": [
+        "greedy",
+        "coin-change",
+        "trace"
+      ],
+      "page": "On techniques.html: choose Coin Change (greedy) with the default input 1, 3, 4 and amount 6, then step to the end."
+    },
+    {
+      "id": "techniques-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "Naive recursive Fibonacci defines fib(0) = 0, fib(1) = 1, and fib(n) = fib(n − 1) + fib(n − 2) without any cache. How many total calls to fib are made when evaluating fib(5) (including the initial call)?",
+      "answer": "15",
+      "hint": "Count every node in the call tree, or use the identity 2·fib(n + 1) − 1.",
+      "explanation": "Naive fib(5) makes 2·fib(6) − 1 = 2·8 − 1 = 15 calls: fib(5) once, fib(4) once, fib(3) twice, fib(2) 3 times, fib(1) 5 times, and fib(0) 3 times. Answering 5 gives the returned value fib(5) instead of the call count; answering 9 is the call count of memoized top-down fib(5) (2n − 1 = 9: 6 values computed once plus 3 cache hits), not naive recursion.",
+      "tags": [
+        "recursion",
+        "fibonacci",
+        "overlapping-subproblems",
+        "trace"
+      ],
+      "page": "On techniques.html: choose Fibonacci (naive recursion) with default n = 5 and check Calls, then compare with Fibonacci (memoized, top-down) at n = 5."
+    },
+    {
+      "id": "techniques-007",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "In 0/1 Knapsack, you have 4 items with weights [1, 3, 4, 5], values [1, 4, 5, 7], and knapsack capacity W = 7. Each item can be taken at most once. What is the maximum total value you can carry?",
+      "answer": "9",
+      "hint": "Try combining two medium items instead of starting with the heaviest item.",
+      "explanation": "Taking item 2 (weight 3, value 4) and item 3 (weight 4, value 5) uses exact weight 3 + 4 = 7 for a total value of 4 + 5 = 9. Answering 8 is the tempting greedy trap: picking item 4 first (highest value 7 and highest value-to-weight ratio 7/5 = 1.4) leaves capacity 2, which only fits item 1 (weight 1, value 1) for 7 + 1 = 8.",
+      "tags": [
+        "dp",
+        "knapsack",
+        "trace"
+      ],
+      "page": "On techniques.html: choose 0/1 Knapsack with the default input (weights 1, 3, 4, 5; values 1, 4, 5, 7; capacity 7) and read K[4][7]."
+    },
+    {
+      "id": "techniques-008",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "What is the length of the Longest Common Subsequence (LCS) of the strings abcbdab and bdcaba? (Letters must stay in order but do not have to be adjacent.)",
+      "answer": "4",
+      "hint": "Look for a 4-letter subsequence such as bcba or bdab that appears in order in both strings.",
+      "explanation": "The DP table gives L[7][6] = 4, achieved by subsequences of length 4 such as bcba (which the visualizer traceback recovers) or bdab. Answering 3 misses a fourth matching character (for example stopping at bcb), while answering 2 confuses longest common subsequence with longest common contiguous substring (such as ab or ba).",
+      "tags": [
+        "dp",
+        "lcs",
+        "trace"
+      ],
+      "page": "On techniques.html: choose Longest Common Subsequence with the default strings abcbdab and bdcaba and read L[7][6]."
+    },
+    {
+      "id": "techniques-009",
+      "type": "mcq",
+      "difficulty": "medium",
+      "prompt": "In Activity Selection, you want the largest set of non-overlapping half-open intervals [start, end). Which greedy ordering is provably optimal?",
+      "choices": [
+        "Sort by earliest finish time",
+        "Sort by earliest start time",
+        "Sort by shortest duration",
+        "Sort by latest finish time"
+      ],
+      "answer": "Sort by earliest finish time",
+      "explanation": "Always picking the compatible activity with the earliest finish time leaves the maximum remaining timeline for later activities, so it provably yields an optimal schedule. Sorting by earliest start time fails on [0, 10), [1, 3), [4, 6) (picking only [0, 10) instead of 2 activities); sorting by shortest duration fails on [0, 5), [4, 6), [5, 10) (picking only [4, 6) instead of [0, 5) and [5, 10)); and sorting by latest finish time consumes the end of the timeline first, leaving the least room for other intervals.",
+      "tags": [
+        "greedy",
+        "activity-selection",
+        "greedy-choice"
+      ],
+      "page": "On techniques.html: choose Activity Selection, enter 0-5, 4-6, 5-10 (or keep the default list), and watch the finish-time order."
+    },
+    {
+      "id": "techniques-010",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "Which two properties must a problem have for Dynamic Programming to apply effectively? Select all that apply.",
+      "choices": [
+        "Overlapping subproblems",
+        "Optimal substructure",
+        "The greedy-choice property",
+        "Input already sorted in ascending order"
+      ],
+      "answer": [
+        "Overlapping subproblems",
+        "Optimal substructure"
+      ],
+      "explanation": "Dynamic programming pays off when an optimal solution can be built from optimal solutions to subproblems (optimal substructure) and those same subproblems recur many times so storing their results avoids repeated work (overlapping subproblems). The greedy-choice property allows a simpler greedy algorithm without storing a table, and DP does not require sorted input (for example, LCS and 0/1 Knapsack work on unsorted inputs).",
+      "tags": [
+        "dp",
+        "concepts"
+      ],
+      "page": "On techniques.html: read the Dynamic Programming summary card at the bottom of the page."
+    },
+    {
+      "id": "techniques-011",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the worst-case time complexity of greedy Activity Selection on n unsorted activities?",
+      "choices": [
+        "O(n log n)",
+        "O(n)",
+        "O(n²)",
+        "O(2ⁿ)"
+      ],
+      "answer": "O(n log n)",
+      "explanation": "Sorting the n activities by finish time takes O(n log n), and the single greedy scan that compares each start time against lastEnd takes O(n), giving O(n log n) overall. O(n) applies only when the activities are already sorted by finish time; O(n²) and O(2ⁿ) overestimate a sort-plus-linear-scan pass because the greedy pass never compares all pairs or branches over subsets.",
+      "tags": [
+        "greedy",
+        "activity-selection",
+        "complexity"
+      ],
+      "page": "On techniques.html: choose Activity Selection and check the Technique Complexity table."
+    },
+    {
+      "id": "techniques-012",
+      "type": "truefalse",
+      "difficulty": "medium",
+      "prompt": "When all input numbers are positive, backtracking for Subset Sum can safely prune a branch as soon as the running sum exceeds the target.",
+      "answer": true,
+      "explanation": "With strictly positive numbers, including any further elements can only increase the running sum, so once sum > target no descendant in that branch can ever equal target. On [3, 34, 4, 12, 5, 2] with target 9, trying largest numbers first immediately prunes both 34 and 12 and finds 4 + 5 = 9 in 7 explored nodes. Answering False would only be right if negative numbers were allowed, since adding a negative number could lower the sum back to the target.",
+      "tags": [
+        "backtracking",
+        "subset-sum",
+        "pruning"
+      ],
+      "page": "On techniques.html: choose Subset Sum with the default input 3, 34, 4, 12, 5, 2 and target 9, and watch the pruned branches."
+    },
+    {
+      "id": "techniques-013",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "N-Queens places one queen per row from top to bottom (row 0 to row n − 1), trying columns left to right using 0-based column indices (0 to n − 1), and stops at the first valid board. For n = 4, list the 0-based column index of the queen in each row from row 0 to row 3.",
+      "format": "list",
+      "answer": "1, 3, 0, 2",
+      "hint": "Placing a queen at (row 0, col 0) eventually hits dead ends and backtracks, so the solver tries col 1 in row 0.",
+      "explanation": "Trying col 0 in row 0 fails first at (row 1, col 2) in row 2 and then at (row 1, col 3) with (row 2, col 1) in row 3, forcing a backtrack to row 0. Trying col 1 in row 0 succeeds with queens at (row 0, col 1), (row 1, col 3), (row 2, col 0), and (row 3, col 2) — column list 1, 3, 0, 2 (displayed 1-based as columns 2, 4, 1, 3 on techniques.html). Answering 2, 0, 3, 1 gives the mirror solution found second, and answering 2, 4, 1, 3 uses 1-based column numbers instead of 0-based indices.",
+      "tags": [
+        "backtracking",
+        "n-queens",
+        "trace"
+      ],
+      "page": "On techniques.html: choose N-Queens with board size n = 4, run to the end, and subtract 1 from each 1-based column number."
+    },
+    {
+      "id": "techniques-014",
+      "type": "complexity",
+      "difficulty": "hard",
+      "prompt": "What is the time complexity of the bottom-up Dynamic Programming algorithm for 0/1 Knapsack with n items and integer capacity W?",
+      "choices": [
+        "O(nW)",
+        "O(n log n)",
+        "O(2ⁿ)",
+        "O(n²)"
+      ],
+      "answer": "O(nW)",
+      "explanation": "The algorithm fills an (n + 1) × (W + 1) table K[i][w] in O(1) time per cell (comparing skip vs take) and traces back n rows, taking O(nW) time in total. O(2ⁿ) is the cost of brute-force subset enumeration without DP; O(n log n) is the greedy complexity of Fractional Knapsack (where items may be split, unlike 0/1 Knapsack); and O(n²) ignores the capacity dimension W.",
+      "tags": [
+        "dp",
+        "knapsack",
+        "complexity"
+      ],
+      "page": "On techniques.html: choose 0/1 Knapsack and inspect the grid dimensions and the Technique Complexity table."
+    },
+    {
+      "id": "techniques-015",
+      "type": "truefalse",
+      "difficulty": "hard",
+      "prompt": "Because the 0/1 Knapsack Dynamic Programming algorithm runs in time proportional to n × W (the item count times the capacity value), it is a true polynomial-time algorithm in the size of its binary input.",
+      "answer": false,
+      "explanation": "O(nW) is pseudo-polynomial, not polynomial in the input bit length: the capacity W is a numeric value encoded in b = O(log W) bits, so W can be as large as 2ᵇ, making O(nW) exponential in b. Answering True mistakes the numerical magnitude of W for the number of bits required to represent it.",
+      "tags": [
+        "dp",
+        "knapsack",
+        "pseudo-polynomial",
+        "complexity"
+      ],
+      "page": "On techniques.html: choose 0/1 Knapsack and read the Note in the concept card or Technique Complexity table."
+    },
+    {
+      "id": "techniques-016",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "Which of these statements accurately guide choosing among Recursion, Dynamic Programming, Greedy, and Backtracking? Select all that apply.",
+      "choices": [
+        "Use Dynamic Programming when subproblems repeat and optimal solutions combine optimal subproblem answers",
+        "Use Greedy only when a local choice is provably safe and never needs to be undone",
+        "Use Backtracking when searching under constraints by trying choices and undoing dead ends",
+        "Use naive recursion whenever subproblems overlap because it avoids storing a table and runs in O(n) time"
+      ],
+      "answer": [
+        "Use Dynamic Programming when subproblems repeat and optimal solutions combine optimal subproblem answers",
+        "Use Greedy only when a local choice is provably safe and never needs to be undone",
+        "Use Backtracking when searching under constraints by trying choices and undoing dead ends"
+      ],
+      "explanation": "Dynamic programming eliminates redundant work on overlapping subproblems, greedy works only when the greedy-choice property guarantees you never need to backtrack, and backtracking systematically explores and prunes constraint search trees like N-Queens and Subset Sum. Naive recursion on overlapping subproblems (such as naive Fibonacci) recomputes the same values exponentially many times — O(φⁿ), not O(n) — and still uses O(n) call-stack space.",
+      "tags": [
+        "comparison",
+        "recursion",
+        "dp",
+        "greedy",
+        "backtracking"
+      ],
+      "page": "On techniques.html: read the four technique summary cards at the bottom of the page."
+    }
+  ]
+}

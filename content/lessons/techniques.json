@@ -1,0 +1,335 @@
+{
+  "id": "techniques",
+  "title": "Algorithm Techniques",
+  "page": "techniques.html",
+  "module": "src/algorithms/dynamic-programming.js",
+  "controller": "src/pages/techniques-page.js",
+  "summary": "Four algorithm design paradigms: recursion, dynamic programming, greedy and backtracking. Eleven runnable demos trace call stacks, DP tables, coin optimality checks and search trees.",
+  "prerequisites": ["stack", "sorting"],
+  "objectives": [
+    "Students can trace recursive calls on a call stack and identify the base case and recursive step in factorial, Fibonacci and Tower of Hanoi.",
+    "Students can explain why memoization reduces naive Fibonacci from O(φⁿ) to O(n) by turning repeated subproblems into cache hits.",
+    "Students can compute entries in 0/1 Knapsack and Longest Common Subsequence tables and trace back the optimal choices.",
+    "Students can distinguish problems where a greedy choice is provably optimal from inputs where greedy fails, such as coins 1, 3, 4 for amount 6.",
+    "Students can describe how backtracking prunes invalid branches in N-Queens and Subset Sum instead of exploring every candidate.",
+    "Students can choose among recursion, dynamic programming, greedy and backtracking based on overlapping subproblems and greedy-choice structure."
+  ],
+  "levels": {
+    "beginner": [
+      "An algorithm technique is a general strategy for breaking a hard problem into manageable steps. This page shows four core techniques across eleven small, runnable demos: recursion, dynamic programming, greedy and backtracking. Each demo records every call, table cell, choice and undo so you can step through how the code reaches its answer.",
+      "Recursion solves a problem by calling the same function on a smaller input until it hits a base case, a simple case answered directly without another call. Imagine opening nested boxes until you reach the smallest box, then closing them in reverse order. Each active call waits on a call stack, and answers combine as calls return.",
+      "Dynamic programming (DP) avoids repeating the same work when smaller subproblems come up again and again. Think of writing down a phone number instead of looking it up every time you dial. Top-down DP adds a memo, a cache that remembers each answer after its first calculation. Bottom-up DP fills a table from the smallest cases up, with no recursion.",
+      "A greedy algorithm builds an answer step by step by always picking the choice that looks best right now and never undoing it. Choosing the next meeting that finishes earliest leaves the most room for later meetings and always maximizes the count. Taking the largest coin first feels just as natural, yet it can miss the fewest-coin answer on some coin sets.",
+      "Backtracking builds a solution one choice at a time and backs up whenever a partial choice breaks a rule. It works like solving a maze by marking dead ends and stepping back to the last junction. Instead of checking every possible layout, pruning skips whole branches as soon as a queen is attacked or a running sum passes the target."
+    ],
+    "intermediate": [
+      "In Recursion, factorial(n) makes n calls for n ≥ 1 (1 call for n = 0), so the call stack reaches depth n in O(n) time and O(n) space. Tower of Hanoi moves n discs from peg A to peg C via peg B by solving two (n − 1)-disc subproblems around moving disc n, taking exactly 2ⁿ − 1 moves and 2ⁿ − 1 calls in O(2ⁿ) time with O(n) stack depth.",
+      "Naive Fibonacci makes two recursive calls per non-base step, so fib(n) makes 2·fib(n + 1) − 1 calls and grows exponentially at O(φⁿ), where φ = (1 + √5) / 2 ≈ 1.618. For n = 6, it makes 25 calls and computes fib(2) five times. Adding a memo cache turns every repeat into an O(1) lookup, cutting calls to 2n − 1 for n ≥ 1 (11 calls for n = 6, 1 call for n = 0) and time to O(n).",
+      "Bottom-up DP removes the call stack entirely. Fibonacci (bottom-up table) fills dp[0..n] left to right in n + 1 writes and O(n) time. Two problems use a 2-D table: 0/1 Knapsack fills an (n + 1) × (W + 1) grid K[i][w] in O(nW) time, and Longest Common Subsequence fills an (m + 1) × (n + 1) grid L[i][j] in O(mn) time; both then trace back the chosen items or letters.",
+      "In Greedy, Activity Selection sorts n half-open intervals [start, end) by finish time in O(n log n) and makes one O(n) pass, keeping each activity with start ≥ lastEnd. Because finishing earliest leaves the maximum remaining time, an exchange argument proves this greedy choice is always optimal.",
+      "Greedy Coin Change sorts k coin values largest first and repeatedly takes the biggest coin that fits, running in O(k log k + amount) worst-case time. Greedy is optimal for canonical coin systems like [1, 5, 10, 25], but fails when local best choices block better combinations: for coins [1, 3, 4] and amount 6, greedy picks 4 + 1 + 1 (3 coins), while 3 + 3 uses 2.",
+      "In Backtracking, N-Queens places one queen per row and checks prior rows for column or diagonal attacks in O(n) per candidate, undoing a placement when a row hits a dead end; worst-case time is O(n!). Subset Sum sorts numbers largest first, branches include then exclude, and prunes when sum > target or when sum plus remaining numbers is still below target."
+    ],
+    "advanced": [
+      "To pick a technique, check two structural properties: optimal substructure (an optimal solution contains optimal solutions to subproblems) and overlapping subproblems (the same subproblems recur). Overlapping subproblems point to DP. When a local choice can be proved safe without reconsidering alternatives, greedy wins. Constraint search without a greedy shortcut calls for backtracking.",
+      "Top-down memoization computes only reachable subproblems and follows the natural recurrence, but pays O(n) call-stack space in addition to the memo. Bottom-up tabulation avoids recursion overhead and often allows space reduction: Fibonacci needs only the previous two values for O(1) space, and value-only 0/1 Knapsack can use a single O(W) row when traceback is not needed.",
+      "0/1 Knapsack's O(nW) bound is pseudo-polynomial because W is a numeric magnitude rather than its bit length log₂ W; doubling the bits of W squares the table width. Fractional Knapsack allows splitting items and is solved greedily by value-to-weight ratio, whereas 0/1 Knapsack forces take-or-skip decisions where greedy by ratio can fail.",
+      "This page's Coin Change demo runs an exact O(k·amount) DP solver (using O(amount) space) after the greedy pass so it can flag non-optimal results with a side-by-side comparison. Greedy can even get stuck with a remainder when a valid combination exists, such as coins [2, 5] for amount 6: greedy takes 5 and stalls at 1, while optimal change uses 2 + 2 + 2.",
+      "Both backtracking demos stop at the first valid solution rather than listing every solution. N-Queens checks attacks by scanning earlier rows in O(n) rather than maintaining O(1) column and diagonal sets. Subset Sum sorts numbers largest first and precomputes suffix sums so overshoots and unreachable totals prune near the root.",
+      "Input limits in the modules are: factorial 0–10, naive Fibonacci 0–8, Tower of Hanoi 1–5, DP Fibonacci 0–20, Knapsack up to 6 items (weights 1–15, values 1–99, capacity 1–15), LCS 0–8 lowercase letters, Coin Change up to 6 unique coins (1–99) and amount 0–99, Activity Selection up to 10 pairs (times 0–99), N-Queens 4–6, and Subset Sum up to 8 numbers (1–50) with target 1–50."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "Factorial (recursive)",
+      "lines": [
+        "function fact(n)",
+        "    if n ≤ 1: return 1            (base case)",
+        "    return n × fact(n − 1)        (recursive case)"
+      ],
+      "registry": "RECURSION_INFO.factorial.pseudocode",
+      "module": "src/algorithms/recursion.js"
+    },
+    {
+      "name": "Fibonacci (naive recursion)",
+      "lines": [
+        "function fib(n)",
+        "    if n < 2: return n            (base case)",
+        "    a ← fib(n − 1)",
+        "    b ← fib(n − 2)",
+        "    return a + b"
+      ],
+      "registry": "RECURSION_INFO.fibonacciNaive.pseudocode",
+      "module": "src/algorithms/recursion.js"
+    },
+    {
+      "name": "Tower of Hanoi",
+      "lines": [
+        "function hanoi(n, from, to, via)",
+        "    if n = 1: move disc 1 from → to; return",
+        "    hanoi(n − 1, from, via, to)",
+        "    move disc n from → to",
+        "    hanoi(n − 1, via, to, from)",
+        "    return"
+      ],
+      "registry": "RECURSION_INFO.towerOfHanoi.pseudocode",
+      "module": "src/algorithms/recursion.js"
+    },
+    {
+      "name": "Fibonacci (memoized, top-down)",
+      "lines": [
+        "function fib(n)",
+        "    if memo[n] is set: return memo[n]     (cache hit)",
+        "    if n < 2: memo[n] ← n; return n       (base case)",
+        "    memo[n] ← fib(n − 1) + fib(n − 2)",
+        "    return memo[n]"
+      ],
+      "registry": "DP_INFO.fibonacciMemo.pseudocode"
+    },
+    {
+      "name": "Fibonacci (bottom-up table)",
+      "lines": [
+        "dp[0] ← 0",
+        "dp[1] ← 1                            (if n ≥ 1)",
+        "for i ← 2 to n",
+        "    dp[i] ← dp[i − 1] + dp[i − 2]",
+        "return dp[n]"
+      ],
+      "registry": "DP_INFO.fibonacciTable.pseudocode"
+    },
+    {
+      "name": "0/1 Knapsack",
+      "lines": [
+        "for w ← 0 to W: K[0][w] ← 0",
+        "for i ← 1 to n",
+        "    for w ← 0 to W",
+        "        if wt[i] > w: K[i][w] ← K[i−1][w]            (too heavy)",
+        "        else: K[i][w] ← max(K[i−1][w], val[i] + K[i−1][w − wt[i]])",
+        "w ← W",
+        "for i ← n down to 1: if K[i][w] ≠ K[i−1][w]: take item i; w ← w − wt[i]",
+        "return K[n][W]"
+      ],
+      "registry": "DP_INFO.knapsack01.pseudocode"
+    },
+    {
+      "name": "Longest Common Subsequence",
+      "lines": [
+        "L[i][0] ← 0 and L[0][j] ← 0 for all i, j",
+        "for i ← 1 to m",
+        "    for j ← 1 to n",
+        "        if a[i] = b[j]: L[i][j] ← L[i−1][j−1] + 1",
+        "        else: L[i][j] ← max(L[i−1][j], L[i][j−1])",
+        "i ← m;  j ← n;  while i > 0 and j > 0",
+        "    if a[i] = b[j]: add a[i] to the LCS; i ← i − 1; j ← j − 1",
+        "    else if L[i−1][j] ≥ L[i][j−1]: i ← i − 1",
+        "    else: j ← j − 1",
+        "return the LCS (length L[m][n])"
+      ],
+      "registry": "DP_INFO.lcs.pseudocode"
+    },
+    {
+      "name": "Coin Change (greedy)",
+      "lines": [
+        "sort coins from largest to smallest",
+        "for each coin c, while remaining > 0",
+        "    while c ≤ remaining",
+        "        take c;  remaining ← remaining − c",
+        "if remaining > 0: greedy is stuck",
+        "compare with the optimal answer (DP over all amounts)"
+      ],
+      "registry": "GREEDY_INFO.coinChange.pseudocode",
+      "module": "src/algorithms/greedy.js"
+    },
+    {
+      "name": "Activity Selection",
+      "lines": [
+        "sort activities by finish time",
+        "lastEnd ← none",
+        "for each activity [s, e) in finish order",
+        "    if lastEnd is none or s ≥ lastEnd: select it; lastEnd ← e",
+        "    else: skip it (it overlaps the last selected)",
+        "return the selected activities"
+      ],
+      "registry": "GREEDY_INFO.activitySelection.pseudocode",
+      "module": "src/algorithms/greedy.js"
+    },
+    {
+      "name": "N-Queens",
+      "lines": [
+        "function solve(row)",
+        "    if row = n: solution found; return true",
+        "    for col ← 1 to n",
+        "        if a queen above attacks (row, col): conflict, try next col",
+        "        place a queen at (row, col)",
+        "        if solve(row + 1): return true",
+        "        remove the queen from (row, col)     (backtrack)",
+        "    return false                             (dead end)"
+      ],
+      "registry": "BACKTRACKING_INFO.nQueens.pseudocode",
+      "module": "src/algorithms/backtracking.js"
+    },
+    {
+      "name": "Subset Sum",
+      "lines": [
+        "function search(i, sum)        (numbers sorted largest first)",
+        "    if sum = target: return true                     (found)",
+        "    if sum > target: return false                    (prune)",
+        "    if i = n or sum + (all remaining) < target: return false   (dead end)",
+        "    if search(i + 1, sum + nums[i]): return true     (include nums[i])",
+        "    return search(i + 1, sum)                        (exclude nums[i])"
+      ],
+      "registry": "BACKTRACKING_INFO.subsetSum.pseudocode",
+      "module": "src/algorithms/backtracking.js"
+    }
+  ],
+  "complexity": {
+    "factorial": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n) call stack",
+      "note": "Makes n calls for n ≥ 1 (1 call for n = 0). Maximum call-stack depth is n (or 1 when n = 0)."
+    },
+    "fibonacciNaive": {
+      "best": "O(φⁿ)",
+      "average": "O(φⁿ)",
+      "worst": "O(φⁿ)",
+      "space": "O(n) call stack",
+      "note": "Makes 2·fib(n + 1) − 1 calls, where φ = (1 + √5) / 2 ≈ 1.618 (upper-bounded by O(2ⁿ)). Stack depth reaches n for n ≥ 1."
+    },
+    "towerOfHanoi": {
+      "best": "O(2ⁿ)",
+      "average": "O(2ⁿ)",
+      "worst": "O(2ⁿ)",
+      "space": "O(n) call stack",
+      "note": "Performs 2ⁿ − 1 moves (the minimum possible) and 2ⁿ − 1 recursive calls, with maximum stack depth n."
+    },
+    "fibonacciMemo": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n) memo and stack",
+      "note": "Makes 2n − 1 calls for n ≥ 1 (1 call for n = 0). Uses O(n) space for the memo plus O(n) for the call stack."
+    },
+    "fibonacciTable": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n) table",
+      "note": "Fills n + 1 table cells left to right with no recursion. Keeping only the last two values lowers auxiliary space to O(1)."
+    },
+    "knapsack01": {
+      "best": "O(nW)",
+      "average": "O(nW)",
+      "worst": "O(nW)",
+      "space": "O(nW) table",
+      "note": "n is the item count and W is capacity. Pseudo-polynomial: W is a numeric value, not an input bit length.",
+      "registry": "DP_INFO.knapsack01.complexity"
+    },
+    "lcs": {
+      "best": "O(mn)",
+      "average": "O(mn)",
+      "worst": "O(mn)",
+      "space": "O(mn) table",
+      "note": "m and n are the lengths of strings a and b. Filling L takes O(mn) time; traceback walks at most m + n steps.",
+      "registry": "DP_INFO.lcs.complexity"
+    },
+    "coinChange": {
+      "best": "O(k log k)",
+      "average": "O(k log k + amount / smallest coin)",
+      "worst": "O(k log k + amount)",
+      "space": "O(k)",
+      "note": "k is the number of coin denominations. Greedy sorts in O(k log k); the page's built-in optimality check runs an O(k·amount) DP using O(amount) space."
+    },
+    "activitySelection": {
+      "best": "O(n log n)",
+      "average": "O(n log n)",
+      "worst": "O(n log n)",
+      "space": "O(n)",
+      "note": "Sorting n activities by finish time dominates at O(n log n); the greedy scan afterward takes O(n) time."
+    },
+    "nQueens": {
+      "best": "O(n²)",
+      "average": "O(n!) with pruning",
+      "worst": "O(n!)",
+      "space": "O(n) board and stack",
+      "note": "Each safety check scans up to n − 1 earlier queens. Pruning keeps practical work far below O(n!); space is O(n) for the board array plus O(n) for the call stack."
+    },
+    "subsetSum": {
+      "best": "O(1)",
+      "average": "O(2ⁿ) without pruning",
+      "worst": "O(2ⁿ)",
+      "space": "O(n) call stack",
+      "note": "The search can stop at the root in O(1) after the page sorts n numbers in O(n log n) and builds an O(n) suffix-sum array to prune unreachable branches."
+    }
+  },
+  "applications": [
+    "File diff tools such as GNU diff and Git compare two versions of a file using longest common subsequence algorithms to highlight added and removed lines.",
+    "Sequence alignment in bioinformatics uses dynamic programming tables (Needleman–Wunsch and Smith–Waterman, close relatives of LCS) to compare DNA and protein sequences.",
+    "Huffman coding in file compression (such as DEFLATE/ZIP) uses a greedy algorithm to assign shorter bit codes to more frequent symbols, provably minimizing average code length.",
+    "Interval scheduling and room or CPU job allocation use earliest-finish greedy selection to fit the maximum number of non-overlapping tasks onto a single resource.",
+    "Constraint solvers, Sudoku solvers, and SAT solvers use backtracking with pruning to undo conflicting assignments and skip impossible regions of the search space."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "Greedy algorithms always find the optimal answer if you pick the largest or best-looking option first.",
+      "correction": "Greedy is only optimal when the problem has the greedy-choice property. On Coin Change with coins 1, 3, 4 and amount 6, greedy picks 4 + 1 + 1 (3 coins), while optimal change is 3 + 3 (2 coins). The page compares both and shows “✗ Greedy is not optimal for this input.”."
+    },
+    {
+      "mistake": "Recursion is always slower than a loop because calling a function has overhead.",
+      "correction": "Naive Fibonacci is slow because it recomputes the same subproblems exponentially many times (25 calls for n = 6), not because of function calls alone. Adding a memo keeps recursion but cuts n = 6 to 11 calls and O(n) time, matching the bottom-up table's O(n) complexity."
+    },
+    {
+      "mistake": "0/1 Knapsack runs in polynomial time because its complexity is O(nW).",
+      "correction": "O(nW) is pseudo-polynomial: W is a numeric value, not the number of bits needed to write W. Increasing W's bit length by one doubles the table width, so runtime grows exponentially in the input size in bits."
+    },
+    {
+      "mistake": "Backtracking is the same as brute force because it tries every possibility.",
+      "correction": "Backtracking abandons a partial candidate as soon as a constraint fails, skipping the entire subtree below it. In 4-Queens, starting at (row 1, col 1) hits dead ends after 13 conflict checks and 4 backtracks, solving the whole board in 8 placements and 18 conflicts rather than testing all 4⁴ = 256 placements."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Compare naive and memoized Fibonacci",
+      "action": "Select “Fibonacci (naive recursion)” in “Technique demo”, type 6 in “n”, press “Run” and watch to the end. Then select “Fibonacci (memoized, top-down)”, press “Default input” (n = 6) and press “▶ Play”.",
+      "input": "6",
+      "expect": "Naive ends at Step 64 / 64 with 25 calls (18 repeated, fib(2) computed 5 times). Memoized ends at Step 34 / 34 with “Done: fib(6) = 8 using 11 calls: 7 computed once and 4 answered from the memo.”"
+    },
+    {
+      "label": "See greedy Coin Change fail",
+      "action": "Select “Coin Change (greedy)” in “Technique demo”, press “Default input” (coins 1, 3, 4 and amount 6), and press “▶ Play” until Step 10 / 10.",
+      "input": "",
+      "expect": "Greedy takes 4, 1, 1 (3 coins). The verdict banner shows “✗ Greedy is not optimal for this input.” and the step message reads “Greedy is NOT optimal here: it used 3 coins (4 + 1 × 2), but 6 = 3 × 2 needs only 2. Taking the largest coin first is not always safe.”"
+    },
+    {
+      "label": "Trace 0/1 Knapsack fill and traceback",
+      "action": "Select “0/1 Knapsack” in “Technique demo”, press “Default input” (weights 1, 3, 4, 5; values 1, 4, 5, 7; capacity 7), and press “▶ Play” to the end.",
+      "input": "",
+      "expect": "All 40 / 40 cells fill before traceback walks up from K[4][7]. At Step 38 / 38, Items taken shows 2, 3 and the message reads “Done: the best value is K[4][7] = 9, using items 2, 3 (total weight 7 of 7).”"
+    },
+    {
+      "label": "Build and trace back an LCS table",
+      "action": "Select “Longest Common Subsequence” in “Technique demo”. Type abcbdab in “First string a” and bdcaba in “Second string b”, then press “Run” and watch to the end.",
+      "input": "abcbdab, bdcaba",
+      "expect": "The 8 × 7 grid fills all 56 / 56 cells, then traces diagonally on matching letters. At Step 52 / 52, LCS so far shows “\"bcba\"” and the message reads “Done: the LCS of \"abcbdab\" and \"bdcaba\" is \"bcba\" with length L[7][6] = 4.”"
+    },
+    {
+      "label": "Count moves and stack depth in Tower of Hanoi",
+      "action": "Select “Tower of Hanoi” in “Technique demo”, type 3 in “Number of discs” and press “Run”. Use “⏮ Reset” and “Step ▶” (or “◀ Back”) to inspect individual disc moves, then step to the end.",
+      "input": "3",
+      "expect": "Discs move from peg A to peg C with Max depth 3 and Moves 7 / 7. At Step 22 / 22, the message reads “Done: all 3 discs moved from A to C in 7 moves (2^3 − 1 = 7), using 7 calls.”"
+    },
+    {
+      "label": "Watch conflicts and backtracks in N-Queens",
+      "action": "Select “N-Queens” in “Technique demo”, type 4 in “Board size n”, press “Run”, and watch until Step 37 / 37 (or step with “Step ▶” to inspect each backtrack).",
+      "input": "4",
+      "expect": "Placing row 1 in col 1 hits a dead end and backtracks to col 2. At Step 37 / 37, counters show 8 placements, 18 conflicts and 4 backtracks, and the message reads “Done: queens at (row 1, col 2), (row 2, col 4), (row 3, col 1), (row 4, col 3) after 8 placements, 18 conflicts and 4 backtracks.”"
+    }
+  ],
+  "references": [
+    "Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. Introduction to Algorithms, 4th ed. MIT Press, 2022. Chapters 14 and 15, Dynamic Programming and Greedy Algorithms.",
+    "Kleinberg, J., and Tardos, E. Algorithm Design. Pearson, 2005. Chapters 4 and 6, Greedy Algorithms and Dynamic Programming.",
+    "Levitin, A. Introduction to the Design and Analysis of Algorithms, 3rd ed. Pearson, 2012. Chapters 8, 9 and 12, Dynamic Programming, Greedy Technique, and Coping with the Limitations of Algorithm Power."
+  ],
+  "reviewed": null
+}
