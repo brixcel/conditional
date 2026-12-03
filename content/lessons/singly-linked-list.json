@@ -5,7 +5,9 @@
   "module": "src/structures/linked-list.js",
   "controller": "src/pages/singly-linked-list-page.js",
   "summary": "A singly linked list chains nodes in one direction from head to NULL, where each node holds a value and a next pointer. This page tracks head and tail for up to 20 unique positive integers.",
-  "prerequisites": ["arrays"],
+  "prerequisites": [
+    "arrays"
+  ],
   "objectives": [
     "Students can trace prepend, append, insertAt and deleteAt by updating head, tail and next pointers.",
     "Students can explain why deleting the head costs O(1) while deleting the tail costs O(n) in a singly linked list.",
@@ -116,16 +118,18 @@
         "if size < 2: stop (already sorted)",
         "sorted ← NULL; node ← head",
         "while node ≠ NULL:",
-        "    next ← node.next",
-        "    if sorted = NULL or node.value < sorted.value:",
-        "        node.next ← sorted; sorted ← node",
-        "    else:",
-        "        walk ← sorted",
-        "        while walk.next and walk.next.value ≤ node.value: walk ← walk.next",
-        "        node.next ← walk.next; walk.next ← node",
-        "    node ← next",
+        "  next ← node.next",
+        "  if sorted = NULL or node.value < sorted.value:",
+        "    node.next ← sorted; sorted ← node",
+        "  else:",
+        "    walk ← sorted",
+        "    while walk.next and walk.next.value ≤ node.value:",
+        "      walk ← walk.next",
+        "    node.next ← walk.next; walk.next ← node",
+        "  node ← next",
         "head ← sorted; tail ← last sorted node"
-      ]
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.sort"
     },
     {
       "name": "size()",

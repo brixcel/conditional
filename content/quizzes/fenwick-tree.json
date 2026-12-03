@@ -18,7 +18,7 @@
         "Because 1-based indexing reduces the space complexity from O(n) to O(log n)"
       ],
       "answer": "Because 0 & −0 equals 0, so climbing via j += lowbit(j) from index 0 would loop forever",
-      "explanation": "Every positive integer j has lowbit(j) = j & −j ≥ 1, so j += lowbit(j) strictly increases toward n and j −= lowbit(j) strictly decreases toward 0. At j = 0, 0 & −0 is 0, which would trap an update loop forever. Thinking tree[0] stores the total sum is a tempting mistake, but in this implementation tree[0] is a fixed 0 header slot and the full sum sits across powers of two (such as tree[8] when n = 8).",
+      "explanation": "Every positive integer j has lowbit(j) = j & −j ≥ 1, so j += lowbit(j) strictly increases toward n and j −= lowbit(j) strictly decreases toward 0. At j = 0, 0 & −0 is 0, which would trap an update loop forever. Thinking tree[0] stores the total sum is a tempting mistake, but in this implementation tree[0] is a fixed 0 header slot and the full sum is prefixSum(n − 1), which for n = 8 is the single cell tree[8].",
       "tags": ["indexing", "lowbit", "invariants"],
       "page": "On fenwick-tree.html: inspect the j=1..8 and i=0..7 column headers in the Index-Aligned Arrays table."
     },

@@ -48,7 +48,7 @@
       "format": "list",
       "answer": "10, 15, 20",
       "hint": "Indices are 0-based: after prepend 5 and append 20, index 2 is right before 20.",
-      "explanation": "append 10 → [10]; prepend 5 → [5, 10]; append 20 → [5, 10, 20]; insert 15 at index 2 places 15 between 10 and 20 → [5, 10, 15, 20]; delete head removes 5, leaving [10, 15, 20]. Answering 5, 10, 15 deletes the tail instead of the head, and answering 10, 20, 15 uses 1-based indexing.",
+      "explanation": "append 10 → [10]; prepend 5 → [5, 10]; append 20 → [5, 10, 20]; insert 15 at index 2 places 15 between 10 and 20 → [5, 10, 15, 20]; delete head removes 5, leaving [10, 15, 20]. Answering 5, 10, 15 deletes the tail instead of the head, and answering 15, 10, 20 uses 1-based indexing.",
       "tags": [
         "append",
         "prepend",

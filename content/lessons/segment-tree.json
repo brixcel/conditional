@@ -121,7 +121,7 @@
   },
   "applications": [
     "Range minimum queries (RMQ) on dynamic data, such as finding the lowest stock price or sensor reading across any time window after live updates.",
-    "Database and analytics dashboards that answer dynamic range sum, minimum, or maximum queries over time-bucketed metrics.",
+    "Counting queries over a value range, such as how many orders fall between two prices, with each new order updating one leaf in O(log n).",
     "Computational geometry sweep-line algorithms that track active interval coverage and area unions in O(log n) per event.",
     "Competitive programming and scheduling systems that query interval aggregates and update single slots or subranges without rebuilding the array."
   ],

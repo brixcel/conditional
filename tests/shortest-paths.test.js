@@ -605,7 +605,7 @@ test("registries: pseudocode, complexity and summaries", () => {
     }
     assert.match(SHORTEST_PATHS_INFO.dijkstra.complexity.time, /O\(\(V \+ E\) log V\)/);
     assert.equal(SHORTEST_PATHS_INFO.bellmanFord.complexity.time, "O(V · E)");
-    assert.equal(TOPO_INFO.kahn.complexity.time, "O(V + E)");
+    assert.equal(TOPO_INFO.kahn.complexity.time, "O(V² + E)");
     assert.equal(TOPO_INFO.dfs.complexity.time, "O(V + E)");
     assert.match(SHORTEST_PATHS_INFO.bellmanFord.summary, /1 to 99/);
 });

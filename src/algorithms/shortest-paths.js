@@ -179,11 +179,11 @@ export const TOPO_INFO = Object.freeze({
         frontierName: "ready set",
         pseudocode: Object.freeze(KAHN_CODE),
         complexity: Object.freeze({
-            time: "O(V + E)",
-            timeList: "O(V + E)",
+            time: "O(V² + E)",
+            timeList: "O(V² + E)",
             timeMatrix: "O(V²)",
             space: "O(V)",
-            note: "Keeping the ready set sorted adds a log V factor with a heap; with V ≤ 12 a sorted list is used.",
+            note: "This page keeps a sorted ready array (splice/shift): O(V² + E). A min-heap gives O((V + E) log V); FIFO Kahn or DFS post-order gives O(V + E).",
         }),
         summary:
             "Orders the vertices of a directed graph so every edge points forward. Count each vertex's " +

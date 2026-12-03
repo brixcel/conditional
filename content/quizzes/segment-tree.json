@@ -179,7 +179,7 @@
       "difficulty": "hard",
       "prompt": "For a non-power-of-two array length such as n = 6, a segment tree still has exactly 2n − 1 = 11 populated nodes, even though its highest 0-based complete-tree node index (12) is larger than 2n − 2 (10).",
       "answer": true,
-      "explanation": "Every full binary tree with n leaves has exactly n − 1 internal nodes, giving 2n − 1 = 11 populated nodes for n = 6. Because leaf 4 ([2..2]) stops at depth 2 while node 5 ([3..4]) splits into leaves 11 ([3..3]) and 12 ([4..4]) at depth 3, slots 9 and 10 are unused gaps, pushing maxIndex to 12 > 10. Answering false assumes 2n − 1 nodes always pack contiguously into indices 0..2n − 2, which only happens when n is a power of two and explains why flat arrays reserve up to 4n slots.",
+      "explanation": "Every full binary tree with n leaves has exactly n − 1 internal nodes, giving 2n − 1 = 11 populated nodes for n = 6. Because leaf 4 ([2..2]) stops at depth 2 while node 5 ([3..4]) splits into leaves 11 ([3..3]) and 12 ([4..4]) at depth 3, slots 9 and 10 are unused gaps, pushing maxIndex to 12 > 10. Answering false assumes 2n − 1 nodes always pack contiguously into indices 0..2n − 2. Contiguous packing happens for some n (powers of two, and also n = 3, 5 or 7) but not for every n (n = 6 leaves slots 9 and 10 empty), which is why flat arrays reserve up to 4n slots.",
       "tags": ["non-power-of-two", "indexing", "space"],
       "page": "On segment-tree.html: build a 6-element array such as 1, 2, 3, 4, 5, 6 and hover the rightmost depth-3 leaf [4] to see node #12."
     }

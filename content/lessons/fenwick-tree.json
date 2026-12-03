@@ -23,7 +23,7 @@
       "To find a prefix sum (the total from index 0 up to index i), you add just a few non-overlapping blocks that tile that prefix. To update one value, you only adjust the few larger blocks that include that position. On this page you can see each block drawn as a horizontal coverage bar below the arrays."
     ],
     "intermediate": [
-      "This page keeps your 0-based logical array a[0..n−1] alongside a 1-based Fenwick array tree[1..n], with tree[0] = 0 unused. Shifting 0-based index i to 1-based index j = i + 1 is required because lowbit(j) = j & (−j), the value of the lowest set 1-bit in binary, is 0 at j = 0 and would never move.",
+      "This page keeps your 0-based logical array a[0..n−1] alongside a 1-based Fenwick array tree[1..n], with tree[0] = 0 unused. Shifting 0-based index i to 1-based index j = i + 1 is required because lowbit(j) = j & (−j), the value of the lowest set 1-bit in binary, is 0 at j = 0 and would never move. −j in two's complement is ~j + 1, so only the lowest 1-bit survives the AND.",
       "Each cell tree[j] stores the sum of exactly lowbit(j) elements ending at a[j − 1]: the slice a[j − lowbit(j) .. j − 1]. Odd j values have lowbit(j) = 1 and store one element, while powers of two like j = 4 or j = 8 cover full prefixes a[0..3] and a[0..7].",
       "Point update adds delta to a[i], starts at j = i + 1, adds delta to tree[j], and climbs to the next covering parent with j ← j + lowbit(j) while j ≤ n. Each jump carries past trailing 1-bits and raises the lowest set bit, so at most ⌊log₂ n⌋ + 1 cells are updated in O(log n) time. Point set computes delta = value − a[i], skips the climb when delta = 0, and otherwise runs the same upward loop.",
       "Prefix sum starts at j = i + 1, adds tree[j] to total, and strips the lowest set bit with j ← j − lowbit(j) until j = 0. Because each step turns off one 1-bit, it visits at most ⌊log₂ n⌋ + 1 disjoint blocks in O(log n) time. Range sum a[l..r] runs prefix(r) minus prefix(l − 1), skipping the left walk when l = 0.",
@@ -32,7 +32,7 @@
     "advanced": [
       "Range sum works in a Fenwick tree only because addition has an inverse (subtraction): prefix(r) − prefix(l − 1) cancels a[0..l − 1]. Operations without an inverse, such as range minimum or maximum, cannot be answered by subtracting two prefixes; use a segment tree for general associative range queries.",
       "This implementation caps size n at 1–32 and validates build inputs, update deltas, and set targets as integers in −999..999, normalizing −0 to 0. Notice a subtle rule in set(i, value): repeated updates can push a[i] outside −999..999, while set only bounds the new target value to −999..999 and computes the exact delta.",
-      "Unlike a segment tree, which stores 2n − 1 nodes (up to 4n slots in a flat array), a Fenwick tree needs only n + 1 tree slots and simple bit loops with tiny constant factors. Variants not built on this page include range-update with point-query via a difference array, range-update with range-sum via two BITs, and O(log n) binary lifting to find the first prefix reaching a target sum."
+      "Unlike a segment tree, which stores 2n − 1 nodes (up to 4n slots in a flat array), a Fenwick tree needs only n + 1 tree slots and simple bit loops with tiny constant factors. Variants not built on this page include range-update with point-query via a difference array, range-update with range-sum via two BITs, and O(log n) binary lifting to find the first prefix reaching a target sum, which needs non-negative values."
     ]
   },
   "pseudocode": [
@@ -149,7 +149,7 @@
   },
   "applications": [
     "Arithmetic coding in data compression: maintain dynamic cumulative symbol frequencies with fast updates and prefix sums, the original problem Peter Fenwick designed this tree to solve.",
-    "Inversion counting in an array: sweep values in rank order, querying how many larger elements appeared earlier and updating each rank's count in O(n log n) total time.",
+    "Inversion counting in an array: sweep the array left to right; for each element, query how many earlier elements have a larger rank, then add its rank.",
     "Dynamic order statistics and leaderboards: maintain frequency counts by score bucket so you can update a player's score and query how many scores fall in a range in O(log n) time.",
     "Online financial or telemetry ledgers: keep running totals over fixed time buckets while supporting real-time adjustments and arbitrary date-range sum queries."
   ],

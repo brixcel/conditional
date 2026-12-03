@@ -61,7 +61,7 @@
       "format": "list",
       "answer": "1, 1, 1, 1, 2",
       "hint": "Track rank[] after every merge. When two roots tie on rank, the smaller root ID becomes the new root and its rank increases by 1.",
-      "explanation": "union(3, 1) ties at rank 0, so smaller root 1 wins (parent[3] = 1, rank[1] = 1). union(4, 2) ties at rank 0, so 2 wins (parent[4] = 2, rank[2] = 1). union(0, 3) merges root 0 (rank 0) with root 1 (rank 1), attaching 0 under 1 (parent[0] = 1, rank[1] stays 1). union(2, 1) ties at rank 1, so smaller root 1 wins (parent[2] = 1, rank[1] = 2), giving parent[] = [1, 1, 1, 1, 2]. Answering 1, 1, 1, 1, 1 assumes 4 was also compressed to root 1 (even with Path Compression ON, find(4) was never called after union(4, 2), so parent[4] stays 2), while answering 3, 3, 3, 3, 4 lets the first argument win ties instead of the smaller root ID.",
+      "explanation": "union(3, 1) ties at rank 0, so smaller root 1 wins (parent[3] = 1, rank[1] = 1). union(4, 2) ties at rank 0, so 2 wins (parent[4] = 2, rank[2] = 1). union(0, 3) merges root 0 (rank 0) with root 1 (rank 1), attaching 0 under 1 (parent[0] = 1, rank[1] stays 1). union(2, 1) ties at rank 1, so smaller root 1 wins (parent[2] = 1, rank[1] = 2), giving parent[] = [1, 1, 1, 1, 2]. Answering 1, 1, 1, 1, 1 assumes 4 was also compressed to root 1 (even with Path Compression ON, find(4) was never called after union(4, 2), so parent[4] stays 2), while answering 3, 3, 4, 4, 4 lets the first argument win ties instead of the smaller root ID.",
       "tags": ["union-by-rank", "parent", "tie-breaking", "trace"],
       "page": "On dsu.html: set Size n = 5, keep Union by rank checked and uncheck Path compression, then run Union(3, 1), Union(4, 2), Union(0, 3), and Union(2, 1)."
     },

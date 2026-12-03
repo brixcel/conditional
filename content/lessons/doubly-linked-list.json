@@ -5,7 +5,9 @@
   "module": "src/structures/doubly-linked-list.js",
   "controller": "src/pages/doubly-linked-list-page.js",
   "summary": "A doubly linked list links each node to both its previous and next neighbors, enabling O(1) inserts and deletes at head and tail. This page holds up to 20 unique integers.",
-  "prerequisites": ["singly-linked-list"],
+  "prerequisites": [
+    "singly-linked-list"
+  ],
   "objectives": [
     "Students can trace prepend, append, insertAt and deleteAt by updating both prev and next pointers.",
     "Students can explain why deleting the tail costs O(1) in a doubly linked list instead of O(n).",
@@ -119,14 +121,15 @@
         "if size < 2: stop (already sorted)",
         "sortedHead ← sortedTail ← NULL; node ← head",
         "while node ≠ NULL:",
-        "    next ← node.next; node.prev ← node.next ← NULL",
-        "    walk ← sortedTail",
-        "    while walk ≠ NULL and walk.value > node.value: walk ← walk.prev",
-        "    if walk = NULL: link node before sortedHead (or start sorted part)",
-        "    else: link node after walk (updating sortedTail if at end)",
-        "    node ← next",
+        "  next ← node.next; node.prev ← node.next ← NULL",
+        "  walk ← sortedTail",
+        "  while walk ≠ NULL and walk.value > node.value: walk ← walk.prev",
+        "  if walk = NULL: link node before sortedHead (or start the sorted part)",
+        "  else: link node after walk (it may become sortedTail)",
+        "  node ← next",
         "head ← sortedHead; tail ← sortedTail"
-      ]
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.sort"
     },
     {
       "name": "size()",
@@ -240,7 +243,7 @@
     }
   },
   "applications": [
-    "Browser Back and Forward history: moving to the previous or next visited page follows prev and next pointers in O(1) time.",
+    "Browser Back and Forward history can be modeled as a doubly linked list: moving to the previous or next page follows prev and next pointers in O(1) time.",
     "LRU (Least Recently Used) caches: pairing a hash map with a doubly linked list lets the cache unlink any accessed entry and move it to the front in O(1) time.",
     "Double-ended queues (deques): both ends support O(1) insertion and O(1) removal because head.next and tail.prev are immediately reachable.",
     "Undo and redo histories in editors: stepping backward to undo and forward to redo follows prev and next links without shifting elements."

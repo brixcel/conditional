@@ -5,7 +5,10 @@
   "module": "src/structures/circular-linked-list.js",
   "controller": "src/pages/circular-linked-list-page.js",
   "summary": "A circular linked list connects its tail back to its head to form a closed ring with no NULL links. This page uses a circular doubly linked list storing only head (tail = head.prev).",
-  "prerequisites": ["singly-linked-list", "doubly-linked-list"],
+  "prerequisites": [
+    "singly-linked-list",
+    "doubly-linked-list"
+  ],
   "objectives": [
     "Students can explain how tail.next = head and head.prev = tail form a closed ring with no NULL links.",
     "Students can trace single-node self-loops and pointer writes for append, prepend, middle insert, and delete.",
@@ -117,18 +120,18 @@
       "name": "sort()",
       "lines": [
         "if size < 2: stop (already sorted)",
-        "tail.next ← NULL; head.prev ← NULL",
+        "open the ring: tail.next ← NULL; head.prev ← NULL",
         "sortedHead ← sortedTail ← NULL; node ← head",
         "while node ≠ NULL:",
-        "    next ← node.next; node.prev ← node.next ← NULL",
-        "    walk ← sortedTail",
-        "    while walk ≠ NULL and walk.value > node.value: walk ← walk.prev",
-        "    if walk = NULL: link node before sortedHead (or start sorted part)",
-        "    else: link node after walk (update sortedTail if at end)",
-        "    node ← next",
-        "sortedTail.next ← sortedHead; sortedHead.prev ← sortedTail",
-        "head ← sortedHead"
-      ]
+        "  next ← node.next; node.prev ← node.next ← NULL",
+        "  walk ← sortedTail",
+        "  while walk ≠ NULL and walk.value > node.value: walk ← walk.prev",
+        "  if walk = NULL: link node before sortedHead (or start the sorted part)",
+        "  else: link node after walk (it may become sortedTail)",
+        "  node ← next",
+        "close the ring: sortedTail.next ← sortedHead; sortedHead.prev ← sortedTail; head ← sortedHead"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.sort"
     },
     {
       "name": "head()",
@@ -244,8 +247,7 @@
   "applications": [
     "Round-robin CPU scheduling: the operating system cycles through ready processes in a closed ring, giving each process one time slice before advancing to next.",
     "Multiplayer turn order: board and card games step from the last player directly back to the first, and prev links support reverse-turn cards.",
-    "Repeat-all media playlists: advancing past the final track wraps to the first track, and pressing previous on the first track wraps to the last via head.prev.",
-    "Window and tab cycling: desktop switchers such as Alt+Tab move continuously forward or backward through open windows without hitting a dead end."
+    "Repeat-all media playlists: advancing past the final track wraps to the first track, and pressing previous on the first track wraps to the last via head.prev."
   ],
   "misconceptions": [
     {

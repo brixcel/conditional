@@ -37,7 +37,8 @@ function walkDotted(obj, dotted) {
 /** ctx backed by the real repository. Modules are imported up front so validateLesson stays synchronous. */
 async function repoCtx(fileName, lesson) {
     const modules = {};
-    for (const rel of [lesson.module]) {
+    const blockModules = (lesson.pseudocode ?? []).map((b) => b.module);
+    for (const rel of [lesson.module, ...blockModules]) {
         if (typeof rel === "string" && existsSync(join(ROOT, rel))) modules[rel] = await loadModule(rel);
     }
     const html = (page) => readFileSync(join(ROOT, page), "utf8");
@@ -75,7 +76,8 @@ for (const file of lessonFiles) {
         const mod = await loadModule(lesson.module);
         for (const block of lesson.pseudocode) {
             if (!block.registry) continue;
-            assert.deepEqual(block.lines, walkDotted(mod, block.registry), `${block.name} vs ${block.registry}`);
+            const bmod = block.module ? await loadModule(block.module) : mod;
+            assert.deepEqual(block.lines, walkDotted(bmod, block.registry), `${block.name} vs ${block.registry}`);
         }
         for (const [key, entry] of Object.entries(lesson.complexity)) {
             if (!entry.registry) continue;
@@ -330,6 +332,22 @@ test("P1 does not apply to registry-backed blocks (more than 12 lines, longer th
     l.pseudocode[0].registry = "ALGOS.long.pseudocode";
     l.pseudocode[0].lines[0] = "    changed";
     assert.ok(validateLesson(l, ctx).errors.some((e) => e.rule === "P3"));
+});
+
+test("a pseudocode block may carry its own module; 2-space registry indents are allowed (P2, P3)", () => {
+    const reg = ["Walk(G):", "  visit root", "    deeper"];
+    const ctx = { ...fakeCtx, registryLookup: (dotted, mod) => (mod === "src/other.js" && dotted === "INFO.walk" ? reg : fakeCtx.registryLookup(dotted, mod)) };
+    const withExists = { ...ctx, fileExists: (f) => f === "src/other.js" || fakeCtx.fileExists(f) };
+    const l = baseLesson();
+    l.pseudocode[0] = { name: "Walk", lines: [...reg], registry: "INFO.walk", module: "src/other.js" };
+    assert.deepEqual(validateLesson(l, withExists).errors, []);
+    // Without the per-block module the lookup uses lesson.module and fails.
+    delete l.pseudocode[0].module;
+    assert.ok(validateLesson(l, withExists).errors.some((e) => e.rule === "P3"));
+    // A wrong line still fails P3 with a per-block module.
+    l.pseudocode[0].module = "src/other.js";
+    l.pseudocode[0].lines[1] = "  visit rooot";
+    assert.ok(validateLesson(l, withExists).errors.some((e) => e.rule === "P3" && e.path === "pseudocode[0].lines[1]"));
 });
 
 test("C1–C4: complexity format and registry equality", () => {

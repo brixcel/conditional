@@ -43,7 +43,7 @@ const CONTROLLER_RE = /^src\/pages\/.+\.js$/;
 const CAMEL = /^[a-z][A-Za-z0-9]*$/;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const PSEUDO_KEYS = ["name", "lines", "registry"];
+const PSEUDO_KEYS = ["name", "lines", "registry", "module"];
 const COMPLEXITY_KEYS = ["best", "average", "worst", "space", "stable", "inPlace", "note", "registry"];
 const MISCONCEPTION_KEYS = ["mistake", "correction"];
 const TRYIT_KEYS = ["label", "action", "input", "expect"];
@@ -186,11 +186,11 @@ export function validateLesson(lesson, ctx = {}) {
         for (const k of Object.keys(obj)) if (!allowed.includes(k)) err("KEYS", `${path}.${k}`, `unknown key "${k}"`);
         for (const k of required) if (!(k in obj)) err("KEYS", `${path}.${k}`, `missing required key "${k}"`);
     };
-    const lookup = (dotted, path, rule) => {
+    const lookup = (dotted, path, rule, modulePath = lesson.module) => {
         if (typeof ctx.registryLookup !== "function") { skipped.add(rule); return { found: false, checked: false }; }
         let value;
-        try { value = ctx.registryLookup(dotted, lesson.module); } catch { value = undefined; }
-        if (value === undefined) { err(rule, path, `registry path "${dotted}" not found in ${lesson.module}`); return { found: false, checked: true }; }
+        try { value = ctx.registryLookup(dotted, modulePath); } catch { value = undefined; }
+        if (value === undefined) { err(rule, path, `registry path "${dotted}" not found in ${modulePath}`); return { found: false, checked: true }; }
         return { found: true, checked: true, value };
     };
     const fileCheck = (rule, path, file) => {
@@ -292,11 +292,13 @@ export function validateLesson(lesson, ctx = {}) {
                 if (!hasRegistry && (n < 1 || n > 80)) err("P1", lp, `length ${n} is outside 1–80`);
                 if (/\t/.test(line)) err("P2", lp, "contains a tab (indent with 4 spaces)");
                 const indent = line.match(/^ */)[0].length;
-                if (indent % 4 !== 0) err("P2", lp, `indent of ${indent} spaces is not a multiple of 4`);
+                if (!hasRegistry && indent % 4 !== 0) err("P2", lp, `indent of ${indent} spaces is not a multiple of 4`);
             });
             if ("registry" in block && typeof block.registry !== "string") err("TYPE", `${path}.registry`, "must be a string");
             if (hasRegistry) {
-                const r = lookup(block.registry, `${path}.registry`, "P3");
+                if ("module" in block && typeof block.module !== "string") err("TYPE", `${path}.module`, "must be a string");
+                if (typeof block.module === "string") fileCheck("P3", `${path}.module`, block.module);
+                const r = lookup(block.registry, `${path}.registry`, "P3", typeof block.module === "string" ? block.module : lesson.module);
                 if (r.found) {
                     const reg = r.value;
                     if (!Array.isArray(reg) || reg.some((x) => typeof x !== "string")) {

@@ -5,7 +5,10 @@
   "module": "src/structures/dsu.js",
   "controller": "src/pages/dsu-page.js",
   "summary": "Disjoint Set Union (Union-Find) partitions elements 0 to n − 1 into non-overlapping sets using a forest of trees in parent[] and rank[] arrays for fast union, find and connectivity queries.",
-  "prerequisites": ["arrays", "trees"],
+  "prerequisites": [
+    "arrays",
+    "trees"
+  ],
   "objectives": [
     "Students can trace find, union and connected on parent[] and rank[] arrays and draw the resulting forest.",
     "Students can explain how Union by Rank bounds tree height to at most ⌊log₂ n⌋ and when rank increases.",
@@ -81,9 +84,9 @@
     "unionFindBoth": {
       "best": "O(1)",
       "average": "O(α(n)) amortized",
-      "worst": "O(α(n)) amortized",
+      "worst": "O(log n)",
       "space": "O(log n)",
-      "note": "Union by Rank + Path Compression: m operations take O(m · α(n)) total, where α(n) ≤ 4 for practical n. dsu.js stores path[] up to tree height O(log n) to animate steps (O(1) extra space without recording)."
+      "note": "One op can cost O(log n); amortized O(α(n)). Union by Rank + Path Compression: m operations take O(m · α(n)) total, where α(n) ≤ 4 for practical n. dsu.js stores path[] up to tree height O(log n) to animate steps (O(1) extra space without recording)."
     },
     "unionFindRankOnly": {
       "best": "O(1)",
@@ -123,7 +126,7 @@
   "misconceptions": [
     {
       "mistake": "rank[root] is always the exact height of that tree.",
-      "correction": "rank[root] equals exact height only when Path compression is off. Compression shortens paths without lowering rank, so rank is an upper bound on height—watch rank[0] remain 2 after Find(3) flattens 3 straight to 0."
+      "correction": "rank[root] equals exact height only when Union by rank is on and Path compression is off. Compression shortens paths without lowering rank, so rank is an upper bound on height—watch rank[0] remain 2 after Find(3) flattens 3 straight to 0."
     },
     {
       "mistake": "Calling Find or Connected never changes the data structure.",
@@ -173,7 +176,7 @@
       "label": "Test size bounds and single-element forest",
       "action": "Type 17 in “Size n (1–16)” and press “Make sets”. Then type 1 in “Size n (1–16)”, press “Make sets”, and press “Random unions”.",
       "input": "17, 1",
-      "expect": "Size 17 is refused with “Size n must be between 1 and 16.” Size 1 creates one singleton with “Created 1 singleton set (0) with Path compression only. Counters reset.” (or current options), and Random unions warns “Only 1 element (0) exists — increase Size n to merge multiple sets.”"
+      "expect": "Size 17 is refused with “Size n must be between 1 and 16.” Size 1 creates one singleton with “Created 1 singleton set (0) with Path compression only. Counters reset.”, and Random unions warns “Only 1 element (0) exists — increase Size n to merge multiple sets.”"
     }
   ],
   "references": [

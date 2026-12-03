@@ -2,7 +2,7 @@
   "id": "graph",
   "title": "Graphs, Traversals & Shortest Paths",
   "topic": "graph",
-  "description": "Adjacency lists vs. adjacency matrices, BFS, DFS, Dijkstra, Bellman-Ford, and topological sort on the graphs used by graph.html.",
+  "description": "Adjacency lists vs. adjacency matrices, BFS, DFS, Dijkstra, Bellman-Ford, topological sort, and Kruskal/Prim minimum spanning trees on the graphs used by graph.html.",
   "version": 1,
   "reviewed": null,
   "questions": [

@@ -61,10 +61,12 @@ Array of objects, in the order the page shows them:
 | `name` | string | yes | 1–40 chars. The operation or algorithm name, e.g. `push(x)` or `Bubble Sort`. |
 | `lines` | string[] | yes | 1–12 lines, each 1–80 chars (P1). Indent with 4 spaces per level, no tabs (P2). |
 | `registry` | string | no | Dotted path to the registry array in `module`, e.g. `SORTING_ALGORITHMS.bubble.pseudocode`. |
+| `module` | string | no | Repo path such as `src/algorithms/mst.js`. Only with `registry`; the lookup uses it instead of the lesson's `module`. Use when one page draws on several modules. |
 
 - The 12-line and 80-character limits (P1) apply only to blocks without a
   `registry`. A registry-backed block may be longer, because it must match the
-  registry exactly (P3); the indent rule (P2) still applies.
+  registry exactly (P3). Registry-backed lines are also exempt from the 4-space
+  indent rule (P2), since registries may use 2-space indents; tabs are still banned.
 - If `registry` is given, `lines` must equal that array exactly, character for
   character, including double spaces (P3). Steps highlight lines by 1-based
   number, so never reword, merge or reorder a registry line here; change the
