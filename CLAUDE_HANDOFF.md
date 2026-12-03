@@ -63,10 +63,10 @@ reviews each report before merging. The newest entries go at the top.
     5. `fenwick-tree.html:63,84,89` & `segment-tree.html:67,72,84`: `<span>` inside `<label class="field-label">` makes `extractControlTexts()` see spaces inside parentheses (`Index i ( 0..7 )`, `Left l ( 0..7 )`, `Right r ( 0..7 )`).
 
 #### Review (filled in by Claude)
-- Reviewed at:
-- Verdict:
-- Blocking issues:
-- Merged in:
+- Reviewed at: 2026-12-03 14:44 PHT
+- Verdict: merged after fixes (qa-engineer + learning-content + Claude)
+- Blocking issues: 8 graph-algorithm pseudocode blocks were paraphrased with no registry key; the validator now accepts a per-block `module`, and they are exact copies (plus a Topo DFS block). Also fixed: RIP/Bellman-Ford "negative adjustments" claim, Kahn here is O(V² + E) (registry corrected too), segment-tree-014 packing claim, dsu-005 tie result, DSU rank/height correction, Fenwick inversion-count and binary-lifting wording. All 42 tryIt replays and every predicted number were correct. 4 self-comparing lines in quiz-banks-g18.test.js.
+- Merged in: `claude/g17-18-merge`
 
 ### G16: Lessons + quiz banks: BST, AVL, Trie, Red-Black
 - Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content`, `qa-engineer`)
@@ -173,10 +173,10 @@ reviews each report before merging. The newest entries go at the top.
     6. `src/structures/linked-list.js:169` & `src/structures/doubly-linked-list.js:538`: Logging no-op `NULL → NULL` writes in `changes` increments `Pointer writes`.
 
 #### Review (filled in by Claude)
-- Reviewed at:
-- Verdict:
-- Blocking issues:
-- Merged in:
+- Reviewed at: 2026-12-03 14:44 PHT
+- Verdict: merged after fixes (qa-engineer + learning-content + Claude)
+- Blocking issues: the sort() pseudocode block in all three lessons was paraphrased (12 lines vs the registry's 13), so highlights would miss line 13; replaced with exact registry copies. Also fixed: sll-003 explanation (1-based answer is 15, 10, 20), DLL browser-history wording, CLL Alt+Tab example removed. 5 self-comparing lines in quiz-banks-g17.test.js.
+- Merged in: `claude/g17-18-merge`
 
 ### G13: Segment Tree module + page
 - Author: Gemini (Antigravity, using `.claude/agents/` subagents: `data-structures`, `visualization-engineer`, `qa-engineer`, `accessibility-performance`, `learning-content`)

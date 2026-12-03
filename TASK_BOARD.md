@@ -13,7 +13,6 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Ready (pick up next)
 | ID | Task | Owner | Files owned | Spec |
 |---|---|---|---|---|
-| G17 | Lessons + quiz banks: singly, doubly, circular linked list | Gemini | new content files, `tests/quiz-banks-g17.test.js` | GEMINI_HANDOFF.md#g17 (after G16) |
 | G19 | Lesson + quiz bank: Algorithm Techniques | Gemini | new content files, `tests/quiz-banks-g19.test.js` | GEMINI_HANDOFF.md#g19 (after G18) |
 
 **File conflicts to respect:** Gemini adds new files and appends one new section at the end of `main.css`; Claude edits shared files (`shared.js`, `index.html`, `src/core/*`) and merges one `main.css` append at a time.
@@ -21,12 +20,13 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Review
 | ID | Task | Owner | Branch | Reviewer |
 |---|---|---|---|---|
-| G18 | Lessons + quiz banks: graph, DSU, Fenwick, Segment Tree | Gemini | `gemini/g18-advanced-learning` | Claude |
 | G10 | Graph representation module + `layoutCircle` + 3-view page | Gemini | `gemini/g10-graph` | Claude |
 
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| G18 | Lessons + quiz banks: graph (incl. BFS/DFS, Dijkstra, Bellman-Ford, topo sort, Kruskal/Prim), DSU, Fenwick, Segment Tree; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |
+| G17 | Lessons + quiz banks: singly, doubly, circular linked list; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |
 | C30 | Accessibility audit (22 pages, light/dark, 375px, reduced motion, autoplay) + fixes: discarded-bar text contrast, `--control-border` 3:1 for inputs/selects/secondary buttons, `DSA_UI.markInvalid` on the 7 linear/list pages, 44px Modules button and slider hit area (`tests/a11y-c30.test.js`) | Claude (accessibility-performance agent, Sonnet) | 2026-12-03 14:33 PHT (merged to `main`) |
 | C29 | "Lesson & quiz" link on all 20 visualizer pages (static test `tests/lesson-links.test.js`); main.css section 29 | Claude (ui-ux-designer agent, Sonnet) | 2026-12-03 14:13 PHT (merged to `main`) |
 | G16 | Lessons + quiz banks: BST, AVL, Trie, Red-Black; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:10 PHT (merged to `main`) |
