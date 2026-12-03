@@ -118,6 +118,11 @@
             <div class="viz-stage">
                 <span class="viz-stage-label">Circular Memory Stage</span>
                 <div id="queueContainer" class="cq-ring" role="img" aria-label="Circular queue ring (not allocated)"></div>
+                <p class="cq-key">F = front, R = rear</p>
+                <div id="cqReadout" class="cq-readout" aria-hidden="true" hidden>
+                    <span class="cq-readout-title">Slots in use, front to rear</span>
+                    <ol id="cqReadoutList" class="cq-readout-list"></ol>
+                </div>
                 <div class="bar-legend" aria-hidden="true">
                     <span><i class="sw sw-compare"></i> Checking / reading</span>
                     <span><i class="sw sw-select"></i> Pointer moved here</span>
