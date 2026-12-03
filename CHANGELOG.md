@@ -2,6 +2,47 @@
 
 All notable changes to the URSAC DSA Visualizer. The newest changes come first.
 
+## [Unreleased] - 2026-12-03 (C12-C30 and G8-G18, Claude Code and Gemini)
+
+Sources: `git log --oneline` and the Done rows in `TASK_BOARD.md`.
+
+### Structures
+- New pages and modules: Binary Search Tree (G8), Trie (G9), Graph with matrix, list and drawing views (G10),
+  Disjoint Set Union (G11), Fenwick Tree (G12), Segment Tree (G13), Red-Black Tree with CLRS fix-ups and 20 case demos (C21).
+  The site now has 17 structures.
+- AVL Tree became a pure module with traced rotations (C12). Priority Queue is backed by a binary max-heap with
+  first-in, first-out ties (C13). Hash table gained quadratic probing (C15).
+- Stack, regular, circular and priority queue pages moved onto the step player with pseudocode (C20). Singly, doubly
+  and circular linked lists got step players with pointer walks (C24) and a shared `src/core/list-renderer.js`.
+- Stack Pop now always needs the typed top value (C20).
+
+### Algorithms
+- BFS, iterative and recursive DFS (C23), Dijkstra, Bellman-Ford and topological sort (C26), Kruskal and Prim (C27, C27b).
+  The Graph page has a Traversal card and a Graph Algorithms card.
+- Algorithm Techniques page: recursion, dynamic programming, greedy and backtracking, 11 demos (C25).
+- Sorting accuracy fixes: quick sort worst case, heap sort best case, radix pseudocode, complexity wording (C22).
+
+### Learning
+- Lesson format and validator (C18), quiz engine and progress store (C19), and the Learn & Quiz page `learn.html`
+  with topic index and saved progress (C28).
+- Lessons and quiz banks for 19 topics: Stack and Sorting (C18, C19), queues, heap, hash table, searching (G14, G15),
+  BST, AVL, Trie, Red-Black (G16), linked lists (G17), graph including its algorithms, DSU, Fenwick, Segment Tree (G18).
+- "Lesson & quiz" link on all 20 visualizer pages (C29).
+
+### Accessibility
+- Sorting and searching bar states use patterns and a check mark, not colour alone (C14).
+- Player keys ignore focusable scroll boxes and the open nav drawer (C16), and every player page uses `bindPlayerKeys` (C17).
+- Audit of 22 pages in light and dark, at 375px, with reduced motion (C30): discarded-bar text contrast,
+  `--control-border` 3:1 for inputs, selects and secondary buttons, `DSA_UI.markInvalid` on seven pages, 44px touch targets.
+
+### Tooling and tests
+- Real-code tests for every module (seeded property tests against references or brute force), page-static tests
+  (`hash-table-page-static`, `player-keys-static`, `a11y-static`, `a11y-c30`, `lesson-links`), and verification tests
+  for lessons and quiz banks (`lessons`, `quiz-banks-g15` to `g18`, `learn`, `quiz`).
+- `npm test` at C31: 1075 node:test tests pass, plus 97 legacy assertions.
+- Review fixes applied by Claude at merge for G14-G18: registry-exact pseudocode for AVL and Red-Black, per-block module key.
+- Specialist agents: QA, review and routine agents run on Sonnet; correctness-critical ones stay on Opus.
+
 ## [Unreleased] - 2026-11-25 (Claude Code, while Gemini works on G1–G4)
 
 ### Changed (2026-11-26, Claude: C12)

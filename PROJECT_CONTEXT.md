@@ -19,14 +19,19 @@ Rizal System – Antipolo Campus students.
   and shared components after that. Section 12 holds the algorithm player styles.
 - **Navigation:** `shared.js` injects the sidebar, overlay, toggle button and a
   toast helper into every page. It is the only place nav markup lives.
-- **Two generations of page code:**
-  1. *Legacy pages* (Stack, Regular/Circular/Priority Queue, Singly/Doubly/
-     Circular Linked List) use classic `<script>` files or inline
-     scripts with global state, and logic mixed with DOM updates.
-  2. *Module pages* (currently `sorting.html`, `searching.html`, `singly-linked-list.html`, `doubly-linked-list.html`, `circular-linked-list.html`, `hash-table.html`, `heap.html`, `regular-queue.html`, `stack.html`,
-     `circular-queue.html`, `priority-queue.html`, `bst.html`, `avl-tree.html`) use ES modules:
-     `src/algorithms|structures/*.js` (pure logic, no DOM), `src/core/` (shared
-     engine), and `src/pages/*-page.js` (DOM controller). New work uses this pattern.
+- **Page code:** every visualizer page is now a module page. ES modules:
+  `src/structures|algorithms/*.js` (pure logic, no DOM), `src/core/` (shared
+  engine and renderers), and `src/pages/*-page.js` (DOM controller, replays recorded
+  steps with the shared StepPlayer). Pages: `sorting`, `searching`, `stack`,
+  `regular-queue`, `circular-queue`, `priority-queue`, `singly-linked-list`,
+  `doubly-linked-list`, `circular-linked-list`, `hash-table`, `heap`, `bst`,
+  `avl-tree`, `red-black-tree`, `trie`, `graph`, `dsu`, `fenwick-tree`,
+  `segment-tree`, `techniques`, plus the learning page `learn.html` and `index.html`
+  (22 pages in all). New work uses this pattern.
+- **Learning:** `learn.html` loads `content/topics.json`, lessons from
+  `content/lessons/*.json` and quiz banks from `content/quizzes/*.json`. Progress
+  is kept in one `localStorage` key (no backend). Every visualizer page links to
+  its lesson with a "Lesson & quiz" link, except `techniques.html` until G19 lands.
 - **Tests:** `npm test` runs Node's built-in test runner on `tests/*.test.js`,
   then `tests/legacy-regression.cjs`. No test dependencies.
 - **Why no React or Vite yet:** the September 2026 audit (`docs/archive/`)
@@ -37,25 +42,27 @@ Rizal System – Antipolo Campus students.
 
 ## Directory map
 ```
-index.html, stack.html, ...      pages (legacy + module pages)
-sorting.html                     first module page (reference implementation)
-main.css                         all styles (tokens → components → pages → breakpoints)
-shared.js                        nav + toast (classic script, loaded by every page)
-src/structures/                  pure data structures: avl.js (AVL tree, real nodes, traced rotations), bst.js, stack.js, queue.js (linear/circular/priority), heap.js (min/max), linked-list.js (singly) + doubly-linked-list.js + circular-linked-list.js (real nodes), hash-table.js (chaining + linear probing), result.js
-src/core/validate.js             parseInteger() shared input parsing
-src/core/step-player.js          playback engine (play/pause/step/back/speed)
-src/core/tree-layout.js          layoutCompleteTree(): node x/y for array-stored trees (G7)
-src/algorithms/sorting.js        bubble/selection/insertion/merge/quick/heap with traced steps
-src/pages/sorting-page.js        DOM controller for sorting.html
-src/algorithms/searching.js      linear/binary/interpolation search with traced steps (G4)
-src/pages/searching-page.js      DOM controller for searching.html
-src/algorithms/graph-traversal.js BFS / iterative + recursive DFS with traced steps (C23)
-src/algorithms/shortest-paths.js Dijkstra (binary heap), Bellman-Ford (+ negative-cycle check), topological sort (Kahn / DFS) (C26); graph.html "Graph Algorithms" card
-src/pages/graph-mst-view.js      pure view models for the Kruskal / Prim panel on graph.html (C27b)
-tests/*.test.js                  real-code tests (node:test)
+*.html                           22 pages: index, learn, techniques and 19 structure/algorithm pages
+main.css                         all styles (tokens → components → pages → breakpoints), numbered sections
+shared.js                        nav, theme toggle, toast, DSA_UI helpers (classic script, loaded by every page)
+src/structures/                  pure data structures: stack.js, queue.js (linear/circular/priority), linked-list.js (singly),
+                                 doubly-linked-list.js, circular-linked-list.js, hash-table.js, heap.js, bst.js, avl.js,
+                                 red-black.js, trie.js, graph.js, dsu.js, fenwick.js, segment-tree.js, result.js
+src/algorithms/                  sorting.js, searching.js, graph-traversal.js (BFS/DFS), shortest-paths.js (Dijkstra,
+                                 Bellman-Ford, topological sort), mst.js (Kruskal, Prim), recursion.js,
+                                 dynamic-programming.js, greedy.js, backtracking.js (all with traced steps)
+src/core/                        step-player.js, player-keys.js, validate.js, tree-layout.js, graph-layout.js,
+                                 list-renderer.js, technique-views.js
+src/pages/                       one DOM controller per page (*-page.js) plus graph-mst-view.js, red-black-demos.js,
+                                 techniques-input.js
+src/learn/                       lesson.js (lesson validator), learn-view.js (view models for learn.html)
+src/quiz/                        quiz.js (validate, seeded prepare, grade, score), progress.js (localStorage store)
+content/                         topics.json, lessons/*.json and quizzes/*.json (19 topics each), _schema.md in each folder
+tests/*.test.js                  real-code tests (node:test): modules, page-static checks, a11y, lessons, quiz banks
 tests/legacy-regression.cjs      site-wide page checks (every page: no style="", no dialogs, main.css + shared.js, listed in nav)
-.claude/agents/*.md              nine specialist agent definitions
-docs/archive/                    previous audit + plan (Sept 2026), historical only
+scripts/                         now-pht.sh (timestamp helper)
+.claude/agents/*.md              specialist agent definitions
+docs/archive/, docs/reports/     previous audit + plan (Sept 2026), reports; historical
 ```
 
 ## Conventions (all new code)
@@ -103,8 +110,8 @@ Verified by reading the code, running tests, and loading the live site at deskto
 | 4 | ~~Logic and DOM mixed in legacy pages~~ Fixed: every page is a module page (AVL last, in C12) | all pages | Fixed |
 | 5 | ~~Logic in inline `<script>` blocks~~ Fixed: moved to `src/pages/*-page.js` | those .html files | Fixed |
 | 6 | ~~Inline `style=""` attributes~~ Fixed in G5; the page checks fail on any `style="` | all pages | Fixed |
-| 7 | Dark theme + toggle done (G3, C1b). Still no step-by-step playback on legacy pages, no lessons/quizzes/progress | site-wide | Feature gap |
-| 8 | Only 8 structures and (now) 6 sorting algorithms are covered | site-wide | Feature gap |
+| 7 | Dark theme + toggle done (G3, C1b). Every page has step playback (C20, C24). Lessons, quizzes and saved progress exist for 19 topics (C18, C19, C28, G14-G18); the Techniques topic is pending (G19) | site-wide | Mostly fixed |
+| 8 | Coverage grew to 17 structures, searching, 8 sorting algorithms, BFS/DFS, shortest paths, MST and four technique families; Floyd-Warshall is not built | site-wide | Mostly fixed |
 | 9 | ~~AVL delete never explained its rotations~~ Fixed in C3; C12 moved AVL to a module page with traced unbalanced/rotation steps | avl-tree.html | Fixed |
 | 10 | Debug screenshots (`.playwright-mcp/`) were committed | repo root | Fixed: untracked and ignored |
 
