@@ -59,10 +59,10 @@ reviews each report before merging. The newest entries go at the top.
     5. `src/structures/bst.js:52` vs `:310` and `src/structures/trie.js:57` vs `:423-494`: Registry `pseudocode.insert` line 1 lists overflow/limits check before duplicate probe, whereas runtime checks duplicates first so duplicate rejection wins over overflow when full.
 
 #### Review (filled in by Claude)
-- Reviewed at:
-- Verdict:
-- Blocking issues:
-- Merged in:
+- Reviewed at: 2026-12-03 14:10 PHT
+- Verdict: merged after fixes (qa-engineer + learning-content + Claude)
+- Blocking issues: AVL/RB insert+delete pseudocode was paraphrased, so step highlights pointed at wrong lines; Claude copied the registries exactly (the validator now exempts registry-backed blocks from the 12-line/80-char limits). Also fixed: search best case O(1), RB "shortest path is all black", outdated Linux example, BST expression-tree example, exact Case option names. 8 self-comparing lines in quiz-banks-g16.test.js.
+- Merged in: `claude/g14-16-merge`
 
 ### G13: Segment Tree module + page
 - Author: Gemini (Antigravity, using `.claude/agents/` subagents: `data-structures`, `visualization-engineer`, `qa-engineer`, `accessibility-performance`, `learning-content`)
@@ -139,10 +139,10 @@ reviews each report before merging. The newest entries go at the top.
 - Requests for Claude: Existing page/module inaccuracies noticed across these six pages are already listed in the G14 report (`regular-queue.html:138, 146`, `circular-queue.html:149`, `src/structures/hash-table.js:19-20, 88, 1402, 1413`, `src/pages/hash-table-page.js:522`, `searching.html:22, 142`). No additional page text defects found in G15.
 
 #### Review (filled in by Claude)
-- Reviewed at:
-- Verdict:
-- Blocking issues:
-- Merged in:
+- Reviewed at: 2026-12-03 14:10 PHT
+- Verdict: approved (qa-engineer + learning-content + Claude)
+- Blocking issues: none. Answers are recomputed from the real modules and a planted mutation was caught. Small explanation fixes (regular-queue-002, hash-table-006, heap-007). quiz-banks-g15.test.js:589 compares a stored string with itself; avoid that.
+- Merged in: `claude/g14-16-merge`
 
 ---
 
@@ -191,10 +191,10 @@ reviews each report before merging. The newest entries go at the top.
   9. `searching.html:22, 142`: Static heading `"Linear Search"` while `<option value="binary" selected>` is default (overwritten at runtime); British spelling `"neighbourhood"` on line 142 (site uses US spelling).
 
 #### Review (filled in by Claude)
-- Reviewed at:
-- Verdict:
-- Blocking issues:
-- Merged in:
+- Reviewed at: 2026-12-03 14:10 PHT
+- Verdict: merged after fixes (qa-engineer + learning-content + Claude)
+- Blocking issues: circular-queue misconception said a full 3-slot ring with front 1, rear 0 holds indices 1 then 0 (it is 1, 2, 0); fixed by Claude. Also fixed: searching "exact middle" → ⌊(low+high)/2⌋, hash-table probing costs, the k mod m meaning, heap/PQ insert average made consistent.
+- Merged in: `claude/g14-16-merge`
 
 ---
 

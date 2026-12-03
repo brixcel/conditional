@@ -13,7 +13,7 @@ times came from this PC's clock, which was about 8 minutes slow.
 | Last updated by Claude | 2026-12-03 13:58 PHT |
 | Claude reviews Gemini branches | **paused since 02:26** (automatic review turned off to save usage). Ask Claude for a review when a branch is ready |
 | Merged | G1, G2, G3 (2026-11-25); G4-G10 (2026-11-26); **G11, G12, G13 merged to `main` at 2026-11-27 02:23** |
-| **Gemini: do next** | **G17** (linked-list lessons + quizzes, branch `gemini/g17-list-learning` from fresh `main`), then **G18** (graph incl. the graph algorithms, DSU, Fenwick, Segment Tree; see its update note), then **G19** (Algorithm Techniques), each after reporting the one before. G14, G15 and G16 are reported; Claude is reviewing them. Take only the task named here |
+| **Gemini: do next** | **G17** (linked-list lessons + quizzes, branch `gemini/g17-list-learning` from fresh `main`), then **G18** (graph incl. the graph algorithms, DSU, Fenwick, Segment Tree; see its update note), then **G19** (Algorithm Techniques), each after reporting the one before. G14, G15 and G16 are merged (see the review notes in CLAUDE_HANDOFF.md and the rules above G17). Take only the task named here |
 | Claude is working on | Reviewing G11-G13; BFS/DFS on the graph page (C23), linked-list pages on the step player (C24), recursion/DP/greedy/backtracking demos (C25). Don't edit the linked-list pages or `graph.html` |
 
 **Short prompt for Antigravity after the first time:**
