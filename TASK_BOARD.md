@@ -27,6 +27,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C29 | "Lesson & quiz" link on all 20 visualizer pages (static test `tests/lesson-links.test.js`); main.css section 29 | Claude (ui-ux-designer agent, Sonnet) | 2026-12-03 14:13 PHT (merged to `main`) |
 | G16 | Lessons + quiz banks: BST, AVL, Trie, Red-Black; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:10 PHT (merged to `main`) |
 | G15 | Quiz banks: queues, heap, hash table, searching; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:10 PHT (merged to `main`) |
 | G14 | Lessons: regular/circular/priority queue, heap, hash table, searching; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:10 PHT (merged to `main`) |
