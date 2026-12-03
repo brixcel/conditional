@@ -1,0 +1,189 @@
+{
+  "id": "segment-tree",
+  "title": "Segment Tree",
+  "page": "segment-tree.html",
+  "module": "src/structures/segment-tree.js",
+  "controller": "src/pages/segment-tree-page.js",
+  "summary": "A segment tree stores associative range summaries (sum or minimum) over binary-split intervals [lo..hi] so range queries and point updates both run in O(log n) time.",
+  "prerequisites": [
+    "arrays",
+    "recursion",
+    "heap"
+  ],
+  "objectives": [
+    "Students can trace how a recursive build splits [lo..hi] at mid = ⌊(lo + hi) ÷ 2⌋ and populates 2n − 1 nodes.",
+    "Students can identify whether any node interval [lo..hi] has full overlap, partial overlap, or is disjoint from [l..r].",
+    "Students can explain why a range query visits at most 4 nodes per level and runs in O(log n) time.",
+    "Students can trace a point update along one root-to-leaf path and recompute every ancestor bottom-up.",
+    "Students can compare Sum mode (identity 0) and Minimum mode (identity +∞) and choose a segment tree over a Fenwick tree when needed."
+  ],
+  "levels": {
+    "beginner": [
+      "Imagine a row of 8 hourly rainfall readings where you often ask for the total rainfall or the lowest reading across any stretch of hours, and occasionally correct one hour's sensor reading. Scanning every hour in the range each time is slow when the array is large.",
+      "A segment tree is a binary tree built on top of the array. The root summarizes the whole array, its left child summarizes the first half, and its right child summarizes the second half. Each box keeps splitting in half until the leaves at the bottom hold one array element each.",
+      "To answer a range query, you combine just a handful of precomputed boxes that cover your range instead of reading every slot. To update one array slot, you change its single leaf and refresh only the few boxes directly above it up to the root."
+    ],
+    "intermediate": [
+      "This page numbers nodes 0-based like a complete binary tree: the root is node 0, the left child of node idx is 2·idx + 1, and the right child is 2·idx + 2. Each node covers an inclusive interval [lo..hi], splitting internal nodes at mid = ⌊(lo + hi) ÷ 2⌋ into [lo..mid] and [mid + 1..hi]. An array of length n produces exactly 2n − 1 nodes, so recursive build runs in O(n) time.",
+      "Range query [l..r] tests every visited node [lo..hi] against three mutually exclusive overlap states. Disjoint (hi < l or lo > r, marked ✗) stops immediately and returns the mode's identity. Full overlap (l ≤ lo and hi ≤ r, marked ✓) stops immediately and returns the stored aggregate. Partial overlap (marked ½) recurses into both children and combines their results.",
+      "At any depth, at most two nodes can partially overlap [l..r]: one straddling l and one straddling r. Every node between them is a full overlap and every node outside them is disjoint, so recursion expands at most 2 nodes per level and inspects at most 4 nodes per level. With tree height h = ⌈log₂ n⌉, a query visits O(log n) nodes.",
+      "Point update descends a single root-to-leaf path by comparing index i with mid: go left if i ≤ mid, else go right. Once it overwrites leaf A[i], recursion unwinds and recomputes each ancestor via combine(left, right), taking O(log n) time.",
+      "Both modes rely on an associative combine function paired with an identity element for disjoint branches. Sum mode uses a + b with identity 0, while Minimum mode uses min(a, b) with identity +∞. Switching modes via setMode rebuilds all 2n − 1 nodes in O(n) time."
+    ],
+    "advanced": [
+      "In textbooks, a recursive 0-based segment tree is usually packed into a flat array of size 4n because non-power-of-two arrays leave sparse gaps in the bottom level. This module instead stores only the 2n − 1 populated nodes in a JavaScript Map keyed by 0-based complete-tree indices, still using O(n) space while matching heap-style child formulas 2·idx + 1 and 2·idx + 2.",
+      "In query(), disjoint branches return a flag object { hasValue: false, value: null } rather than adding 0 or passing Infinity into arithmetic, while the step log still explains the identity (0 or +∞). That keeps integer arithmetic exact and avoids +∞ leaking into step values if a single child is disjoint.",
+      "This page supports point updates and range queries on 1–16 integers in −999..999. For range updates (such as adding delta to every slot in [l..r]), production segment trees add lazy propagation: deferred tags stored on internal nodes and pushed down only when visited, keeping range updates and queries at O(log n).",
+      "Compared with a Fenwick tree, a segment tree stores roughly twice as many nodes (2n − 1 instead of n) and uses recursion, but it supports any associative operation with an identity—such as range minimum, maximum, or gcd—not only invertible operations like sum."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "build(node, lo, hi)",
+      "lines": [
+        "build(node, lo, hi):",
+        "    if lo == hi: tree[node] ← A[lo]; return",
+        "    mid ← ⌊(lo + hi) / 2⌋",
+        "    build(2·node + 1, lo, mid)",
+        "    build(2·node + 2, mid + 1, hi)",
+        "    tree[node] ← combine(tree[2·node + 1], tree[2·node + 2])",
+        "return tree[0]"
+      ],
+      "registry": "SEGMENT_TREE_INFO.pseudocode.build"
+    },
+    {
+      "name": "query(node, lo, hi, l, r)",
+      "lines": [
+        "query(node, lo, hi, l, r):",
+        "    if hi < l or lo > r: return identity  // disjoint",
+        "    if l ≤ lo and hi ≤ r: return tree[node]  // full overlap",
+        "    mid ← ⌊(lo + hi) / 2⌋  // partial overlap",
+        "    left  ← query(2·node + 1, lo, mid, l, r)",
+        "    right ← query(2·node + 2, mid + 1, hi, l, r)",
+        "    return combine(left, right)"
+      ],
+      "registry": "SEGMENT_TREE_INFO.pseudocode.query"
+    },
+    {
+      "name": "update(node, lo, hi, i, value)",
+      "lines": [
+        "update(node, lo, hi, i, value):",
+        "    if lo == hi: A[i] ← value; tree[node] ← value; return",
+        "    mid ← ⌊(lo + hi) / 2⌋",
+        "    if i ≤ mid: update(2·node + 1, lo, mid, i, value)",
+        "    else:       update(2·node + 2, mid + 1, hi, i, value)",
+        "    tree[node] ← combine(tree[2·node + 1], tree[2·node + 2])"
+      ],
+      "registry": "SEGMENT_TREE_INFO.pseudocode.update"
+    },
+    {
+      "name": "setMode(newMode)",
+      "lines": [
+        "mode ← newMode",
+        "build(node, lo, hi):",
+        "    if lo == hi: tree[node] ← A[lo]; return",
+        "    mid ← ⌊(lo + hi) / 2⌋; build(2·node + 1, lo, mid) & build(2·node + 2, mid + 1, hi)",
+        "    tree[node] ← combine(tree[2·node + 1], tree[2·node + 2])",
+        "return tree[0]"
+      ],
+      "registry": "SEGMENT_TREE_INFO.pseudocode.setMode"
+    }
+  ],
+  "complexity": {
+    "build": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n)",
+      "note": "Visits each of the 2n − 1 nodes once recursively (O(log n) recursion stack plus 2n − 1 stored nodes)."
+    },
+    "query": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(log n)",
+      "note": "Best case O(1) when [l..r] = [0..n−1] hits root full overlap immediately. General queries visit at most 4 nodes per level with O(log n) recursion stack."
+    },
+    "update": {
+      "best": "O(log n)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(log n)",
+      "note": "Always follows one root-to-leaf path of length ⌈log₂ n⌉ + 1 (or ⌊log₂ n⌋ + 1 on shallower branches) and recomputes every ancestor on return."
+    },
+    "setMode": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n)",
+      "note": "Replaces the combine function (sum or min) and rebuilds all 2n − 1 nodes recursively from the existing backing array."
+    }
+  },
+  "applications": [
+    "Range minimum queries (RMQ) on dynamic data, such as finding the lowest stock price or sensor reading across any time window after live updates.",
+    "Database and analytics dashboards that answer dynamic range sum, minimum, or maximum queries over time-bucketed metrics.",
+    "Computational geometry sweep-line algorithms that track active interval coverage and area unions in O(log n) per event.",
+    "Competitive programming and scheduling systems that query interval aggregates and update single slots or subranges without rebuilding the array."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "A segment tree only works when the array length n is a power of two.",
+      "correction": "Splitting at mid = ⌊(lo + hi) ÷ 2⌋ works for any n ≥ 1. Non-power-of-two arrays simply produce uneven left and right intervals (such as [0..2] and [3..4] for n = 5), still with exactly 2n − 1 nodes."
+    },
+    {
+      "mistake": "A range query might visit almost all O(n) nodes when [l..r] spans most of the array.",
+      "correction": "Wide queries actually stop higher in the tree at full-overlap nodes. At every level, at most two nodes partially overlap [l..r], so a query visits at most 4 nodes per level, keeping the worst case O(log n)."
+    },
+    {
+      "mistake": "Switching from Sum mode to Minimum mode takes O(1) time.",
+      "correction": "Every internal node stores a precomputed aggregate specific to one mode. Changing Aggregate Mode must rebuild all 2n − 1 nodes from the leaves upward in O(n) time, as shown in the step replay."
+    },
+    {
+      "mistake": "A segment tree with n elements needs only n nodes like a binary heap.",
+      "correction": "All n array elements sit at the leaves, and internal nodes hold combined ranges above them. A full binary tree with n leaves always has n − 1 internal nodes, for 2n − 1 populated nodes in total."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Compare full, partial, and disjoint overlaps",
+      "action": "On the starter Sum tree (2, 5, 1, 4, 9, 3, 6, 8), type 1 in “Left l ( 0..7 )” and 5 in “Right r ( 0..7 )”, then press “Query”.",
+      "input": "1, 5",
+      "expect": "Nodes #8 [1], #4 [2..3], and #5 [4..5] return as full overlaps (✓), while #7 [0] and #6 [6..7] skip as disjoint (✗). Step 14 / 14 shows “Query complete: range sum over [1..5] = 22 (9 nodes visited, 4 combines).”"
+    },
+    {
+      "label": "Query the whole array in O(1) nodes",
+      "action": "Still in Sum mode, type 0 in “Left l ( 0..7 )” and 7 in “Right r ( 0..7 )”, then press “Query”.",
+      "input": "0, 7",
+      "expect": "Step 1 / 2 matches root #0 [0..7] as a full overlap without descending. The banner shows “Range sum over [0..7] = 38 (1 node visited, 0 combines).” and Subtree / Query Result reads 38."
+    },
+    {
+      "label": "Point update along one leaf-to-root path",
+      "action": "Type 2 in “Index i ( 0..7 )” and 10 in “New Value (−999 to 999)”, then press “Update”. Watch which ancestors recompute.",
+      "input": "2, 10",
+      "expect": "The walk descends #0 → #1 → #4 → #9 [2], sets A[2] from 1 to 10, and recomputes only #4 (14), #1 (21), and #0 (47). The banner reads “Updated A[2] from 1 to 10; new root [0..7] = 47.” with 4 nodes visited and 3 combines."
+    },
+    {
+      "label": "Switch from Sum to Minimum mode",
+      "action": "With A[2] = 10 still in the tree, open “Aggregate Mode” and choose “Minimum (range min)”.",
+      "input": "",
+      "expect": "All 15 nodes rebuild bottom-up with min(left, right) in 23 steps. The banner shows “Switched mode to Minimum (Range Min) and rebuilt all 15 nodes (root [0..7] = 2).” and Mode & Size updates to Min · 8 / 16."
+    },
+    {
+      "label": "Range minimum query skips disjoint subtrees",
+      "action": "In Minimum mode, type 3 in “Left l ( 0..7 )” and 6 in “Right r ( 0..7 )”, then press “Query”.",
+      "input": "3, 6",
+      "expect": "Disjoint nodes #3 [0..1], #9 [2], and #14 [7] skip with +∞ (min identity) and are ignored in combines; full nodes #10 [3] (4), #5 [4..5] (3), and #13 [6] (6) combine to 3. Step 17 / 17 shows “Query complete: range minimum over [3..6] = 3 (11 nodes visited, 5 combines).”"
+    },
+    {
+      "label": "Build a non-power-of-two array",
+      "action": "While still in Minimum mode, type 7, −4, 12, 0, 5 in “Array Values (1–16 integers, −999 to 999, comma or space separated)” and press “Build”.",
+      "input": "7, -4, 12, 0, 5",
+      "expect": "The tree rebuilds with 2×5 − 1 = 9 nodes and uneven splits ([0..2] vs [3..4]). The banner shows “Built Min Segment Tree for 5 elements (9 nodes; root = -4).” and Step 14 / 14 reports 9 nodes and 4 combines."
+    }
+  ],
+  "references": [
+    "Laaksonen, A. Competitive Programmer's Handbook. 2018. Chapter 9, Section 9.3, Segment Tree.",
+    "Halim, S., Halim, F., and Effendy, S. Competitive Programming 4, Book 1. 2020. Section 2.4.3, Segment Tree."
+  ],
+  "reviewed": null
+}

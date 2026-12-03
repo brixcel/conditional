@@ -1,0 +1,182 @@
+{
+  "id": "dsu",
+  "title": "Disjoint Set Union (Union-Find)",
+  "topic": "dsu",
+  "description": "Parent pointers, Union by Rank, Path Compression, tree height, hop counts, and complexity regimes on the Disjoint Set Union forest used by dsu.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "dsu-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "In this visualizer's Disjoint Set Union forest of n elements (0 to n − 1), how do you recognize that element x is the representative root of its set?",
+      "choices": [
+        "parent[x] equals x",
+        "parent[x] equals −1",
+        "rank[x] equals 0",
+        "x equals 0"
+      ],
+      "answer": "parent[x] equals x",
+      "explanation": "Every representative root points to itself (parent[x] = x), which stops the upward parent-pointer walk in find(x) without sentinel values. Answering parent[x] = −1 is a tempting mistake from negative-size DSU encodings, but this visualizer never stores −1; rank[x] = 0 also holds for non-root leaves, so rank alone does not identify a root.",
+      "tags": ["parent", "root", "representation"],
+      "page": "On dsu.html: press Reset sets and inspect the aligned parent[] and rank[] arrays."
+    },
+    {
+      "id": "dsu-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "If elements a and b are already in the same disjoint set, calling union(a, b) still decreases the disjoint set count by 1.",
+      "answer": false,
+      "explanation": "union(a, b) first calls find(a) and find(b). When rootA equals rootB, both elements already belong to the same set, so no link is added, union returns false, and the set count stays unchanged. Assuming every union call reduces the set count overlooks redundant edges — the exact check Kruskal's algorithm uses to reject cycles.",
+      "tags": ["union", "same-set", "set-count"],
+      "page": "On dsu.html: with the starter forest (where 0 and 3 already share root 0), run Union(0, 3) and watch Sets stay at 4 / 8."
+    },
+    {
+      "id": "dsu-003",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the amortized time complexity per find or union operation when BOTH Union by Rank and Path Compression are enabled?",
+      "choices": ["O(α(n))", "O(log n)", "O(n)", "O(n log n)"],
+      "answer": "O(α(n))",
+      "explanation": "Combining Union by Rank with Path Compression achieves O(α(n)) amortized time per operation, where α(n) is the inverse Ackermann function (at most 4 for all practical values of n). O(log n) is the tempting wrong choice because that is the bound when only one of the two optimizations is enabled.",
+      "tags": ["complexity", "union-by-rank", "path-compression"]
+    },
+    {
+      "id": "dsu-004",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Start with 6 singleton elements (0 through 5). You run union(0, 1), union(2, 3), union(1, 2), and then union(0, 3). How many disjoint sets remain?",
+      "answer": "3",
+      "hint": "Only unions that merge two DIFFERENT sets reduce the number of disjoint sets.",
+      "explanation": "Starting from 6 singletons, union(0, 1) leaves 5 sets, union(2, 3) leaves 4 sets, and union(1, 2) merges {0, 1} with {2, 3} to leave 3 sets ({0, 1, 2, 3}, {4}, {5}). The final union(0, 3) sees that 0 and 3 already share a root and changes nothing, leaving 3 sets. Answering 2 mistakenly decrements the count on the redundant union(0, 3).",
+      "tags": ["union", "set-count", "trace"],
+      "page": "On dsu.html: set Size n = 6, press Make sets, then run Union(0, 1), Union(2, 3), Union(1, 2), and Union(0, 3)."
+    },
+    {
+      "id": "dsu-005",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "Start with 5 singleton elements (0 to 4) with Union by Rank ON and Path Compression OFF (equal-rank ties break to the smaller root ID). Run union(3, 1), union(4, 2), union(0, 3), and union(2, 1). List the final parent[] array for indices 0 through 4.",
+      "format": "list",
+      "answer": "1, 1, 1, 1, 2",
+      "hint": "Track rank[] after every merge. When two roots tie on rank, the smaller root ID becomes the new root and its rank increases by 1.",
+      "explanation": "union(3, 1) ties at rank 0, so smaller root 1 wins (parent[3] = 1, rank[1] = 1). union(4, 2) ties at rank 0, so 2 wins (parent[4] = 2, rank[2] = 1). union(0, 3) merges root 0 (rank 0) with root 1 (rank 1), attaching 0 under 1 (parent[0] = 1, rank[1] stays 1). union(2, 1) ties at rank 1, so smaller root 1 wins (parent[2] = 1, rank[1] = 2), giving parent[] = [1, 1, 1, 1, 2]. Answering 1, 1, 1, 1, 1 assumes 4 was also compressed to root 1 (even with Path Compression ON, find(4) was never called after union(4, 2), so parent[4] stays 2), while answering 3, 3, 3, 3, 4 lets the first argument win ties instead of the smaller root ID.",
+      "tags": ["union-by-rank", "parent", "tie-breaking", "trace"],
+      "page": "On dsu.html: set Size n = 5, keep Union by rank checked and uncheck Path compression, then run Union(3, 1), Union(4, 2), Union(0, 3), and Union(2, 1)."
+    },
+    {
+      "id": "dsu-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "Start with 6 singleton elements (0 to 5) with Union by Rank ON (equal-rank ties break to the smaller root ID) and Path Compression OFF. Run union(0, 1), union(2, 3), union(0, 2), union(0, 4), and union(4, 5). List the final rank[] array for indices 0 through 5.",
+      "format": "list",
+      "answer": "2, 0, 1, 0, 0, 0",
+      "hint": "Remember that a root's rank increases ONLY when two roots of EQUAL rank are merged.",
+      "explanation": "union(0, 1) ties at rank 0 so rank[0] becomes 1. union(2, 3) ties at rank 0 so rank[2] becomes 1. union(0, 2) ties at rank 1 so rank[0] becomes 2. Both union(0, 4) and union(4, 5) attach a rank-0 singleton (4, then 5) directly under rank-2 root 0, which never raises rank[0], leaving rank[] = [2, 0, 1, 0, 0, 0]. Answering 4, 0, 1, 0, 0, 0 mistakenly increments rank on every union instead of only equal-rank merges.",
+      "tags": ["union-by-rank", "rank", "trace"],
+      "page": "On dsu.html: set Size n = 6, Union by rank ON, Path compression OFF, then run Union(0, 1), Union(2, 3), Union(0, 2), Union(0, 4), and Union(4, 5)."
+    },
+    {
+      "id": "dsu-007",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the worst-case time complexity of a single find or union operation when Union by Rank is ON and Path Compression is OFF?",
+      "choices": ["O(log n)", "O(α(n))", "O(n)", "O(1)"],
+      "answer": "O(log n)",
+      "explanation": "With Union by Rank alone, every tree of rank r contains at least 2ʳ elements, so tree height is always at most ⌊log₂ n⌋, bounding every find and union to O(log n) worst-case time. O(α(n)) requires Path Compression as well, while O(n) occurs only when Union by Rank is disabled.",
+      "tags": ["complexity", "union-by-rank"]
+    },
+    {
+      "id": "dsu-008",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the worst-case time complexity of a single find operation when BOTH Union by Rank and Path Compression are OFF?",
+      "choices": ["O(n)", "O(log n)", "O(α(n))", "O(n²)"],
+      "answer": "O(n)",
+      "explanation": "Without Union by Rank, union(a, b) links rootA under rootB blindly, which can build a skewed chain of height n − 1 so find walks O(n) pointers in the worst case. O(log n) requires Union by Rank to cap tree height, and O(n²) is the cost of n worst-case finds in sequence rather than a single find.",
+      "tags": ["complexity", "worst-case", "unoptimized"]
+    },
+    {
+      "id": "dsu-009",
+      "type": "truefalse",
+      "difficulty": "medium",
+      "prompt": "When Path Compression flattens a tree during find(x), it also decreases the stored rank[] values of the shortened tree to match its new exact height.",
+      "answer": false,
+      "explanation": "Path Compression re-parents visited nodes directly to the root without lowering any rank[] entry, because recomputing exact subtree heights would require scanning other children and break the O(α(n)) bound. With compression enabled, rank is an upper bound on height rather than exact height — thinking rank always equals exact height is true only when Path Compression is OFF.",
+      "tags": ["path-compression", "rank", "invariants"],
+      "page": "On dsu.html: with both optimizations ON, on the starter forest run Find(3) and observe that parent[3] changes from 2 to 0 while rank[0] stays 2 and rank[2] stays 1."
+    },
+    {
+      "id": "dsu-010",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Start with 5 singleton elements (0 to 4) with BOTH Union by Rank and Path Compression OFF (so union(a, b) always sets parent[rootA] = rootB). Run union(0, 1), union(1, 2), union(2, 3), and union(3, 4). What is the height of the resulting tree (equivalently, how many parent hops does find(0) take)?",
+      "answer": "4",
+      "hint": "Trace parent[0], parent[1], parent[2], and parent[3] after each union without rank checks.",
+      "explanation": "Without Union by Rank, each union attaches the first root under the second: parent[0] = 1, parent[1] = 2, parent[2] = 3, parent[3] = 4, forming the chain 0 → 1 → 2 → 3 → 4 of height 4 (so find(0) takes 4 hops, and every repeat find(0) still takes 4 hops). Answering 1 assumes Union by Rank was ON (which attaches 1, 2, 3, and 4 directly under root 0 for height 1); answering 5 counts vertices on the path instead of edges (hops).",
+      "tags": ["unoptimized", "tree-height", "hops", "trace"],
+      "page": "On dsu.html: set Size n = 5, uncheck both Union by rank and Path compression, run Union(0, 1), Union(1, 2), Union(2, 3), Union(3, 4), then run Find(0) and check Parent Hops."
+    },
+    {
+      "id": "dsu-011",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Start with 5 singleton elements (0 to 4) with Union by Rank OFF (so union(a, b) links rootA under rootB) and Path Compression ON. Run union(0, 1), union(1, 2), union(2, 3), union(3, 4), and then find(1). List the resulting parent[] array for indices 0 through 4.",
+      "format": "list",
+      "answer": "1, 4, 4, 4, 4",
+      "hint": "Before find(1), the four unions build the chain 0 → 1 → 2 → 3 → 4 because each union only calls find on roots. Which nodes actually lie on the path from 1 to root 4?",
+      "explanation": "After the four unions, parent[] is [1, 2, 3, 4, 4] because every union queried roots and never walked past them. Calling find(1) follows 3 hops along 1 → 2 → 3 → 4 and re-parents only the visited non-root nodes on that path (1 and 2) directly to root 4, yielding [1, 4, 4, 4, 4] (so a second find(1) takes just 1 hop). Answering 4, 4, 4, 4, 4 mistakenly assumes Path Compression also flattens unvisited descendants like element 0, which stays attached to 1.",
+      "tags": ["path-compression", "parent", "hops", "trace"],
+      "page": "On dsu.html: set Size n = 5, uncheck Union by rank and keep Path compression checked, run Union(0, 1), Union(1, 2), Union(2, 3), Union(3, 4), then run Find(1)."
+    },
+    {
+      "id": "dsu-012",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "With Union by Rank enabled, what is the minimum number of elements a disjoint-set tree must contain in order for its root to reach rank 3?",
+      "choices": ["8", "4", "6", "9"],
+      "answer": "8",
+      "explanation": "A root's rank increases from r − 1 to r only when two disjoint trees of rank r − 1 merge, so by induction a rank-r tree has at least 2ʳ elements: rank 0 needs ≥ 1, rank 1 needs ≥ 2, rank 2 needs ≥ 4, and rank 3 needs ≥ 2³ = 8. Answering 4 confuses rank with linear chain length (r + 1), which is exactly the blow-up Union by Rank prevents.",
+      "tags": ["union-by-rank", "invariants", "tree-height"]
+    },
+    {
+      "id": "dsu-013",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "Which of the following tasks are naturally solved with a Disjoint Set Union (Union-Find) structure? Select all that apply.",
+      "choices": [
+        "Detecting cycles as undirected edges are added one by one",
+        "Testing whether an edge joins two different components in Kruskal's Minimum Spanning Tree algorithm",
+        "Tracking dynamic connected components of an undirected graph under edge additions",
+        "Finding shortest paths in a weighted directed graph with negative edge weights"
+      ],
+      "answer": [
+        "Detecting cycles as undirected edges are added one by one",
+        "Testing whether an edge joins two different components in Kruskal's Minimum Spanning Tree algorithm",
+        "Tracking dynamic connected components of an undirected graph under edge additions"
+      ],
+      "explanation": "DSU maintains equivalence classes under merges, making it ideal for dynamic undirected connected components, real-time cycle detection (an edge (u, v) forms a cycle iff find(u) = find(v)), and Kruskal's MST algorithm. Shortest paths with negative weights require Bellman-Ford, because DSU does not track directed distances or path costs.",
+      "tags": ["applications", "kruskal", "connected-components"]
+    },
+    {
+      "id": "dsu-014",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "Which of the following statements about this visualizer's Disjoint Set Union implementation are true? Select all that apply.",
+      "choices": [
+        "Calling connected(a, b) runs find(a) and find(b), so it compresses traversed paths when Path Compression is ON",
+        "With Path Compression ON and Union by Rank OFF, a single find can still take O(n) hops before compression flattens the chain",
+        "With Union by Rank ON, merging two roots of equal rank makes the smaller root ID the new root and increments its rank by 1",
+        "With Union by Rank OFF, union(a, b) always attaches the larger root ID under the smaller root ID"
+      ],
+      "answer": [
+        "Calling connected(a, b) runs find(a) and find(b), so it compresses traversed paths when Path Compression is ON",
+        "With Path Compression ON and Union by Rank OFF, a single find can still take O(n) hops before compression flattens the chain",
+        "With Union by Rank ON, merging two roots of equal rank makes the smaller root ID the new root and increments its rank by 1"
+      ],
+      "explanation": "connected(a, b) uses the same find routine (compressing paths when enabled), Path Compression alone still allows an O(n) first find on a chain built by root-to-root unions, and equal-rank ties break to the smaller root ID with a rank increment. The fourth statement is false: when Union by Rank is OFF, union(a, b) always links rootA under rootB regardless of which ID is smaller.",
+      "tags": ["connected", "path-compression", "union-by-rank", "tie-breaking"]
+    }
+  ]
+}

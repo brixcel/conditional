@@ -1,0 +1,187 @@
+{
+  "id": "segment-tree",
+  "title": "Segment Tree (Range Query & Point Update)",
+  "topic": "segment-tree",
+  "description": "Interval splitting, full/partial/disjoint query overlaps, sum and minimum aggregates, leaf-to-root point updates, and O(log n) query bounds on segment-tree.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "segment-tree-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "During query(l, r), a node covering interval [lo..hi] satisfies l ≤ lo and hi ≤ r. How does the segment tree handle this node?",
+      "choices": [
+        "Full overlap: return tree[node] immediately without descending into its children",
+        "Partial overlap: split at mid = ⌊(lo + hi) ÷ 2⌋ and query both children",
+        "Disjoint: skip the node and return the identity element",
+        "Leaf base case: overwrite tree[node] with the query bounds"
+      ],
+      "answer": "Full overlap: return tree[node] immediately without descending into its children",
+      "explanation": "When l ≤ lo and hi ≤ r, the node's entire interval lies inside the query range [l..r], so its precomputed aggregate already represents that whole subrange and the recursion stops there. Recursing into both children is what happens on partial overlap; descending on full-overlap nodes would defeat the tree and degrade queries to O(n).",
+      "tags": ["query", "overlap", "recursion"],
+      "page": "On segment-tree.html: run Query [1..5] on the starter array and watch nodes marked ✓ (full overlap) return immediately."
+    },
+    {
+      "id": "segment-tree-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "When a range minimum query encounters a disjoint node in min mode, returning 0 as the identity element always gives the right answer.",
+      "answer": false,
+      "explanation": "An identity element must satisfy combine(x, id) = x for every possible value x. For min mode, the identity is +∞ because min(x, +∞) = x; returning 0 would falsely pull the answer down to 0 whenever every element in [l..r] is positive. 0 is the identity for sum mode (x + 0 = x), not min mode.",
+      "tags": ["min-mode", "identity", "disjoint"],
+      "page": "On segment-tree.html: switch Aggregate Mode to Minimum, run Query [1..5], and read the disjoint-node step messages returning +∞."
+    },
+    {
+      "id": "segment-tree-003",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "A segment tree is built in sum mode from the starter array [2, 5, 1, 4, 9, 3, 6, 8]. What value does query(1, 5) return?",
+      "answer": "22",
+      "hint": "query(1, 5) combines the full-overlap nodes covering [1..1], [2..3], and [4..5] (inclusive 0-based indices).",
+      "explanation": "In sum mode, query(1, 5) combines the three full-overlap nodes: node 8 [1..1] = 5, node 4 [2..3] = 1 + 4 = 5, and node 5 [4..5] = 9 + 3 = 12, giving 5 + 5 + 12 = 22. Answering 19 treats index 5 as exclusive (omitting A[5] = 3), while answering 24 accidentally includes A[0] = 2.",
+      "tags": ["query", "sum-mode", "trace"],
+      "page": "On segment-tree.html: with the default array in Sum mode, press Query for l = 1 and r = 5."
+    },
+    {
+      "id": "segment-tree-004",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the worst-case time complexity of query(l, r) on a segment tree of n elements?",
+      "choices": ["O(log n)", "O(1)", "O(n)", "O(n log n)"],
+      "answer": "O(log n)",
+      "explanation": "A query stops immediately at full-overlap and disjoint nodes and splits at most two partial-overlap boundary nodes per level across O(log n) levels, visiting at most O(log n) nodes in total. O(n) is the cost of scanning the raw array directly without a segment tree, while O(1) applies only to special cases like querying the entire root interval [0..n − 1].",
+      "tags": ["complexity", "query"]
+    },
+    {
+      "id": "segment-tree-005",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "On a segment tree of n = 8 elements with 0-based indexing (root 0 covers [0..7], left = 2·node + 1, right = 2·node + 2), you run query(1, 5). List the 0-based node indices classified as full overlap, in left-to-right DFS visit order.",
+      "format": "list",
+      "answer": "8, 4, 5",
+      "hint": "Trace from root 0 [0..7]: split partial nodes [0..3], [0..1], and [4..7], and record every node whose interval fits entirely inside [1..5].",
+      "explanation": "Root 0 [0..7] is partial and splits into 1 [0..3] (partial) and 2 [4..7] (partial). Under node 1, node 3 [0..1] splits into 7 [0..0] (disjoint) and 8 [1..1] (full), while node 4 [2..3] is full. Under node 2, node 5 [4..5] is full and node 6 [6..7] is disjoint. Thus the full-overlap nodes visited in DFS order are 8, 4, 5. Listing 8, 9, 10, 11, 12 descends all the way to individual leaves instead of stopping at internal full-overlap nodes 4 and 5.",
+      "tags": ["query", "overlap", "trace"],
+      "page": "On segment-tree.html: with the default 8-element array, run Query l = 1, r = 5 and check the three nodes with ✓ badges."
+    },
+    {
+      "id": "segment-tree-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "On a segment tree of n = 8 elements with 0-based indexing (root 0 covers [0..7], left = 2·node + 1, right = 2·node + 2), calling update(2, 10) modifies leaf node 9 ([2..2]). List the 0-based indices of the ancestor nodes recomputed on the way back up to the root, in order.",
+      "format": "list",
+      "answer": "4, 1, 0",
+      "hint": "For any child node idx > 0, its parent is ⌊(idx − 1) ÷ 2⌋. Climb upward from leaf 9.",
+      "explanation": "update(2, 10) descends 0 [0..7] → 1 [0..3] → 4 [2..3] → 9 [2..2], updates leaf 9, and then recomputes each ancestor as recursion unwinds: ⌊(9 − 1) ÷ 2⌋ = 4 [2..3], then ⌊(4 − 1) ÷ 2⌋ = 1 [0..3], then ⌊(1 − 1) ÷ 2⌋ = 0 [0..7]. Answering 0, 1, 4 reverses the bottom-up recomputation order (you must recompute a child before its parent uses the updated value); including 9 mixes the leaf write with ancestor recomputations.",
+      "tags": ["update", "ancestors", "trace"],
+      "page": "On segment-tree.html: with the starter array, press Update for i = 2 and New Value = 10 and follow the ↑ recompute steps."
+    },
+    {
+      "id": "segment-tree-007",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the time complexity of build(values) (or switching modes with setMode) on a segment tree of n elements?",
+      "choices": ["O(n)", "O(log n)", "O(n log n)", "O(n²)"],
+      "answer": "O(n)",
+      "explanation": "A segment tree over n elements has exactly 2n − 1 nodes, and recursive build (or setMode) visits each node once, doing O(1) combine work per internal node for Θ(n) = O(n) total time. O(n log n) is the tempting wrong answer if you imagine building the tree by running n separate O(log n) point updates instead of a single bottom-up recursive build.",
+      "tags": ["complexity", "build", "set-mode"],
+      "page": "On segment-tree.html: click Build or switch Aggregate Mode and notice the step counter visits all 2n − 1 = 15 nodes once."
+    },
+    {
+      "id": "segment-tree-008",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A segment tree is built in min mode from [2, 5, 1, 4, 9, 3, 6, 8]. You call update(2, 10) and then query(1, 5). What value does query(1, 5) return?",
+      "answer": "3",
+      "hint": "After replacing A[2] = 1 with 10, recompute the minimum over A[1..5] = [5, 10, 4, 9, 3].",
+      "explanation": "Before the update, A[2] = 1 was the minimum of [1..5]. Calling update(2, 10) changes leaf 9 to 10 and recomputes node 4 [2..3] = min(10, 4) = 4, node 1 [0..3] = min(2, 4) = 2, and root 0 [0..7] = 2. Then query(1, 5) combines full-overlap nodes 8 [1..1] = 5, 4 [2..3] = 4, and 5 [4..5] = 3 to return min(5, 4, 3) = 3. Answering 1 uses the stale pre-update minimum; answering 2 wrongly includes A[0] = 2 outside [1..5].",
+      "tags": ["min-mode", "update", "query", "trace"],
+      "page": "On segment-tree.html: select Minimum mode, run Update i = 2 to 10, then run Query l = 1, r = 5."
+    },
+    {
+      "id": "segment-tree-009",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "During query(1, 5) on a segment tree of n = 8 elements (0-based indexing, root 0 covers [0..7]), which visited nodes are classified as disjoint and skipped without descending? Select all that apply.",
+      "choices": [
+        "Node 7 ([0..0])",
+        "Node 6 ([6..7])",
+        "Node 8 ([1..1])",
+        "Node 4 ([2..3])",
+        "Node 2 ([4..7])"
+      ],
+      "answer": [
+        "Node 7 ([0..0])",
+        "Node 6 ([6..7])"
+      ],
+      "explanation": "A node [lo..hi] is disjoint from [1..5] when hi < 1 or lo > 5. Node 7 ([0..0]) has hi = 0 < 1, and node 6 ([6..7]) has lo = 6 > 5, so both return the identity immediately. Nodes 8 ([1..1]) and 4 ([2..3]) are full overlaps inside [1..5], and node 2 ([4..7]) is a partial overlap that splits into nodes 5 and 6.",
+      "tags": ["query", "overlap", "disjoint"],
+      "page": "On segment-tree.html: run Query l = 1, r = 5 on the starter array and look for the two nodes with ✗ (disjoint) badges."
+    },
+    {
+      "id": "segment-tree-010",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the space complexity of a segment tree over n elements (2n − 1 populated nodes, fitting in at most 4n flat complete-tree array slots)?",
+      "choices": ["O(n)", "O(1)", "O(log n)", "O(n log n)"],
+      "answer": "O(n)",
+      "explanation": "A segment tree contains 2n − 1 populated nodes and fits inside a flat 0-based complete-tree array of at most 4n slots; both 2n − 1 and 4n grow linearly with n, so space complexity is O(n). O(n log n) is a common mistake from assuming every one of the log₂ n tree levels holds n nodes, when in fact each level above the leaves holds at most half as many nodes.",
+      "tags": ["complexity", "space"]
+    },
+    {
+      "id": "segment-tree-011",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "Why does query(l, r) on a segment tree visit only O(log n) nodes instead of O(n) nodes?",
+      "choices": [
+        "At each depth, at most two nodes partially overlap [l..r], so at most four child nodes are inspected per level",
+        "Every query follows a single root-to-leaf path and visits at most one node per level",
+        "The tree deletes all disjoint subtrees before starting the query",
+        "Binary search jumps straight to leaf l and then scans linearly until leaf r"
+      ],
+      "answer": "At each depth, at most two nodes partially overlap [l..r], so at most four child nodes are inspected per level",
+      "explanation": "Only a node containing the left boundary l or the right boundary r can partially overlap [l..r] and recurse; every node strictly between them is a full-overlap base case, and every node outside them is a disjoint base case. With at most 2 partial nodes per level inspecting 2 children each, at most 4 nodes are visited per level across O(log n) levels. Saying it visits only one node per level confuses query with point update, which truly follows a single root-to-leaf path.",
+      "tags": ["complexity", "query", "overlap"]
+    },
+    {
+      "id": "segment-tree-012",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "A segment tree is built over a non-power-of-two array of n = 5 elements (A[0..4]), splitting every interval [lo..hi] at mid = ⌊(lo + hi) ÷ 2⌋ with 0-based indexing (root 0, left = 2·node + 1, right = 2·node + 2). What 0-based node index holds the leaf for A[2]?",
+      "answer": "4",
+      "hint": "Split [0..4] at mid = ⌊(0 + 4) ÷ 2⌋ = 2 into left child 1 ([0..2]) and right child 2 ([3..4]), then split node 1 at mid = ⌊(0 + 2) ÷ 2⌋ = 1.",
+      "explanation": "Root 0 covers [0..4] with mid = 2, so left child 1 covers [0..2] and right child 2 covers [3..4]. Node 1 ([0..2]) splits at mid = ⌊(0 + 2) ÷ 2⌋ = 1 into left child 3 ([0..1]) and right child 4 ([2..2]), making node 4 the leaf for A[2] at depth 2. Answering 9 assumes a uniform depth-3 leaf row like n = 8, while answering 5 splits [0..4] unevenly as [0..1] and [2..4] instead of using floor midpoint ⌊(lo + hi) ÷ 2⌋.",
+      "tags": ["midpoint-splitting", "indexing", "non-power-of-two"],
+      "page": "On segment-tree.html: build a 5-element array such as 10, 20, 30, 40, 50 and hover over leaf [2] to inspect its node index #4."
+    },
+    {
+      "id": "segment-tree-013",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "Which of these operations run in O(log n) worst-case time on this segment tree? Select all that apply.",
+      "choices": [
+        "query(l, r)",
+        "update(i, value)",
+        "build(values)",
+        "setMode(mode)"
+      ],
+      "answer": [
+        "query(l, r)",
+        "update(i, value)"
+      ],
+      "explanation": "query(l, r) visits at most 4 nodes per level across O(log n) levels, and update(i, value) walks one leaf-to-root path of length O(log n). Both build(values) and setMode(mode) must recompute all 2n − 1 nodes from the leaves upward, so they run in O(n) time rather than O(log n).",
+      "tags": ["complexity", "operations"]
+    },
+    {
+      "id": "segment-tree-014",
+      "type": "truefalse",
+      "difficulty": "hard",
+      "prompt": "For a non-power-of-two array length such as n = 6, a segment tree still has exactly 2n − 1 = 11 populated nodes, even though its highest 0-based complete-tree node index (12) is larger than 2n − 2 (10).",
+      "answer": true,
+      "explanation": "Every full binary tree with n leaves has exactly n − 1 internal nodes, giving 2n − 1 = 11 populated nodes for n = 6. Because leaf 4 ([2..2]) stops at depth 2 while node 5 ([3..4]) splits into leaves 11 ([3..3]) and 12 ([4..4]) at depth 3, slots 9 and 10 are unused gaps, pushing maxIndex to 12 > 10. Answering false assumes 2n − 1 nodes always pack contiguously into indices 0..2n − 2, which only happens when n is a power of two and explains why flat arrays reserve up to 4n slots.",
+      "tags": ["non-power-of-two", "indexing", "space"],
+      "page": "On segment-tree.html: build a 6-element array such as 1, 2, 3, 4, 5, 6 and hover the rightmost depth-3 leaf [4] to see node #12."
+    }
+  ]
+}

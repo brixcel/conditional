@@ -1,0 +1,218 @@
+{
+  "id": "fenwick-tree",
+  "title": "Fenwick Tree (Binary Indexed Tree)",
+  "page": "fenwick-tree.html",
+  "module": "src/structures/fenwick.js",
+  "controller": "src/pages/fenwick-page.js",
+  "summary": "A Fenwick tree stores partial sums of power-of-two ranges in a 1-based array so point updates, prefix sums, and range sums all run in O(log n) time using O(n) space.",
+  "prerequisites": [
+    "arrays",
+    "prefix-sums"
+  ],
+  "objectives": [
+    "Students can compute lowbit(j) = j & (−j) and state which slice of a[0..n−1] each 1-based cell tree[j] covers.",
+    "Students can trace a point update upward with j ← j + lowbit(j) and predict which Fenwick cells change.",
+    "Students can trace a prefix sum downward with j ← j − lowbit(j) and compute any range sum as prefix(r) − prefix(l − 1).",
+    "Students can explain why the bottom-up build runs in O(n) time instead of O(n log n).",
+    "Students can distinguish when a Fenwick tree fits a problem versus when a segment tree is needed."
+  ],
+  "levels": {
+    "beginner": [
+      "Suppose you track daily canteen sales in a list of numbers and often ask two things: what is the total from day 0 through day i, and how do totals change when you correct one day's entry? Adding every day from scratch is slow, while keeping a plain running-total list forces you to rewrite every later total after one edit.",
+      "A Fenwick tree, also called a Binary Indexed Tree (BIT), splits the work by storing smart partial sums. Instead of every cell holding a full running total, each cell holds the sum of a short block whose length is a power of two: 1, 2, 4, 8, and so on.",
+      "To find a prefix sum (the total from index 0 up to index i), you add just a few non-overlapping blocks that tile that prefix. To update one value, you only adjust the few larger blocks that include that position. On this page you can see each block drawn as a horizontal coverage bar below the arrays."
+    ],
+    "intermediate": [
+      "This page keeps your 0-based logical array a[0..n−1] alongside a 1-based Fenwick array tree[1..n], with tree[0] = 0 unused. Shifting 0-based index i to 1-based index j = i + 1 is required because lowbit(j) = j & (−j), the value of the lowest set 1-bit in binary, is 0 at j = 0 and would never move.",
+      "Each cell tree[j] stores the sum of exactly lowbit(j) elements ending at a[j − 1]: the slice a[j − lowbit(j) .. j − 1]. Odd j values have lowbit(j) = 1 and store one element, while powers of two like j = 4 or j = 8 cover full prefixes a[0..3] and a[0..7].",
+      "Point update adds delta to a[i], starts at j = i + 1, adds delta to tree[j], and climbs to the next covering parent with j ← j + lowbit(j) while j ≤ n. Each jump carries past trailing 1-bits and raises the lowest set bit, so at most ⌊log₂ n⌋ + 1 cells are updated in O(log n) time. Point set computes delta = value − a[i], skips the climb when delta = 0, and otherwise runs the same upward loop.",
+      "Prefix sum starts at j = i + 1, adds tree[j] to total, and strips the lowest set bit with j ← j − lowbit(j) until j = 0. Because each step turns off one 1-bit, it visits at most ⌊log₂ n⌋ + 1 disjoint blocks in O(log n) time. Range sum a[l..r] runs prefix(r) minus prefix(l − 1), skipping the left walk when l = 0.",
+      "Bottom-up build runs in O(n) time: it copies a[0..n−1] into tree[1..n], then for j = 1..n adds tree[j] once into its immediate parent j + lowbit(j) if that parent is ≤ n. Calling update n times would cost O(n log n), whereas pushing each cell once into its immediate parent touches each index a constant number of times."
+    ],
+    "advanced": [
+      "Range sum works in a Fenwick tree only because addition has an inverse (subtraction): prefix(r) − prefix(l − 1) cancels a[0..l − 1]. Operations without an inverse, such as range minimum or maximum, cannot be answered by subtracting two prefixes; use a segment tree for general associative range queries.",
+      "This implementation caps size n at 1–32 and validates build inputs, update deltas, and set targets as integers in −999..999, normalizing −0 to 0. Notice a subtle rule in set(i, value): repeated updates can push a[i] outside −999..999, while set only bounds the new target value to −999..999 and computes the exact delta.",
+      "Unlike a segment tree, which stores 2n − 1 nodes (up to 4n slots in a flat array), a Fenwick tree needs only n + 1 tree slots and simple bit loops with tiny constant factors. Variants not built on this page include range-update with point-query via a difference array, range-update with range-sum via two BITs, and O(log n) binary lifting to find the first prefix reaching a target sum."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "build(a)",
+      "lines": [
+        "tree[1..n] ← copy of a[0..n-1]  // direct copy",
+        "for j ← 1 to n:",
+        "    parent ← j + lowbit(j)",
+        "    if parent ≤ n: tree[parent] ← tree[parent] + tree[j]",
+        "return tree  // built in O(n)"
+      ],
+      "registry": "FENWICK_INFO.pseudocode.build"
+    },
+    {
+      "name": "update(i, delta)",
+      "lines": [
+        "a[i] ← a[i] + delta;  j ← i + 1",
+        "while j ≤ n:",
+        "    tree[j] ← tree[j] + delta",
+        "    j ← j + lowbit(j)  // climb to parent",
+        "return a[i]"
+      ],
+      "registry": "FENWICK_INFO.pseudocode.update"
+    },
+    {
+      "name": "set(i, value)",
+      "lines": [
+        "delta ← value - a[i];  if delta = 0: return value",
+        "a[i] ← value;  j ← i + 1;  while j ≤ n:",
+        "    tree[j] ← tree[j] + delta",
+        "    j ← j + lowbit(j)  // climb to parent",
+        "return value"
+      ],
+      "registry": "FENWICK_INFO.pseudocode.set"
+    },
+    {
+      "name": "prefixSum(i)",
+      "lines": [
+        "total ← 0;  j ← i + 1",
+        "while j > 0:",
+        "    total ← total + tree[j]",
+        "    j ← j - lowbit(j)  // drop lowest set bit",
+        "return total"
+      ],
+      "registry": "FENWICK_INFO.pseudocode.prefixSum"
+    },
+    {
+      "name": "rangeSum(l, r)",
+      "lines": [
+        "right ← 0;  j ← r + 1",
+        "while j > 0:",
+        "    right ← right + tree[j]",
+        "    j ← j - lowbit(j)  // right prefix walk",
+        "left ← 0;  j ← l  // (l - 1) + 1; skips loop when l = 0",
+        "while j > 0:",
+        "    left ← left + tree[j]",
+        "    j ← j - lowbit(j)  // left prefix walk",
+        "return right - left"
+      ],
+      "registry": "FENWICK_INFO.pseudocode.rangeSum"
+    },
+    {
+      "name": "clear()",
+      "lines": [
+        "a[0..n-1] ← 0;  tree[0..n] ← 0"
+      ],
+      "registry": "FENWICK_INFO.pseudocode.clear"
+    }
+  ],
+  "complexity": {
+    "build": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n)",
+      "note": "Copies a[0..n−1] into tree[1..n] and adds each tree[j] once into parent j + lowbit(j) if parent ≤ n. Stores n logical values and n + 1 tree slots."
+    },
+    "update": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(1)",
+      "note": "Climbs parents via j ← j + lowbit(j) while j ≤ n, touching at most ⌊log₂ n⌋ + 1 cells (1 cell whenever j + lowbit(j) > n, such as j = n). Page table summarizes this as O(log n)."
+    },
+    "set": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(1)",
+      "note": "Computes delta = value − a[i]. Returns immediately in O(1) when delta = 0; otherwise climbs at most ⌊log₂ n⌋ + 1 cells like update. Page table summarizes this as O(log n)."
+    },
+    "prefixSum": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(1)",
+      "note": "Strips one set bit per step via j ← j − lowbit(j), visiting one cell per 1-bit in i + 1 (1 cell when i + 1 is a power of two). Page table summarizes this as O(log n)."
+    },
+    "rangeSum": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(1)",
+      "note": "Runs at most two downward walks for prefix(r) − prefix(l − 1); skips the left walk when l = 0. Page table summarizes this as O(log n)."
+    },
+    "clear": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Zeroes all n logical values and n + 1 tree slots in place while keeping the current size n."
+    }
+  },
+  "applications": [
+    "Arithmetic coding in data compression: maintain dynamic cumulative symbol frequencies with fast updates and prefix sums, the original problem Peter Fenwick designed this tree to solve.",
+    "Inversion counting in an array: sweep values in rank order, querying how many larger elements appeared earlier and updating each rank's count in O(n log n) total time.",
+    "Dynamic order statistics and leaderboards: maintain frequency counts by score bucket so you can update a player's score and query how many scores fall in a range in O(log n) time.",
+    "Online financial or telemetry ledgers: keep running totals over fixed time buckets while supporting real-time adjustments and arbitrary date-range sum queries."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "Each cell tree[j] stores the full prefix sum a[0..j − 1].",
+      "correction": "Only power-of-two indices like j = 1, 2, 4, 8 store full prefixes. In general, tree[j] covers only the last lowbit(j) elements, a[j − lowbit(j) .. j − 1]. Look at the Coverage Bars diagram: tree[6] spans a[4..5], not a[0..5]."
+    },
+    {
+      "mistake": "You can use 0-based indexing directly for tree[0..n−1] with lowbit.",
+      "correction": "At j = 0, lowbit(0) = 0 & (−0) = 0, so both j + lowbit(j) and j − lowbit(j) stay stuck at 0 forever. That is why the page maps 0-based a[i] to 1-based tree[j] with j = i + 1 and leaves tree[0] unused."
+    },
+    {
+      "mistake": "A Fenwick tree can answer range minimum or maximum queries just like range sum.",
+      "correction": "Range sum works because prefix(r) − prefix(l − 1) undoes the left prefix. Minimum and maximum have no inverse operation, so subtracting two prefix minimums is meaningless. Use a segment tree for range minimum."
+    },
+    {
+      "mistake": "Building a Fenwick tree from n numbers always takes O(n log n) time.",
+      "correction": "Calling update n times takes O(n log n), but this page's build copies a[0..n−1] into tree[1..n] and adds each tree[j] once into its immediate parent j + lowbit(j), finishing in O(n) time."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Step through the O(n) bottom-up build",
+      "action": "Keep the starter list 3, 2, −1, 6, 5, 4, −3, 3 in “Values (1–32 integers in −999..999, comma or space separated)”, press “Build”, then press “⏮ Reset” and press “Step ▶” eight times.",
+      "input": "3, 2, -1, 6, 5, 4, -3, 3",
+      "expect": "The banner shows “Built Fenwick Tree for 8 elements in O(n) time.” Step 1 copies a[0..7] into tree[1..8]; steps 2–8 push j = 1..7 into each immediate parent. Step 9 ends with “O(n) build complete for 8 elements.” and tree[1..8] = [3, 5, −1, 10, 5, 9, −3, 19]."
+    },
+    {
+      "label": "Prefix sum strips lowbits downward",
+      "action": "On the starter tree, type 6 in “Index i ( 0..7 )” and press “Prefix sum (0..i)”. Watch the downward arcs in the coverage diagram.",
+      "input": "6",
+      "expect": "The walk visits j = 7 (0111), 6 (0110), and 4 (0100), summing tree[7] = −3, tree[6] = 9, and tree[4] = 10. Step 6 / 6 shows “Prefix sum a[0..6] = 16 (summed 3 Fenwick cells).” with Running Total 16 and Cells Accessed 3."
+    },
+    {
+      "label": "Range sum subtracts two prefix walks",
+      "action": "Still on the starter tree, type 2 in “Left l ( 0..7 )” and 6 in “Right r ( 0..7 )”, then press “Range sum (l..r)”.",
+      "input": "2, 6",
+      "expect": "The right walk sums j = 7, 6, 4 to 16, then the left walk visits j = 2 (tree[2] = 5) and subtracts it. Step 7 / 7 reads “Range sum a[2..6] = prefix(6) - prefix(1) = 16 - 5 = 11.” with Running Total 11 and Cells Accessed 4."
+    },
+    {
+      "label": "Point update climbs covering parents",
+      "action": "Type 2 in “Index i ( 0..7 )” and 5 in “Delta / Value (−999..999)”, then press “Update (+delta)”. Watch the upward jump arcs.",
+      "input": "2, 5",
+      "expect": "a[2] changes from −1 to 4 and j climbs 3 → 4 → 8, raising tree[3] to 4, tree[4] to 15, and tree[8] to 24. Step 6 / 6 shows “Updated a[2] by +5 → 4 (updated 3 Fenwick cells).” and Integrity returns to OK."
+    },
+    {
+      "label": "Point set computes delta and skips no-ops",
+      "action": "With a[2] = 4, type 2 in “Index i ( 0..7 )” and −1 in “Delta / Value (−999..999)”, then press “Set (=value)” twice.",
+      "input": "2, -1",
+      "expect": "The first press applies delta −5 across j = 3, 4, 8 and ends with “Set a[2] from 4 to -1 (delta -5, updated 3 Fenwick cells).” The second press finishes in 1 step with “a[2] is already -1 (delta = 0); no Fenwick cells changed.”"
+    },
+    {
+      "label": "Invalid range bounds are refused",
+      "action": "Type 5 in “Left l ( 0..7 )” and 2 in “Right r ( 0..7 )”, then press “Range sum (l..r)”.",
+      "input": "5, 2",
+      "expect": "The error banner shows “Range bounds invalid: left index l (5) must be <= right index r (2).” No query steps run and the tree remains unchanged."
+    }
+  ],
+  "references": [
+    "Fenwick, P. M. A New Data Structure for Cumulative Frequency Tables. Software: Practice and Experience, 24(3), 1994. Pages 327–336.",
+    "Laaksonen, A. Competitive Programmer's Handbook. 2018. Chapter 9, Section 9.2, Binary Indexed Tree.",
+    "Halim, S., Halim, F., and Effendy, S. Competitive Programming 4, Book 1. 2020. Section 2.4.4, Fenwick (Binary Indexed) Tree."
+  ],
+  "reviewed": null
+}
