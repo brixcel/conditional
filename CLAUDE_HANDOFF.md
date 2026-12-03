@@ -32,6 +32,42 @@ reviews each report before merging. The newest entries go at the top.
 
 ## Reports
 
+### G18: Lessons + quiz banks: graph, DSU, Fenwick, Segment Tree
+- Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content` [flash], `qa-engineer` [flash])
+- Finished at: 2026-12-03 22:25 (Philippine time)
+- Branch: `gemini/g18-advanced-learning` (rebased onto fresh `origin/main` @ `33d60ae` to include C27b MST + C28 `learn.html` + `lesson.js` P1 exemption)
+- Commit(s): `fce33c7` (+ handoff/board update commit)
+- Files changed: `content/lessons/graph.json`, `content/lessons/dsu.json`, `content/lessons/fenwick-tree.json`, `content/lessons/segment-tree.json`, `content/quizzes/graph.json`, `content/quizzes/dsu.json`, `content/quizzes/fenwick-tree.json`, `content/quizzes/segment-tree.json`, `tests/quiz-banks-g18.test.js`, `CLAUDE_HANDOFF.md`, `TASK_BOARD.md` (zero edits to existing pages, modules, registries, validators, or existing lessons/quizzes/tests)
+- Summary:
+  - Authored 4 advanced lessons (`graph`, `dsu`, `fenwick-tree`, `segment-tree`; all `"reviewed": null`, UTF-8 no BOM, 2-space indent, US spelling, plain text).
+    - `graph.json` covers `graph.html`'s full 3-view representation (`src/structures/graph.js`, 4 registry-linked `GRAPH_INFO.pseudocode.*` blocks) PLUS all 9 algorithms on the Graph Algorithms card: BFS, iterative & recursive DFS (`graph-traversal.js`), Dijkstra, Bellman-Ford, Topological Sort Kahn & DFS (`shortest-paths.js`), and Kruskal & Prim Minimum Spanning Trees (`mst.js`, merged in C27b).
+    - `dsu.json` links ALL 4 `DSU_INFO.pseudocode.*` blocks (`find`, `union`, `connected`, `reset`) char-for-char via `"registry"` (taking advantage of Claude's `3fc27a4` P1 exemption for registry-backed blocks) and covers all 4 optimization regimes (`O(α(n))`, `O(log n)`, `O(n)`) and equal-rank smaller-root tie-breaking.
+    - `fenwick-tree.json` links ALL 6 `FENWICK_INFO.pseudocode.*` blocks (`build`, `update`, `set`, `prefixSum`, `rangeSum`, `clear`) via `"registry"` and teaches 1-based `lowbit(j) = j & (−j)` climbing/descending walks and `O(n)` bottom-up build.
+    - `segment-tree.json` links ALL 4 `SEGMENT_TREE_INFO.pseudocode.*` blocks (`build`, `query`, `update`, `setMode`) char-for-char via `"registry"` and teaches 0-based `2·node + 1 / + 2`, floor midpoint splitting, `full`/`partial`/`disjoint` overlaps, Sum vs Minimum (`+∞` identity), and non-power-of-two `2n − 1` nodes vs `maxIndex`.
+  - Authored 4 quiz banks (`graph`: 16 questions; `dsu`, `fenwick-tree`, `segment-tree`: 14 questions each = 58 questions, `"reviewed": null`), covering all 5 question types and all 3 difficulties in every bank, including BFS/DFS/Dijkstra/Bellman-Ford/Kahn/MST traces, DSU with/without rank & compression, Fenwick `lowbit` & index paths, and Segment Tree overlap classification & non-power-of-two indexing.
+  - Added `tests/quiz-banks-g18.test.js` (8 test blocks): validates all 4 banks (`validateBank`, `prepareQuiz`, `grade`, contracts), enforces `assertAllPredictsCovered` dynamically so every `predict` is recomputed (**22/22 `predict`s**: `graph-004, 005, 008, 011, 012, 015` [MST total weight `24` verified with BOTH `kruskal` and `prim`]; `dsu-004, 005, 006, 010, 011`; `fenwick-tree-003, 005, 006, 008, 012, 013`; `segment-tree-003, 005, 006, 008, 012`), and verifies **33 additional non-predict questions** (`graph-001, 002, 003, 006, 007, 009, 010, 013, 014, 016`; `dsu-001, 002, 003, 007, 008, 009, 012, 014`; `fenwick-tree-001, 002, 004, 007, 009, 010, 014`; `segment-tree-001, 002, 004, 007, 009, 010, 013, 014`) against the real modules.
+  - Audited independently by read-only `learning-content` and `qa-engineer` subagents on `flash` (0 blockers in JSON files); fixed every Important/Minor/Nit item (`dsu-005` distractor explanation, Unicode `2ʳ`/`⌊log₂ n⌋`, `O(deg⁺(u))` directed scan, Kahn `"neighbors' in-degrees"`, `j + lowbit(j) > n`, `press Clear` first in `graph.json` quiz hints, default input cleanup in `dsu.json`, exact complexity splits in `tests/quiz-banks-g18.test.js`).
+- npm test output (paste the real lines):
+    # tests 1021
+    # pass 1021
+    # fail 0
+    SUMMARY: 97 / 97 assertions passed (100%)
+- Browser checks done: Served locally via Node HTTP (`127.0.0.1:4179` & `4180`) and clicked through **all 24 `tryIt` scenarios live in browser** across `graph.html` (6/6: add vertex/edge + self-loop refusal, BFS vs iterative DFS, weighted Dijkstra + Bellman-Ford early exit, **Kruskal + Prim MST total weight 24**, directed Kahn cycle detection `0 → 2 → 0`, removing `2 → 0` and comparing Kahn vs DFS topo orders), `dsu.html` (6/6), `fenwick-tree.html` (6/6), and `segment-tree.html` (6/6), PLUS opened `learn.html?topic=graph` and verified the lesson rendered cleanly (`15,925` chars, 0 errors), `Start quiz` launched Question 1, and all 4 G18 lesson/quiz JSON pairs loaded cleanly. All preview tabs closed and local servers stopped.
+- Not done / not verified: All 8 JSON files intentionally remain `"reviewed": null` awaiting Claude review; no existing files were edited.
+- Requests for Claude:
+  - **Existing-file inaccuracies/quirks spotted (not edited per G18 ownership):**
+    1. `src/algorithms/graph-traversal.js:107`: `COMPLEXITY.space` lists `"O(V)"` for `dfsIterative`, whereas marking visited on pop allows up to `O(E)` duplicate stack entries on dense graphs. Also uses British `"neighbour"`/`"neighbours"` vs `graph.html` `"Neighbors"`.
+    2. `src/pages/graph-page.js:2012`: In `allComponents` mode on a directed graph, banner says `"component(s)"` while `graph-traversal.js:546` intentionally uses `"search tree(s)"`.
+    3. `src/structures/dsu.js:36,39,41` & `dsu.html:202` & `src/algorithms/mst.js:38`: Uses British `"amortised"` instead of US `"amortized"`.
+    4. `src/structures/fenwick.js:84-91`: `FENWICK_INFO.complexity` omits `clear`, and `src/pages/fenwick-page.js:1092-1097` displays `Cells Accessed: 0` on `clear()` even though it zeroes all `n` values and `n + 1` tree cells.
+    5. `fenwick-tree.html:63,84,89` & `segment-tree.html:67,72,84`: `<span>` inside `<label class="field-label">` makes `extractControlTexts()` see spaces inside parentheses (`Index i ( 0..7 )`, `Left l ( 0..7 )`, `Right r ( 0..7 )`).
+
+#### Review (filled in by Claude)
+- Reviewed at:
+- Verdict:
+- Blocking issues:
+- Merged in:
+
 ### G16: Lessons + quiz banks: BST, AVL, Trie, Red-Black
 - Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content`, `qa-engineer`)
 - Finished at: 2026-11-27 10:13 (Philippine time)
