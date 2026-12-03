@@ -1,0 +1,311 @@
+{
+  "id": "circular-linked-list",
+  "title": "Circular Linked List",
+  "page": "circular-linked-list.html",
+  "module": "src/structures/circular-linked-list.js",
+  "controller": "src/pages/circular-linked-list-page.js",
+  "summary": "A circular linked list connects its tail back to its head to form a closed ring with no NULL links. This page uses a circular doubly linked list storing only head (tail = head.prev).",
+  "prerequisites": ["singly-linked-list", "doubly-linked-list"],
+  "objectives": [
+    "Students can explain how tail.next = head and head.prev = tail form a closed ring with no NULL links.",
+    "Students can trace single-node self-loops and pointer writes for append, prepend, middle insert, and delete.",
+    "Students can predict whether an index walk starts forward from head or backward from head.prev.",
+    "Students can state why find and reverse count size nodes instead of stopping at NULL.",
+    "Students can compare circular doubly linked lists with linear singly and doubly linked lists for cyclic workloads."
+  ],
+  "levels": {
+    "beginner": [
+      "Think of players seated around a round table or a music playlist set to repeat all: after the last item, you move straight back to the first. A circular linked list stores values in nodes linked in a closed ring. The first node is the head, and the last node is the tail. Unlike a linear linked list, the tail does not point to NULL; it points back to the head.",
+      "On this page, each node holds a positive whole number, a short display address such as abc_001, a next pointer to the following node, and a prev pointer to the previous node. Because the ring closes in both directions, head's prev points straight to the tail. When the list holds only one node, its prev and next both point to itself, forming a ring of one.",
+      "To begin on this page, set a maximum size from 1 to 20. You can append at the tail, prepend at the head, insert or delete by 0-based index, search by address, reverse the ring, or sort values ascending. Walking the ring requires counting nodes because there is no NULL end to stop a loop. Clear List empties all nodes and resets the maximum size."
+    ],
+    "intermediate": [
+      "The module stores only head and length, with no separate tail field. Because every node has prev and next in a closed ring, tail is always head.prev. Reading head, tail, size, isEmpty, or isFull runs in O(1). Append, prepend, deleteHead, and deleteTail also run in O(1) with 0 walk visits because both ends meet at head and head.prev.",
+      "Inserting or deleting at a middle index i walks from the nearer end. The code checks whether i > (size − 1) ÷ 2: if true, it starts at head.prev (the tail) and follows prev backward; otherwise it starts at head and follows next forward. That takes O(min(i, n − i)) steps, at most ⌈n ÷ 2⌉ visits, then rewrites four node pointers to link or unlink the node.",
+      "Find walks forward from head and counts up to size nodes, stopping back at head after n visits instead of waiting for NULL. Update walks to the target address and overwrites only its value. Replace allocates a new node with the replacement address and rewires its neighbors. Reverse repeats size times to swap each node's prev and next, then moves head to the old tail in O(n).",
+      "Sort first opens the ring by setting tail.next ← NULL and head.prev ← NULL, then runs stable ascending insertion sort by re-linking nodes (walking backward from sortedTail), and finally closes the ring again. Each value keeps its original node and address. The Step-by-Step Execution card replays every walk cursor, every old → new pointer write, and the BACK TO HEAD or RING OPEN end cap."
+    ],
+    "advanced": [
+      "Many textbooks (and the Educational Reference card here) describe a circular singly linked list with one tail pointer so append and prepend run in O(1) via tail.next = head, while deleteTail still takes O(n). This module instead uses a circular doubly linked list storing only head: head.prev makes deleteTail O(1) too, at the cost of a second pointer per node and four pointer writes per link.",
+      "Edge cases stay compact because a new CNode initializes prev and next to itself. Inserting into an empty list only sets head ← node to create a ring of one. Deleting the sole node sets head ← NULL and leaves the unlinked node pointing to itself. Replacing the sole node simply assigns head to the new self-looping node.",
+      "Some implementations (such as CLRS Section 10.2) add a permanent dummy sentinel node nil so even an empty ring has nil.next = nil.prev = nil, removing empty-list branches. This page omits a sentinel so students see head = NULL on an empty list and explicit head pointer updates in the trace.",
+      "The CircularLinkedList class supports an optional uniqueValues flag (which is why the pseudocode mentions duplicate checks), but the page controller leaves uniqueValues false so duplicate values from 1 to 999999 are allowed up to capacity 20. New addresses reuse the lowest free abc_NNN slot, and clear() collects all nodes in an array to reset each node's pointers before setting head ← NULL."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "insertAt(i, x)",
+      "lines": [
+        "if full, i out of range or x is a duplicate: stop",
+        "node ← new Node(x)   // prev = next = node itself",
+        "if size = 0: head ← node; stop   // a ring of one",
+        "after ← head if i = 0 or i = size, else walk from the nearer end",
+        "before ← after.prev   // the tail when after = head",
+        "node.prev ← before; node.next ← after",
+        "before.next ← node; after.prev ← node",
+        "if i = 0: head ← node"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.insertAt"
+    },
+    {
+      "name": "deleteAt(i)",
+      "lines": [
+        "if empty or i out of range: stop",
+        "target ← head (i = 0), head.prev (i = size − 1), else walk from the nearer end",
+        "if size = 1: head ← NULL; stop",
+        "target.prev.next ← target.next; target.next.prev ← target.prev",
+        "if target = head: head ← target.next",
+        "target.prev ← target.next ← target   // unlinked"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.deleteAt"
+    },
+    {
+      "name": "clear()",
+      "lines": [
+        "head ← NULL; size ← 0"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.clear"
+    },
+    {
+      "name": "find(a)",
+      "lines": [
+        "curr ← head; count ← 0",
+        "while count < size:   // never wait for NULL",
+        "    if curr.address = a: return count",
+        "    curr ← curr.next; count ← count + 1",
+        "return not found   // curr is back at head"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.find"
+    },
+    {
+      "name": "update(a, x)",
+      "lines": [
+        "if no node has address a, or x is a duplicate: stop",
+        "curr ← head",
+        "while curr.address ≠ a: curr ← curr.next",
+        "curr.value ← x"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.update"
+    },
+    {
+      "name": "replace(a, x, b)",
+      "lines": [
+        "if b is invalid or taken, a is missing, or x is a duplicate: stop",
+        "curr ← head",
+        "while curr.address ≠ a: curr ← curr.next",
+        "fresh ← new Node(x, b)   // points at itself",
+        "if size = 1: head ← fresh; stop",
+        "fresh.prev ← curr.prev; fresh.next ← curr.next",
+        "curr.prev.next ← fresh; curr.next.prev ← fresh; if curr = head: head ← fresh",
+        "curr.prev ← curr.next ← curr   // unlinked"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.replace"
+    },
+    {
+      "name": "reverse()",
+      "lines": [
+        "if size < 2: stop (already reversed)",
+        "curr ← head",
+        "repeat size times:",
+        "    swap(curr.prev, curr.next)",
+        "    curr ← curr.prev   // the old next",
+        "head ← old tail"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.reverse"
+    },
+    {
+      "name": "sort()",
+      "lines": [
+        "if size < 2: stop (already sorted)",
+        "tail.next ← NULL; head.prev ← NULL",
+        "sortedHead ← sortedTail ← NULL; node ← head",
+        "while node ≠ NULL:",
+        "    next ← node.next; node.prev ← node.next ← NULL",
+        "    walk ← sortedTail",
+        "    while walk ≠ NULL and walk.value > node.value: walk ← walk.prev",
+        "    if walk = NULL: link node before sortedHead (or start sorted part)",
+        "    else: link node after walk (update sortedTail if at end)",
+        "    node ← next",
+        "sortedTail.next ← sortedHead; sortedHead.prev ← sortedTail",
+        "head ← sortedHead"
+      ]
+    },
+    {
+      "name": "head()",
+      "lines": [
+        "return head"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.head"
+    },
+    {
+      "name": "tail()",
+      "lines": [
+        "return head.prev   // no tail pointer needed"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.tail"
+    },
+    {
+      "name": "size()",
+      "lines": [
+        "return size"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.size"
+    },
+    {
+      "name": "isEmpty()",
+      "lines": [
+        "return size = 0"
+      ],
+      "registry": "CIRCULAR_LINKED_LIST_INFO.pseudocode.isEmpty"
+    }
+  ],
+  "complexity": {
+    "append": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Calls insertAt(size, x). Reaches tail via head.prev and links between tail and head with 0 walk visits."
+    },
+    "prepend": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Calls insertAt(0, x). Links the new node between head.prev and head, then moves head to the new node."
+    },
+    "insertAt": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "O(1) at index 0 or size. Middle indices walk O(min(i, n − i)) steps from the nearer end (at most ⌈n ÷ 2⌉ visits)."
+    },
+    "deleteAt": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "O(1) at index 0 (deleteHead) or size − 1 (deleteTail via head.prev). Middle indices walk O(min(i, n − i)) steps (at most ⌈n ÷ 2⌉ visits) from the nearer end."
+    },
+    "find": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Best case matches head on the first visit. Worst case checks all n nodes and stops by count because the ring has no NULL."
+    },
+    "update": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks forward from head to address a, then overwrites curr.value in place without modifying prev or next."
+    },
+    "replace": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks forward from head to address a, allocates one replacement node with address b, and rewires its neighbors."
+    },
+    "reverse": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Swaps prev and next on all n nodes (2n writes), then sets head to the old tail (1 write). Stops immediately when size < 2.",
+      "registry": "CIRCULAR_LINKED_LIST_INFO.operations.reverse"
+    },
+    "sort": {
+      "best": "O(n)",
+      "average": "O(n²)",
+      "worst": "O(n²)",
+      "space": "O(1)",
+      "stable": true,
+      "inPlace": true,
+      "note": "Opens the ring, runs stable ascending insertion sort by re-linking backward from sortedTail, then closes the ring. O(n) when already sorted."
+    },
+    "tail": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads head.prev directly with 0 visits, so no separate tail pointer is stored. Head, size, isEmpty, and isFull are also O(1)."
+    },
+    "clear": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n)",
+      "note": "Collects all n nodes to reset every node's prev and next to itself before setting head ← NULL and size ← 0. Clear List also resets max size."
+    }
+  },
+  "applications": [
+    "Round-robin CPU scheduling: the operating system cycles through ready processes in a closed ring, giving each process one time slice before advancing to next.",
+    "Multiplayer turn order: board and card games step from the last player directly back to the first, and prev links support reverse-turn cards.",
+    "Repeat-all media playlists: advancing past the final track wraps to the first track, and pressing previous on the first track wraps to the last via head.prev.",
+    "Window and tab cycling: desktop switchers such as Alt+Tab move continuously forward or backward through open windows without hitting a dead end."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "A circular linked list ends with NULL just like a regular linked list.",
+      "correction": "A non-empty circular list has no NULL pointers. On this page, the final node's Next points back to head (shown by the BACK TO HEAD end cap) and head's Prev points to tail. NULL appears only when empty or while Sort temporarily opens the ring."
+    },
+    {
+      "mistake": "A single-node circular linked list has Prev and Next set to NULL.",
+      "correction": "One node forms a ring of one: both Prev and Next point to its own address (abc_001). Append one value on the page and check its box: Prev: abc_001, Next: abc_001, and the end cap shows BACK TO HEAD ↺ abc_001."
+    },
+    {
+      "mistake": "A search loop can stop by checking while curr ≠ NULL.",
+      "correction": "Because tail.next points back to head, curr never becomes NULL and that loop would never end. On this page, Find counts up to size nodes and stops when back at head without finding the target."
+    },
+    {
+      "mistake": "You need a separate tail pointer to append or delete the tail in O(1).",
+      "correction": "This list stores only head, yet Append, Prepend, Tail, and Delete Tail all run in O(1) with 0 visits. Because every node has prev, tail is always head.prev, as shown in the Tail readout."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Ring of one, wrap-around, and O(1) Tail",
+      "action": "Type 5 in “Maximum Size (1–20)” and press “Set Max Size”. Type 30 in “Value (Append / Prepend / Insert / Update / Replace)” and press “Append”. Next append 10, 40, and 20 one at a time, then press “Tail”.",
+      "input": "5, 30, 10, 40, 20",
+      "expect": "After 30, abc_001 is a ring of one (Prev: abc_001, Next: abc_001, end cap BACK TO HEAD ↺ abc_001) with “head: NULL → abc_001”. After 10, 40, and 20, Tail shows “Tail node: value 20, address abc_004 (found as head.prev, no walk).” with 0 visits."
+    },
+    {
+      "label": "Backward walk and four pointer writes",
+      "action": "With 30, 10, 40, 20 in the ring, type 25 in “Value (Append / Prepend / Insert / Update / Replace)” and 2 in “Index (0-based, Insert / Delete)”, then press “Insert at Index”. Press “⏮ Reset” and press “Step ▶” three times.",
+      "input": "25, 2",
+      "expect": "Step 2 starts at tail abc_004 (index 2 is nearer the tail); step 3 follows prev to abc_003 (Visits: 2). Step 4 links abc_005 with Pointer writes: 4 and “Pointers written this step: abc_005.prev: abc_005 → abc_002 · abc_005.next: abc_005 → abc_003 · abc_002.next: abc_003 → abc_005 · abc_003.prev: abc_002 → abc_005”."
+    },
+    {
+      "label": "Find stops by counting nodes, not NULL",
+      "action": "Type abc_999 in “Target Address (Find / Update / Replace)” and press “Find”. Press “⏮ Reset” and press “Step ▶” five times to walk the whole ring.",
+      "input": "abc_999",
+      "expect": "Steps 1–5 visit abc_001, abc_002, abc_005, abc_003, and abc_004 (Visits: 5). Step 6 highlights BACK TO HEAD ↺ abc_001 with “Back at head after 5 nodes without finding abc_999. The walk stops by counting, because a circular list never reaches NULL.”"
+    },
+    {
+      "label": "Reverse swaps prev and next in place",
+      "action": "Press “Reverse”, then press “⏮ Reset” and step forward with “Step ▶” through all 6 steps.",
+      "input": "",
+      "expect": "Steps 1–5 each write 2 pointers (step 1: “Swap abc_001's pointers: prev abc_004 ⇄ next abc_002.”). Step 6 shows “Move head to the old tail abc_004. The ring now runs the other way; it is still closed.” with Visits: 0 and Pointer writes: 11."
+    },
+    {
+      "label": "Sort opens the ring, re-links, then closes it",
+      "action": "Press “Sort”, then press “⏮ Reset” to inspect step 1 and press “▶ Play” (or step forward with “Step ▶”) to reach the final step 24.",
+      "input": "",
+      "expect": "Step 1 opens the ring (end cap RING OPEN NULL) with “Open the ring: abc_001.next ← NULL and abc_004.prev ← NULL, so the sort can stop at NULL.” Step 24 ends with 10 (abc_002) through 40 (abc_003), Comparisons: 8, Pointer writes: 26, and end cap BACK TO HEAD ↺ abc_002."
+    },
+    {
+      "label": "Delete tail in O(1) and clear the list",
+      "action": "Press “Delete Tail” to unlink the last node without walking. Then press “Clear List” to empty the ring and unlock the capacity input.",
+      "input": "",
+      "expect": "Delete Tail unlinks abc_003 (40) in 1 step with Visits: 0, Pointer writes: 4, and Head: abc_002, Tail: abc_001 (head.prev). Clear List reports “Cleared 4 nodes and reset the maximum size. Set a new maximum size to continue.” and re-enables Set Max Size."
+    }
+  ],
+  "references": [
+    "Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. Introduction to Algorithms, 4th ed. MIT Press, 2022. Section 10.2, Linked Lists.",
+    "Goodrich, M. T., Tamassia, R., and Goldwasser, M. H. Data Structures and Algorithms in Java, 6th ed. Wiley, 2014. Section 3.3, Circularly Linked Lists."
+  ],
+  "reviewed": null
+}

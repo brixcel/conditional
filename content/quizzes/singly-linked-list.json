@@ -1,0 +1,268 @@
+{
+  "id": "singly-linked-list",
+  "title": "Singly Linked List",
+  "topic": "singly-linked-list",
+  "description": "Unidirectional pointer chains, head and tail operations, address reuse, update versus replace, reversal, and insertion sort by relinking as implemented on singly-linked-list.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "sll-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "In a non-empty singly linked list, what does the tail node's next pointer hold?",
+      "choices": [
+        "NULL",
+        "The address of the head node",
+        "The address of the previous node",
+        "The total number of nodes in the list"
+      ],
+      "answer": "NULL",
+      "explanation": "A linear singly linked list ends at the tail node, whose next pointer is NULL so traversals know when to stop. Pointing tail.next back to head is the tempting wrong answer because that describes a circular linked list, not a standard singly linked list.",
+      "tags": [
+        "pointers",
+        "tail",
+        "structure"
+      ],
+      "page": "On singly-linked-list.html: set max size to 5, append 10 and 20, and inspect the Next field of the TAIL node."
+    },
+    {
+      "id": "sll-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "In this visualizer's singly linked list, append(x) must walk from head to the end of the list to link the new node.",
+      "answer": false,
+      "explanation": "This singly linked list stores a tail pointer alongside head, so append(x) sets oldTail.next to the new node and moves tail in O(1) with 0 walk visits. Answering true assumes a head-only singly linked list, where finding the last node would require an O(n) walk.",
+      "tags": [
+        "append",
+        "tail",
+        "complexity"
+      ],
+      "page": "On singly-linked-list.html: append four values, then append a fifth value and check that Visits stays 0."
+    },
+    {
+      "id": "sll-003",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Starting from an empty singly linked list (capacity 6): append 10, prepend 5, append 20, insert 15 at index 2, then delete head. List the remaining values from head to tail.",
+      "format": "list",
+      "answer": "10, 15, 20",
+      "hint": "Indices are 0-based: after prepend 5 and append 20, index 2 is right before 20.",
+      "explanation": "append 10 → [10]; prepend 5 → [5, 10]; append 20 → [5, 10, 20]; insert 15 at index 2 places 15 between 10 and 20 → [5, 10, 15, 20]; delete head removes 5, leaving [10, 15, 20]. Answering 5, 10, 15 deletes the tail instead of the head, and answering 10, 20, 15 uses 1-based indexing.",
+      "tags": [
+        "append",
+        "prepend",
+        "insertAt",
+        "deleteHead",
+        "trace"
+      ],
+      "page": "On singly-linked-list.html: set max size 6, Append 10, Prepend 5, Append 20, Insert at Index 2 with value 15, then click Delete Head."
+    },
+    {
+      "id": "sll-004",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the worst-case time complexity of prepend(x) (inserting at index 0) on a singly linked list of n nodes?",
+      "choices": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": "O(1)",
+      "explanation": "prepend(x) allocates one node, sets node.next to the old head, and moves head to the new node. Because no existing nodes are visited or shifted, the work is O(1). O(n) is the tempting wrong choice from contiguous arrays, where inserting at index 0 forces all n elements to shift right.",
+      "tags": [
+        "complexity",
+        "prepend"
+      ],
+      "page": "On singly-linked-list.html: build a 5-node list, click Prepend with a new value, and note Visits is 0."
+    },
+    {
+      "id": "sll-005",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "This singly linked list stores both a head pointer and a tail pointer. What is the worst-case time complexity of deleteTail() on a list of n nodes?",
+      "choices": [
+        "O(n)",
+        "O(1)",
+        "O(log n)",
+        "O(n²)"
+      ],
+      "answer": "O(n)",
+      "explanation": "Even with a tail pointer, deleting the tail requires setting the second-to-last node's next pointer to NULL and moving tail to that node. Because singly linked nodes have no prev pointer, the list must walk from head across n − 1 nodes to reach the predecessor, costing O(n). O(1) is the tempting trap because tail makes append O(1), not deleteTail.",
+      "tags": [
+        "complexity",
+        "deleteTail",
+        "tail"
+      ],
+      "page": "On singly-linked-list.html: append 5 values, click Delete Tail, and watch prev walk from head to index 3."
+    },
+    {
+      "id": "sll-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "On an empty singly linked list (capacity 6), you append 10, append 20, append 30, delete head, and then append 40. What address is assigned to the new node holding 40?",
+      "format": "text",
+      "answer": "abc001",
+      "hint": "This visualizer assigns each newly created node the lowest free address starting from abc001.",
+      "explanation": "Appending 10, 20, and 30 uses abc001, abc002, and abc003. Deleting head unlinks abc001, freeing it. When 40 is appended, the allocator scans from abc001 upward and reuses the lowest free address, abc001. Answering abc004 assumes a counter that always increments and never reuses freed addresses.",
+      "tags": [
+        "addresses",
+        "append",
+        "deleteHead",
+        "trace"
+      ],
+      "page": "On singly-linked-list.html: set max size 6, Append 10, 20, 30, click Delete Head, then Append 40."
+    },
+    {
+      "id": "sll-007",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "Which of these operations take O(1) time on this singly linked list (which maintains head, tail, and size)? Select all that apply.",
+      "choices": [
+        "prepend(x) (insert at head)",
+        "append(x) (insert at tail)",
+        "deleteHead() (delete at index 0)",
+        "deleteTail() (delete at index size − 1)",
+        "find(address) (search for an address)"
+      ],
+      "answer": [
+        "prepend(x) (insert at head)",
+        "append(x) (insert at tail)",
+        "deleteHead() (delete at index 0)"
+      ],
+      "explanation": "prepend, append, and deleteHead touch only head or tail and make a constant number of pointer writes with 0 walk visits. deleteTail is the tempting distractor: despite having a tail pointer, it must walk O(n) from head to find the node before tail. find(address) also walks linearly from head in O(n).",
+      "tags": [
+        "complexity",
+        "operations"
+      ]
+    },
+    {
+      "id": "sll-008",
+      "type": "mcq",
+      "difficulty": "medium",
+      "prompt": "How does Update Address differ from Replace Address on singly-linked-list.html?",
+      "choices": [
+        "Update edits the value inside the existing node (0 pointer writes), while Replace links a brand-new node with a new address into that position and unlinks the old node",
+        "Both edit the existing node in place; Replace only changes its address label",
+        "Update runs in O(1) time without walking, while Replace walks from head in O(n) time",
+        "Update moves the node to the head of the list, while Replace keeps it at the same index"
+      ],
+      "answer": "Update edits the value inside the existing node (0 pointer writes), while Replace links a brand-new node with a new address into that position and unlinks the old node",
+      "explanation": "updateValue walks to the target address and overwrites node.value in place, leaving its address and next pointer untouched (0 pointer writes). replaceNode allocates a new ListNode, copies curr.next into it, re-points prev.next (or head) to the new node, and unlinks the old node. Saying both edit in place misses the new node creation and pointer relinking that Replace demonstrates.",
+      "tags": [
+        "update",
+        "replace",
+        "pointers",
+        "page"
+      ],
+      "page": "On singly-linked-list.html: append 10, 20, 30, run Update Address on abc002, then run Replace Address on abc002 and compare Pointer writes."
+    },
+    {
+      "id": "sll-009",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A singly linked list holds 5 nodes: [10, 20, 30, 40, 50]. You call deleteTail(). How many nodes are visited while walking from head to find the predecessor of the tail?",
+      "format": "text",
+      "answer": "4",
+      "hint": "To unlink index 4, prev starts at index 0 (head) and stops at index 3. Count every node prev visits, including head.",
+      "explanation": "deleteAt(4) walks prev through indices 0, 1, 2, and 3 (4 visit steps, or n − 1) so prev points to 40, whose next is the tail 50. Answering 5 wrongly counts the tail node itself (prev never steps onto index 4); answering 3 counts only the next-pointer hops rather than nodes visited; answering 0 assumes O(1) tail deletion as in a doubly linked list.",
+      "tags": [
+        "deleteTail",
+        "traversal",
+        "trace"
+      ],
+      "page": "On singly-linked-list.html: append 10, 20, 30, 40, 50, click Delete Tail, and check the Visits counter."
+    },
+    {
+      "id": "sll-010",
+      "type": "truefalse",
+      "difficulty": "hard",
+      "prompt": "When inserting a new node after prev in the middle of a singly linked list without saving prev.next in a temporary variable, writing prev.next = node before node.next = prev.next loses the rest of the list.",
+      "answer": true,
+      "explanation": "Overwriting prev.next with node first destroys the only reference to the nodes after prev, and executing node.next = prev.next afterward points node.next to node itself (a cycle). That is why insertAt sets node.next = prev.next first and prev.next = node second. Answering false confuses sequential pointer assignments with simultaneous updates.",
+      "tags": [
+        "insertAt",
+        "pointers",
+        "bugs"
+      ]
+    },
+    {
+      "id": "sll-011",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Starting from an empty singly linked list (capacity 6), you append 10, append 20, append 30, append 40, and then call reverse(). List the node addresses from head to tail after reverse().",
+      "format": "list",
+      "answer": "abc004, abc003, abc002, abc001",
+      "hint": "reverse() flips each node's next pointer in place rather than copying values between nodes.",
+      "explanation": "Appending 10, 20, 30, and 40 creates abc001 → abc002 → abc003 → abc004. reverse() flips every next pointer and swaps head and tail, so each value stays in its original node and the head-to-tail address order becomes abc004, abc003, abc002, abc001. Answering abc001, abc002, abc003, abc004 assumes values were swapped inside stationary nodes.",
+      "tags": [
+        "reverse",
+        "addresses",
+        "pointers",
+        "trace"
+      ],
+      "page": "On singly-linked-list.html: append 10, 20, 30, 40, click Reverse, and read the node addresses from left to right."
+    },
+    {
+      "id": "sll-012",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "Which statements are true about sort() in this singly linked list implementation? Select all that apply.",
+      "choices": [
+        "Each value keeps its original node and address; only next, head, and tail pointers change",
+        "It is stable: equal values keep their original relative order when duplicates are allowed",
+        "A strictly reverse-sorted list takes n − 1 comparisons because each node is inserted at the front of the sorted chain",
+        "An already-sorted list takes only n − 1 comparisons because it walks backward from the sorted tail"
+      ],
+      "answer": [
+        "Each value keeps its original node and address; only next, head, and tail pointers change",
+        "It is stable: equal values keep their original relative order when duplicates are allowed",
+        "A strictly reverse-sorted list takes n − 1 comparisons because each node is inserted at the front of the sorted chain"
+      ],
+      "explanation": "SinglyLinkedList.sort() performs stable insertion sort by relinking existing nodes, walking forward from sortedHead. On reverse-sorted input, each new node is smaller than sortedHead and inserts at the front after 1 comparison (n − 1 total). The fourth choice is the tempting trap: without prev pointers it cannot walk backward from the sorted tail, so an already-sorted list actually takes n(n − 1) / 2 comparisons.",
+      "tags": [
+        "sort",
+        "stability",
+        "complexity"
+      ],
+      "page": "On singly-linked-list.html: compare Sort's Comparisons count on [40, 30, 20, 10] versus [10, 20, 30, 40]."
+    },
+    {
+      "id": "sll-013",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "This singly linked list's sort() builds a sorted chain by walking forward from sortedHead. How many comparisons does sort() make on the already-sorted list [10, 20, 30, 40]?",
+      "format": "text",
+      "answer": "6",
+      "hint": "Without prev pointers, each node taken from the unsorted part starts comparing at sortedHead and walks forward until it finds a larger value or NULL.",
+      "explanation": "10 starts the sorted chain (0 comparisons); 20 compares with 10 (1); 30 compares with 10 and 20 (2); 40 compares with 10, 20, and 30 (3). That totals 0 + 1 + 2 + 3 = 6 = n(n − 1) / 2 comparisons. Answering 3 (n − 1) is the tempting mistake from array or doubly linked list insertion sort, which can compare backward from the right end of the sorted prefix.",
+      "tags": [
+        "sort",
+        "comparisons",
+        "trace"
+      ],
+      "page": "On singly-linked-list.html: append 10, 20, 30, 40, click Sort, and read the Comparisons counter at the final step."
+    },
+    {
+      "id": "sll-014",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "A singly linked list is abc001 (10) → abc002 (20) → abc003 (30) → abc004 (40). Immediately after the second iteration of in-place reverse() finishes (having flipped abc001 and abc002), what are the states of prev, curr, and abc002.next?",
+      "choices": [
+        "prev = abc002, curr = abc003, and abc002.next = abc001",
+        "prev = abc001, curr = abc002, and abc002.next = abc003",
+        "prev = abc002, curr = abc003, and abc002.next = NULL",
+        "prev = abc003, curr = abc004, and abc002.next = abc001"
+      ],
+      "answer": "prev = abc002, curr = abc003, and abc002.next = abc001",
+      "explanation": "Iteration 1 sets abc001.next = NULL, prev = abc001, curr = abc002. Iteration 2 saves next = abc003, sets abc002.next = abc001, and advances prev = abc002 and curr = abc003, splitting the list into reversed (abc002 → abc001) and remaining (abc003 → abc004). Choosing prev = abc001 and curr = abc002 stops before the pointer advance at the end of iteration 2, and setting abc002.next = NULL confuses abc002 with the original head abc001.",
+      "tags": [
+        "reverse",
+        "pointers",
+        "trace"
+      ],
+      "page": "On singly-linked-list.html: append 10, 20, 30, 40, click Reverse, pause on Step 2 / 5 to see abc002.next flipped to abc001, then step to Step 3 / 5 to see prev at abc002 and curr at abc003."
+    }
+  ]
+}

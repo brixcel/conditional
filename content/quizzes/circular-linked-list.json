@@ -1,0 +1,202 @@
+{
+  "id": "circular-linked-list",
+  "title": "Circular Linked List",
+  "topic": "circular-linked-list",
+  "description": "Ring invariants, head.prev tail access, wrap-around insertions and deletions, counter-based search, reversal, and relinking sort on the circular doubly linked list used by circular-linked-list.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "circular-linked-list-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "You append 15 into an empty circular linked list, creating node abc_001. What do abc_001.prev and abc_001.next point to?",
+      "choices": [
+        "Both prev and next point to abc_001 itself",
+        "Both prev and next are NULL",
+        "prev is NULL and next points to abc_001",
+        "prev points to abc_001 and next is NULL"
+      ],
+      "answer": "Both prev and next point to abc_001 itself",
+      "explanation": "A non-empty circular doubly linked list never stores NULL pointers: a single node forms a ring of one where both prev and next point back to abc_001 itself. Saying both pointers are NULL is the most tempting mistake because it describes a linear doubly linked list rather than a closed loop.",
+      "tags": ["ring-invariant", "single-node", "pointers"],
+      "page": "On circular-linked-list.html: set max size 5, Append 15, and inspect abc_001's Prev and Next fields."
+    },
+    {
+      "id": "circular-linked-list-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "In this circular doubly linked list, only head is stored, and the tail is accessed in O(1) time via head.prev.",
+      "answer": true,
+      "explanation": "Because tail.next points to head and head.prev points back to tail, reading head.prev reaches the tail immediately in O(1) time without storing a separate tail reference or walking the ring. Choosing False is tempting if you picture a singly linked list without a tail pointer, where finding the tail requires an O(n) walk.",
+      "tags": ["tail", "head-prev", "ring-invariant"],
+      "page": "On circular-linked-list.html: Append 10, 20, and 30, press Tail, and read the step message."
+    },
+    {
+      "id": "circular-linked-list-003",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Starting from an empty circular linked list with capacity 5: append 10, append 20, prepend 5, deleteHead, append 30. List the node values from head to tail.",
+      "format": "list",
+      "answer": "10, 20, 30",
+      "hint": "Prepend inserts before head and moves head to the new node; append links the new node after tail without moving head.",
+      "explanation": "After append 10, append 20, and prepend 5, the ring from head to tail is 5, 10, 20. deleteHead removes 5 and moves head to 10 (leaving 10, 20), and append 30 links 30 as the new tail, giving 10, 20, 30. Answering 5, 10, 30 confuses deleteHead with deleteTail and removes 20 instead of 5.",
+      "tags": ["append", "prepend", "delete-head", "trace"],
+      "page": "On circular-linked-list.html: set max size 5, Append 10, Append 20, Prepend 5, Delete Head, then Append 30."
+    },
+    {
+      "id": "circular-linked-list-004",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the time complexity of deleteTail on this circular doubly linked list of n nodes?",
+      "choices": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+      "answer": "O(1)",
+      "explanation": "The tail is head.prev and its predecessor is tail.prev, so unlinking the tail and closing the ring updates a constant number of pointers with zero traversal steps, which is O(1). O(n) is tempting because a singly linked circular list has no prev pointers and must follow n − 2 links (visiting n − 1 nodes) from head to reach the node before the tail.",
+      "tags": ["complexity", "delete-tail", "head-prev"],
+      "page": "On circular-linked-list.html: Append 4 values, press Delete Tail, and check that Visits stays 0."
+    },
+    {
+      "id": "circular-linked-list-005",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A circular linked list holds 4 nodes with addresses abc_001, abc_002, abc_003, and abc_004. You call find for the missing address abc_099. How many nodes are visited before find stops?",
+      "answer": "4",
+      "hint": "Because a circular list has no NULL pointer, find stops by counting visited nodes up to size.",
+      "explanation": "find starts at head with count = 0 and loops while count < size, visiting abc_001, abc_002, abc_003, and abc_004 once each before stopping after 4 visits as curr wraps back to head. Answering 5 double-counts head on the wrap-around, while thinking it never stops confuses this counter-based walk with a buggy loop that waits for NULL.",
+      "tags": ["find", "traversal", "infinite-loop", "trace"],
+      "page": "On circular-linked-list.html: Append 4 values, type abc_099 into Target Address, press Find, and check Visits."
+    },
+    {
+      "id": "circular-linked-list-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A circular linked list holds 3 nodes: abc_001 (10), abc_002 (20), and abc_003 (30), with head at abc_001. You call insertAt(0, 5) (prepend 5), creating abc_004. Including the head reference itself, how many pointer writes occur?",
+      "answer": "5",
+      "hint": "Count the two pointers on abc_004, the two neighbor pointers (tail.next and oldHead.prev), and whether head changes.",
+      "explanation": "Prepending abc_004 between tail abc_003 and old head abc_001 writes 5 pointers: abc_004.prev → abc_003, abc_004.next → abc_001, abc_003.next → abc_004, abc_001.prev → abc_004, and head → abc_004. Answering 4 forgets that index 0 also moves head (4 writes is the count for append, where head stays at abc_001).",
+      "tags": ["insert-at", "prepend", "wrap-around", "pointers", "trace"],
+      "page": "On circular-linked-list.html: Append 10, 20, and 30, then Prepend 5 and check Pointer writes in the monitor."
+    },
+    {
+      "id": "circular-linked-list-007",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "Which of these operations run in O(1) time on this circular doubly linked list? Select all that apply.",
+      "choices": [
+        "prepend (insertAt index 0)",
+        "append (insertAt index size)",
+        "deleteTail (deleteAt index size − 1)",
+        "Querying tail via head.prev",
+        "find by address",
+        "reverse"
+      ],
+      "answer": [
+        "prepend (insertAt index 0)",
+        "append (insertAt index size)",
+        "deleteTail (deleteAt index size − 1)",
+        "Querying tail via head.prev"
+      ],
+      "explanation": "Because head.prev gives immediate access to the tail and every node stores both prev and next, reading tail, prepending, appending, and deleting the tail all touch only head and its immediate neighbors in O(1) time. Selecting find is tempting if you mistake display addresses like abc_003 for direct memory lookups, but find walks links from head in O(n) time, and reverse must swap pointers on all n nodes in O(n) time.",
+      "tags": ["complexity", "operations", "head-prev"]
+    },
+    {
+      "id": "circular-linked-list-008",
+      "type": "mcq",
+      "difficulty": "medium",
+      "prompt": "Suppose you search for a missing address in a non-empty circular linked list using while (curr ≠ NULL): curr ← curr.next instead of counting up to size. What happens?",
+      "choices": [
+        "The loop never terminates because tail.next wraps back to head instead of NULL",
+        "The loop stops automatically after one full pass when curr returns to head",
+        "The loop throws an out-of-range error as soon as it reaches tail",
+        "The loop checks only the head node and reports not found immediately"
+      ],
+      "answer": "The loop never terminates because tail.next wraps back to head instead of NULL",
+      "explanation": "Every node in a non-empty circular linked list has a non-NULL next pointer, with tail.next pointing back to head, so curr ≠ NULL stays true forever and the loop spins endlessly. Thinking it stops automatically on returning to head is the most tempting wrong answer, because stopping at head only happens if the loop condition explicitly checks a node count or compares curr against head.",
+      "tags": ["traversal", "infinite-loop", "find"],
+      "page": "On circular-linked-list.html: Append 2 values, search for a missing address like abc_999, and read line 2 of the find pseudocode."
+    },
+    {
+      "id": "circular-linked-list-009",
+      "type": "truefalse",
+      "difficulty": "medium",
+      "prompt": "When sort() runs on this circular linked list, each value stays in its original node with the same address, and the list reorders by relinking prev, next, and head pointers.",
+      "answer": true,
+      "explanation": "sort() opens the ring, runs insertion sort by detaching each existing node and relinking its prev and next pointers into sorted order, and then closes the ring again, so every value keeps its original node and address. Choosing False is tempting because simple linked-list sorts often swap values between nodes in place rather than rewiring pointers.",
+      "tags": ["sort", "relinking", "addresses"],
+      "page": "On circular-linked-list.html: Append 30, 10, and 20, press Sort, and notice that 10 still keeps address abc_002."
+    },
+    {
+      "id": "circular-linked-list-010",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Start with an empty circular linked list (capacity 6): append 30 (abc_001), append 10 (abc_002), append 20 (abc_003), and append 10 (abc_004), then call sort(). List the node addresses from head to tail.",
+      "format": "list",
+      "answer": "abc_002, abc_004, abc_003, abc_001",
+      "hint": "sort() relinks existing nodes without changing addresses, and its insertion sort is stable so equal values keep their original order.",
+      "explanation": "Sorting 30, 10, 20, 10 ascending gives 10, 10, 20, 30 while keeping each value in its original node. Because sort() walks back only while walk.value > node.value, the second 10 (abc_004) stops after the first 10 (abc_002), producing abc_002, abc_004, abc_003, abc_001. Answering abc_004, abc_002, abc_003, abc_001 reverses the equal tens by assuming an unstable comparison (walk.value ≥ node.value), while abc_001, abc_002, abc_003, abc_004 assumes values were copied instead of relinking nodes.",
+      "tags": ["sort", "stability", "relinking", "addresses", "trace"],
+      "page": "On circular-linked-list.html: set max size 6, Append 30, 10, 20, and 10, then press Sort and read the addresses from head to tail."
+    },
+    {
+      "id": "circular-linked-list-011",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Starting from an empty circular linked list (capacity 5): append 10 (abc_001), append 20 (abc_002), append 30 (abc_003), and append 40 (abc_004). Then call reverse() followed by deleteHead(). What address does tail.next point to afterwards?",
+      "answer": "abc_003",
+      "hint": "Trace which node becomes head after reverse(), then remember that deleteHead() removes that new head and closes the ring to its successor.",
+      "explanation": "After the four appends, the ring is abc_001 (10) → abc_002 (20) → abc_003 (30) → abc_004 (40). reverse() swaps every node's prev and next and moves head to the old tail abc_004, giving abc_004 → abc_003 → abc_002 → abc_001. deleteHead() then removes abc_004, moves head to abc_003, and updates tail.next (abc_001.next) to abc_003 to keep the ring closed. Answering abc_002 mistakenly deletes the original head abc_001 instead of the reversed head, and answering abc_004 forgets to rewire tail.next.",
+      "tags": ["reverse", "delete-head", "wrap-around", "ring-invariant", "trace"],
+      "page": "On circular-linked-list.html: set max size 5, Append 10, 20, 30, and 40, press Reverse, press Delete Head, and read the tail end cap."
+    },
+    {
+      "id": "circular-linked-list-012",
+      "type": "complexity",
+      "difficulty": "hard",
+      "prompt": "What is the worst-case time complexity of sort() on this circular linked list of n nodes?",
+      "choices": ["O(n²)", "O(n log n)", "O(n)", "O(1)"],
+      "answer": "O(n²)",
+      "explanation": "sort() opens the ring and runs insertion sort by walking backward from sortedTail for each node. On a reverse-sorted list of n nodes, it performs n · (n − 1) / 2 comparisons (for example, 10 comparisons for 5 nodes), which is O(n²). O(n log n) is tempting because many general-purpose library sorts use merge sort, but this visualizer explicitly implements insertion sort by relinking nodes.",
+      "tags": ["complexity", "sort", "insertion-sort"],
+      "page": "On circular-linked-list.html: Append 5, 4, 3, 2, and 1, press Sort, and watch Comparisons reach 10."
+    },
+    {
+      "id": "circular-linked-list-013",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "Inside reverse(), right after swapping curr.prev and curr.next on the current node, why does the pseudocode advance with curr ← curr.prev instead of curr ← curr.next?",
+      "choices": [
+        "Because the swap moved the original next neighbor into curr.prev, while curr.next now points back to the node already swapped",
+        "Because reverse() always starts at tail and walks backward to head",
+        "Because a circular list has no next pointers left after the first swap",
+        "Because curr.next becomes NULL as soon as the node is swapped"
+      ],
+      "answer": "Because the swap moved the original next neighbor into curr.prev, while curr.next now points back to the node already swapped",
+      "explanation": "Swapping curr.prev and curr.next puts the unvisited forward neighbor into curr.prev and the already-visited predecessor into curr.next, so following curr.prev advances to the next node to swap. Choosing that reverse() starts at tail is tempting because of the word prev, but the pseudocode begins at head and repeats exactly size times before moving head to the old tail.",
+      "tags": ["reverse", "pointers", "pseudocode"],
+      "page": "On circular-linked-list.html: Append 10, 20, and 30, press Reverse, and step through lines 4 and 5 of the pseudocode."
+    },
+    {
+      "id": "circular-linked-list-014",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "When sort() runs on this circular linked list with 3 or more unsorted nodes, which of the following occur? Select all that apply.",
+      "choices": [
+        "The ring is temporarily opened by setting tail.next and head.prev to NULL",
+        "Nodes are reordered by relinking prev and next pointers rather than copying values between nodes",
+        "Equal values keep their original relative order because the insertion sort is stable",
+        "After sorting, the ring is closed again with sortedTail.next ← sortedHead and sortedHead.prev ← sortedTail",
+        "Every node is assigned a brand-new address starting from abc_001",
+        "The ring stays closed throughout the entire sort without ever using NULL"
+      ],
+      "answer": [
+        "The ring is temporarily opened by setting tail.next and head.prev to NULL",
+        "Nodes are reordered by relinking prev and next pointers rather than copying values between nodes",
+        "Equal values keep their original relative order because the insertion sort is stable",
+        "After sorting, the ring is closed again with sortedTail.next ← sortedHead and sortedHead.prev ← sortedTail"
+      ],
+      "explanation": "sort() first opens the ring with NULL at both ends so the insertion-sort loops can terminate at NULL, stably relinks the existing nodes without changing their addresses, and finally closes the ring by linking sortedTail and sortedHead and updating head. Selecting that the ring stays closed is tempting because circular lists normally avoid NULL, but opening the ring prevents an infinite loop while sorting; addresses are never regenerated.",
+      "tags": ["sort", "open-ring", "stability", "relinking"],
+      "page": "On circular-linked-list.html: Append 30, 10, 20, and 10, press Sort, and step from Step 1 (ring open) to the final step."
+    }
+  ]
+}

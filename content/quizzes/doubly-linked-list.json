@@ -1,0 +1,270 @@
+{
+  "id": "doubly-linked-list",
+  "title": "Doubly Linked List",
+  "topic": "doubly-linked-list",
+  "description": "Bidirectional prev and next links, O(1) tail deletion, nearer-end traversal, pointer-swap reversal, and backward-walking insertion sort as implemented on doubly-linked-list.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "dll-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "In a valid non-empty doubly linked list, what must head.prev and tail.next point to?",
+      "choices": [
+        "Both head.prev and tail.next must be NULL",
+        "head.prev points to tail and tail.next points to head",
+        "head.prev is NULL, while tail.next points to tail.prev",
+        "head.prev points to head, while tail.next is NULL"
+      ],
+      "answer": "Both head.prev and tail.next must be NULL",
+      "explanation": "A linear doubly linked list terminates at both ends: nothing precedes head (head.prev = NULL) and nothing follows tail (tail.next = NULL). Linking head.prev to tail and tail.next to head is the tempting wrong answer because that describes a circular doubly linked list, not a linear one.",
+      "tags": [
+        "pointers",
+        "head",
+        "tail",
+        "structure"
+      ],
+      "page": "On doubly-linked-list.html: allocate capacity 5, append 10 and 20, and check the NULL end caps on both sides."
+    },
+    {
+      "id": "dll-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "A doubly linked list stores two pointer fields (prev and next) in every node, which doubles the per-node pointer memory compared to a singly linked list.",
+      "answer": true,
+      "explanation": "Every DNode stores both prev and next references instead of only next, doubling pointer overhead per node in exchange for O(1) tail deletion and backward traversal. Answering false overlooks that prev is stored on every node, not just on head or tail.",
+      "tags": [
+        "memory",
+        "structure",
+        "tradeoffs"
+      ],
+      "page": "On doubly-linked-list.html: append any value and inspect the Prev and Next fields shown inside the node box."
+    },
+    {
+      "id": "dll-003",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Starting from an empty doubly linked list (capacity 6): append 10, prepend −5, append 20, insert 0 at index 2, then delete tail. List the remaining values from head to tail.",
+      "format": "list",
+      "answer": "-5, 10, 0",
+      "hint": "doubly-linked-list.html allows 0 and negative integers. Track the 0-based indices after each operation.",
+      "explanation": "append 10 → [10]; prepend −5 → [−5, 10]; append 20 → [−5, 10, 20]; insert 0 at index 2 places 0 between 10 and 20 → [−5, 10, 0, 20]; delete tail removes 20, leaving [−5, 10, 0]. Answering 10, 0, 20 deletes head instead of tail, and answering −5, 0, 10 inserts at 1-based position 2.",
+      "tags": [
+        "append",
+        "prepend",
+        "insertAt",
+        "deleteTail",
+        "trace"
+      ],
+      "page": "On doubly-linked-list.html: allocate 6, Append 10, Prepend -5, Append 20, Insert 0 at index 2, then click Delete Tail."
+    },
+    {
+      "id": "dll-004",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the worst-case time complexity of deleteTail() on a doubly linked list of n nodes?",
+      "choices": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": "O(1)",
+      "explanation": "Because tail.prev already points to the second-to-last node, deleteTail() moves tail to tail.prev and sets the new tail's next to NULL in constant time with 0 walk visits. O(n) is the tempting wrong choice carried over from a singly linked list, which lacks prev pointers and must walk from head.",
+      "tags": [
+        "complexity",
+        "deleteTail",
+        "tail"
+      ],
+      "page": "On doubly-linked-list.html: append 5 values, click Delete Tail, and confirm Visits stays 0."
+    },
+    {
+      "id": "dll-005",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "In this doubly linked list, insertAt(i, x) and deleteAt(i) walk from whichever end (head or tail) is closer to index i. What is the tightest time complexity in terms of i and n?",
+      "choices": [
+        "O(min(i, n − i))",
+        "O(1)",
+        "O(log n)",
+        "O(n²)"
+      ],
+      "answer": "O(min(i, n − i))",
+      "explanation": "Walking forward from head takes roughly i steps and walking backward from tail takes roughly n − i steps, so starting from the nearer end takes O(min(i, n − i)) time (at most n / 2 steps, still linear in the worst case near the middle). O(log n) is a tempting wrong answer because people associate halving a search space with binary search, but linked lists cannot jump directly to the midpoint.",
+      "tags": [
+        "complexity",
+        "insertAt",
+        "deleteAt",
+        "traversal"
+      ]
+    },
+    {
+      "id": "dll-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A doubly linked list holds 6 nodes at indices 0 through 5: [10, 20, 30, 40, 50, 60]. You call deleteAt(4). How many nodes are visited while walking from the nearer end to reach index 4?",
+      "format": "text",
+      "answer": "2",
+      "hint": "Compare index 4 to the midpoint (n − 1) / 2 = 2.5 to see which end the walk starts from, then count every node visited including that starting end.",
+      "explanation": "Because 4 > (6 − 1) / 2 = 2.5, deleteAt(4) starts at tail (index 5, visit 1) and follows prev once to index 4 (visit 2), visiting 2 nodes total. Answering 5 assumes a unidirectional walk from head (indices 0 through 4); answering 1 counts only the prev-pointer hop and forgets the initial visit at tail.",
+      "tags": [
+        "deleteAt",
+        "traversal",
+        "bidirectional",
+        "trace"
+      ],
+      "page": "On doubly-linked-list.html: append 10, 20, 30, 40, 50, 60, enter Index 4, click Delete Index, and check Visits."
+    },
+    {
+      "id": "dll-007",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "When inserting a brand-new node N between existing neighbors before and after in the middle of a doubly linked list, which pointer fields must be written? Select all that apply.",
+      "choices": [
+        "N.prev ← before",
+        "N.next ← after",
+        "before.next ← N",
+        "after.prev ← N",
+        "head ← N",
+        "tail ← N"
+      ],
+      "answer": [
+        "N.prev ← before",
+        "N.next ← after",
+        "before.next ← N",
+        "after.prev ← N"
+      ],
+      "explanation": "Splicing N between two interior nodes requires four pointer writes: two on N (prev and next) and one on each neighbor (before.next and after.prev). head and tail do not change for a middle insertion; forgetting after.prev ← N is the most common bug, leaving forward traversal working while breaking backward traversal.",
+      "tags": [
+        "insertAt",
+        "pointers"
+      ],
+      "page": "On doubly-linked-list.html: append 10 and 20, insert 15 at index 1, and inspect the 4 pointer writes under the chain."
+    },
+    {
+      "id": "dll-008",
+      "type": "mcq",
+      "difficulty": "medium",
+      "prompt": "In this doubly linked list's reverse() algorithm, each loop iteration swaps curr.prev and curr.next on the current node. How does the loop advance curr to the next node in the original order?",
+      "choices": [
+        "curr ← curr.prev, because the swap moved the original next pointer into curr.prev",
+        "curr ← curr.next, because next always points toward the tail",
+        "curr ← tail, restarting from the end after every swap",
+        "curr ← head.next, repeating until head equals tail"
+      ],
+      "answer": "curr ← curr.prev, because the swap moved the original next pointer into curr.prev",
+      "explanation": "Right after swapping curr.prev and curr.next, the node that used to be curr.next is now stored in curr.prev, so curr ← curr.prev steps forward along the original chain. Writing curr ← curr.next is the classic mistake: after the swap, curr.next points backward to the already-processed node (or to NULL on the first node), halting or looping the traversal.",
+      "tags": [
+        "reverse",
+        "pointers"
+      ],
+      "page": "On doubly-linked-list.html: append 10, 20, 30, click Reverse, and read line 5 of the pseudocode."
+    },
+    {
+      "id": "dll-009",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A doubly linked list holds 4 nodes: [10, 20, 30, 40]. You call reverse(). How many total pointer writes (prev, next, head, and tail combined) are recorded by the step monitor?",
+      "format": "text",
+      "answer": "10",
+      "hint": "Each node swaps both prev and next, and after the loop finishes head and tail are swapped too.",
+      "explanation": "Each of the 4 nodes swaps its prev and next pointers (4 · 2 = 8 writes), and the final step swaps head and tail (+2 writes), giving 10 pointer writes total (formula 2n + 2). Answering 8 forgets the final head/tail swap; answering 6 (n + 2) uses the singly linked list count where each node has only a next pointer.",
+      "tags": [
+        "reverse",
+        "pointers",
+        "trace"
+      ],
+      "page": "On doubly-linked-list.html: append 10, 20, 30, 40, click Reverse, and check Pointer writes on the final step."
+    },
+    {
+      "id": "dll-010",
+      "type": "truefalse",
+      "difficulty": "hard",
+      "prompt": "Because a doubly linked list can walk in both directions, find(address) runs in O(log n) time.",
+      "answer": false,
+      "explanation": "find(address) still walks linearly from head comparing each node's address, taking O(n) time in the worst case. Bidirectional links cut index-based walks by at most a factor of 2 (still O(n)) when the index is known, and O(log n) binary search requires sorted, constant-time random access or a balanced tree.",
+      "tags": [
+        "find",
+        "complexity",
+        "search"
+      ],
+      "page": "On doubly-linked-list.html: append 5 values, search for ABC005 with Find Address, and observe Visits equals 5."
+    },
+    {
+      "id": "dll-011",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "This doubly linked list's sort() uses insertion sort walking backward from sortedTail via prev pointers. How many comparisons does sort() make on the already-sorted list [10, 20, 30, 40, 50]?",
+      "format": "text",
+      "answer": "4",
+      "hint": "Each node taken after the first is compared against sortedTail first. What happens when sortedTail.value ≤ node.value?",
+      "explanation": "10 starts the sorted chain (0 comparisons). Each of 20, 30, 40, and 50 compares once with sortedTail (10, 20, 30, and 40 respectively), sees walk.value ≤ node.value, and links right after sortedTail: 4 comparisons total (n − 1). Answering 10 (n(n − 1) / 2) describes either a reverse-sorted list or the singly linked list's forward-walking insertion sort.",
+      "tags": [
+        "sort",
+        "comparisons",
+        "trace"
+      ],
+      "page": "On doubly-linked-list.html: append 10, 20, 30, 40, 50, click Sort, and check Comparisons at the final step."
+    },
+    {
+      "id": "dll-012",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "Which statements accurately describe real differences between DoublyLinkedList and SinglyLinkedList in this visualizer? Select all that apply.",
+      "choices": [
+        "deleteTail() is O(1) in the doubly linked list, whereas it is O(n) in the singly linked list",
+        "Index operations in the middle walk from whichever end is closer in the doubly linked list, but always walk from head in the singly linked list",
+        "Insertion sort walks backward from sortedTail in the doubly linked list, so an already-sorted list takes n − 1 comparisons instead of n(n − 1) / 2",
+        "append(x) is O(1) in the doubly linked list, whereas it is O(n) in the singly linked list"
+      ],
+      "answer": [
+        "deleteTail() is O(1) in the doubly linked list, whereas it is O(n) in the singly linked list",
+        "Index operations in the middle walk from whichever end is closer in the doubly linked list, but always walk from head in the singly linked list",
+        "Insertion sort walks backward from sortedTail in the doubly linked list, so an already-sorted list takes n − 1 comparisons instead of n(n − 1) / 2"
+      ],
+      "explanation": "prev pointers give DoublyLinkedList O(1) tail deletion, nearer-end walks for middle indices, and O(n) best-case insertion sort on already-sorted lists. The fourth statement is the tempting trap: both SinglyLinkedList and DoublyLinkedList store a tail pointer in this visualizer, so append(x) is O(1) in both.",
+      "tags": [
+        "comparison",
+        "complexity",
+        "tradeoffs"
+      ]
+    },
+    {
+      "id": "dll-013",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Using DoublyLinkedList with duplicates allowed, you append 30 (ABC001), 10 (ABC002), 30 (ABC003), and 20 (ABC004), then call sort(). List the node addresses from head to tail after sort().",
+      "format": "list",
+      "answer": "ABC002, ABC004, ABC001, ABC003",
+      "hint": "sort() relinks the original nodes without copying values, and its backward walk stops as soon as walk.value ≤ node.value.",
+      "explanation": "Values stay inside their original nodes, so 10 is ABC002, 20 is ABC004, and the two 30s are ABC001 and ABC003. When ABC003 (30) walks backward from sortedTail, it stops immediately at ABC001 because 30 ≤ 30 and links after ABC001, making the sort stable: ABC002, ABC004, ABC001, ABC003. Answering ABC002, ABC004, ABC003, ABC001 reverses equal keys (unstable), and answering ABC001, ABC002, ABC003, ABC004 assumes values moved between fixed addresses.",
+      "tags": [
+        "sort",
+        "stability",
+        "addresses",
+        "trace"
+      ]
+    },
+    {
+      "id": "dll-014",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "A doubly linked list has 3 nodes: ABC001 (10) ⇄ ABC002 (20) ⇄ ABC003 (30). You call replaceNode(\"ABC002\", 25, \"XYZ002\"). Which pointers are updated to splice XYZ002 into ABC002's place and unlink ABC002?",
+      "choices": [
+        "XYZ002.prev ← ABC001, XYZ002.next ← ABC003, ABC001.next ← XYZ002, ABC003.prev ← XYZ002, and ABC002.prev/next ← NULL (6 pointer writes)",
+        "Only ABC001.next ← XYZ002 and ABC003.prev ← XYZ002; XYZ002 inherits ABC002's pointers automatically (2 pointer writes)",
+        "Only ABC002's value and address label are overwritten in place (0 pointer writes)",
+        "head ← XYZ002 and tail ← XYZ002 in addition to updating ABC001 and ABC003 (8 pointer writes)"
+      ],
+      "answer": "XYZ002.prev ← ABC001, XYZ002.next ← ABC003, ABC001.next ← XYZ002, ABC003.prev ← XYZ002, and ABC002.prev/next ← NULL (6 pointer writes)",
+      "explanation": "replaceNode creates a fresh DNode XYZ002 with NULL pointers, writes its prev and next to ABC001 and ABC003 (2 writes), redirects ABC001.next and ABC003.prev to XYZ002 (2 writes), and clears ABC002.prev and ABC002.next to NULL (2 writes) = 6 pointer writes total. Editing in place with 0 pointer writes is what updateValue does, and head/tail stay at ABC001 and ABC003 because ABC002 is a middle node.",
+      "tags": [
+        "replace",
+        "pointers",
+        "trace"
+      ],
+      "page": "On doubly-linked-list.html: append 10, 20, 30, then run Replace with Target Address ABC002, Value 25, New Address XYZ002."
+    }
+  ]
+}

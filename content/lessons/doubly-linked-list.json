@@ -1,0 +1,309 @@
+{
+  "id": "doubly-linked-list",
+  "title": "Doubly Linked List",
+  "page": "doubly-linked-list.html",
+  "module": "src/structures/doubly-linked-list.js",
+  "controller": "src/pages/doubly-linked-list-page.js",
+  "summary": "A doubly linked list links each node to both its previous and next neighbors, enabling O(1) inserts and deletes at head and tail. This page holds up to 20 unique integers.",
+  "prerequisites": ["singly-linked-list"],
+  "objectives": [
+    "Students can trace prepend, append, insertAt and deleteAt by updating both prev and next pointers.",
+    "Students can explain why deleting the tail costs O(1) in a doubly linked list instead of O(n).",
+    "Students can predict whether an index walk starts from head or from tail and count the visits.",
+    "Students can trace in-place reversal by swapping prev and next on each node and swapping head with tail.",
+    "Students can compare doubly and singly linked lists on pointer overhead, tail deletion and sorting."
+  ],
+  "levels": {
+    "beginner": [
+      "Picture browser history where you can click both Back and Forward, or train cars coupled on both ends. A doubly linked list chains nodes the same way: each node holds a value plus two pointers, prev (the address of the node before it) and next (the address of the node after it).",
+      "The first node is marked by head and its prev holds NULL. The last node is marked by tail and its next holds NULL. On this page each node receives an uppercase address such as ABC001, and between any two neighbors the top arrow shows next while the bottom arrow shows prev.",
+      "Because every node points backward as well as forward, you can step straight off the back end: Delete Tail simply moves tail to tail.prev without walking from the front. Inserting or deleting in the middle updates both neighbors so the chain stays joined in both directions.",
+      "On this page you first allocate a list limit from 1 to 20, then insert any whole number from −999999 to 999999 (including zero and negative numbers), with no duplicates. Every operation replays in the Step-by-Step Execution card so you can inspect every rewritten prev and next pointer."
+    ],
+    "intermediate": [
+      "Each node in src/structures/doubly-linked-list.js is a real DNode object with value, address, prev and next fields. New nodes take the lowest unused address (ABC001, ABC002, …). Stored head, tail and length keep Size, Head, Tail, Is Empty? and Is Full? at O(1).",
+      "Prepend and Append run in O(1) by writing three pointers (the new node, the old end node, and head or tail). Delete Head and Delete Tail also run in O(1): Delete Tail follows tail.prev directly, clears the new tail's next, and unlinks the old tail with zero walk visits.",
+      "Middle insertAt(i, x) and deleteAt(i) pick the nearer end: when i > (size − 1) ÷ 2, the walk starts at tail and follows prev backward; otherwise it starts at head and follows next forward. That cuts middle walks to at most ⌊n ÷ 2⌋ steps, O(min(i, n − i)) and still O(n) worst case. Middle insert writes four pointers (two on the new node and one on each neighbor).",
+      "Find Address, Update and Replace always walk forward from head by address in O(1) best case and O(n) worst case. Update edits curr.value in place with zero pointer writes. Replace creates a new node with a new address and rewires both neighbors (or head and tail) before unlinking the old node."
+    ],
+    "advanced": [
+      "Reversing a doubly linked list needs no trailing prev cursor: each step swaps curr.prev and curr.next on the current node and advances via curr ← curr.prev (which now holds the old next), then swaps head and tail. It takes O(n) time and O(1) extra space.",
+      "Sort runs stable ascending insertion sort by re-linking nodes (shared with Circular Linked List via sortByRelinking). Because it walks backward from sortedTail via prev, an already-ascending list is its O(n) best case (n − 1 comparisons) and a descending list is its O(n²) worst case (n·(n − 1) ÷ 2 comparisons), the reverse of this repo's singly linked list sort.",
+      "Compared with an unbounded textbook list, this page caps capacity at 1–20 (module MAX_CAPACITY = 100), enforces uniqueValues, and looks up nodes by synthetic address rather than value. Unlike the Singly Linked List page, it allows zero and negative integers (−999999 to 999999), keeps Head and Tail clickable on empty lists, and enables Reverse and Sort as soon as size ≥ 1 (rather than requiring size ≥ 2).",
+      "Storing prev doubles per-node pointer memory and adds pointer writes on every middle insert (four instead of two) and middle delete (two neighbor writes instead of one). Choose a doubly linked list when you need O(1) removal at tail or from a known node reference, as in deques and LRU caches."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "insertAt(i, x)",
+      "lines": [
+        "if full, i out of range or x is a duplicate: stop",
+        "node ← new Node(x)   // prev = next = NULL",
+        "if size = 0: head ← tail ← node; stop",
+        "if i = 0: node.next ← head; head.prev ← node; head ← node",
+        "if i = size: tail.next ← node; node.prev ← tail; tail ← node",
+        "curr ← walk to index i from the nearer end",
+        "before ← curr.prev",
+        "node.prev ← before; node.next ← curr",
+        "before.next ← node; curr.prev ← node"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.insertAt"
+    },
+    {
+      "name": "deleteAt(i)",
+      "lines": [
+        "if empty or i out of range: stop",
+        "target ← head (i = 0), tail (i = size − 1), else walk from the nearer end",
+        "if target.prev: target.prev.next ← target.next  else head ← target.next",
+        "if target.next: target.next.prev ← target.prev  else tail ← target.prev",
+        "target.prev ← NULL; target.next ← NULL"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.deleteAt"
+    },
+    {
+      "name": "clear()",
+      "lines": [
+        "head ← NULL; tail ← NULL; size ← 0"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.clear"
+    },
+    {
+      "name": "find(a)",
+      "lines": [
+        "curr ← head; i ← 0",
+        "while curr ≠ NULL:",
+        "    if curr.address = a: return i",
+        "    curr ← curr.next; i ← i + 1",
+        "return not found"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.find"
+    },
+    {
+      "name": "update(a, x)",
+      "lines": [
+        "if no node has address a, or x is a duplicate: stop",
+        "curr ← head",
+        "while curr.address ≠ a: curr ← curr.next",
+        "curr.value ← x"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.update"
+    },
+    {
+      "name": "replace(a, x, b)",
+      "lines": [
+        "if b is invalid or taken, a is missing, or x is a duplicate: stop",
+        "curr ← head",
+        "while curr.address ≠ a: curr ← curr.next",
+        "fresh ← new Node(x, b)",
+        "fresh.prev ← curr.prev; fresh.next ← curr.next",
+        "(curr.prev.next or head) ← fresh; (curr.next.prev or tail) ← fresh",
+        "curr.prev ← NULL; curr.next ← NULL"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.replace"
+    },
+    {
+      "name": "reverse()",
+      "lines": [
+        "if size < 2: stop (already reversed)",
+        "curr ← head",
+        "while curr ≠ NULL:",
+        "    swap(curr.prev, curr.next)",
+        "    curr ← curr.prev   // the old next",
+        "swap(head, tail)"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.reverse"
+    },
+    {
+      "name": "sort()",
+      "lines": [
+        "if size < 2: stop (already sorted)",
+        "sortedHead ← sortedTail ← NULL; node ← head",
+        "while node ≠ NULL:",
+        "    next ← node.next; node.prev ← node.next ← NULL",
+        "    walk ← sortedTail",
+        "    while walk ≠ NULL and walk.value > node.value: walk ← walk.prev",
+        "    if walk = NULL: link node before sortedHead (or start sorted part)",
+        "    else: link node after walk (updating sortedTail if at end)",
+        "    node ← next",
+        "head ← sortedHead; tail ← sortedTail"
+      ]
+    },
+    {
+      "name": "size()",
+      "lines": [
+        "return size"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.size"
+    },
+    {
+      "name": "head()",
+      "lines": [
+        "return head"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.head"
+    },
+    {
+      "name": "tail()",
+      "lines": [
+        "return tail"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.tail"
+    },
+    {
+      "name": "isEmpty()",
+      "lines": [
+        "return size = 0"
+      ],
+      "registry": "DOUBLY_LINKED_LIST_INFO.pseudocode.isEmpty"
+    }
+  ],
+  "complexity": {
+    "insertAt": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "O(1) at head or tail. Middle index i walks from the nearer end in O(min(i, n − i)) time before writing four pointers; uniqueValues adds an O(n) duplicate check."
+    },
+    "deleteAt": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "O(1) at both head and tail because tail.prev reaches the new tail directly. Middle index i walks from the nearer end in O(min(i, n − i)) time."
+    },
+    "clear": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Loops through all n nodes to null every prev and next link before resetting head and tail."
+    },
+    "find": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks next pointers from head comparing addresses: 1 visit when head matches, n visits at tail or when absent."
+    },
+    "update": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks from head to the target address and overwrites value in place without changing prev or next. With uniqueValues on the page, checking a new value scans up to n nodes."
+    },
+    "replace": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks forward from head to the target address, creates one new node, and updates both neighbors (or head and tail) before unlinking the old node."
+    },
+    "reverse": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Swaps prev and next on every node in one pass and then swaps head and tail; stops immediately when size < 2.",
+      "registry": "DOUBLY_LINKED_LIST_INFO.operations.reverse"
+    },
+    "sort": {
+      "best": "O(n)",
+      "average": "O(n²)",
+      "worst": "O(n²)",
+      "space": "O(1)",
+      "stable": true,
+      "inPlace": true,
+      "note": "Insertion sort walking backward from sortedTail by re-linking nodes. Already-ascending input is O(n) (n − 1 comparisons); descending input is O(n²)."
+    },
+    "head": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads the stored head reference directly without walking the chain."
+    },
+    "tail": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads the stored tail reference directly without walking the chain."
+    },
+    "size": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads the stored length count; isEmpty and isFull are also O(1)."
+    }
+  },
+  "applications": [
+    "Browser Back and Forward history: moving to the previous or next visited page follows prev and next pointers in O(1) time.",
+    "LRU (Least Recently Used) caches: pairing a hash map with a doubly linked list lets the cache unlink any accessed entry and move it to the front in O(1) time.",
+    "Double-ended queues (deques): both ends support O(1) insertion and O(1) removal because head.next and tail.prev are immediately reachable.",
+    "Undo and redo histories in editors: stepping backward to undo and forward to redo follows prev and next links without shifting elements."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "Index operations in a doubly linked list always walk forward from head.",
+      "correction": "This implementation starts from whichever end is closer. When i > (size − 1) ÷ 2, insertAt and deleteAt start at tail and follow prev backward. Insert at index 3 of a 4-node list on the page and watch curr start at tail."
+    },
+    {
+      "mistake": "Doubly linked lists are always better than singly linked lists.",
+      "correction": "They give O(1) tail deletion and backward walks, but every node stores an extra prev pointer and every middle insert writes four pointers instead of two. For a stack or queue that only deletes at head, a singly linked list uses less memory and fewer writes."
+    },
+    {
+      "mistake": "Reversing a doubly linked list requires building a second list.",
+      "correction": "Reversal happens in place in O(1) extra space: each node swaps its own prev and next pointers, then head and tail trade places. Press Reverse on the page and watch every node's Prev and Next fields flip."
+    },
+    {
+      "mistake": "Find Address can walk backward from tail when the target is near the end.",
+      "correction": "Addresses are arbitrary labels like ABC003 or MID001, not ordered indices, so the list cannot tell which end is closer. Find Address, Update and Replace always walk forward from head via next."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Allocate, prepend a negative, and insert from tail",
+      "action": "Type 5 in “List Limit (1–20)” and press “Allocate List”. Using “Value / New Value”, press “Append” for 10, “Prepend” for −5, then “Append” for 30 and 40. Next type 25 in Value and 3 in “Index (0-based)”, and press “Insert”.",
+      "input": "5, 10, -5, 30, 40, 25, 3",
+      "expect": "Prepend accepts −5 at ABC002 (head) with 3 pointer writes. Inserting 25 at index 3 creates ABC005 and finishes with “Inserted 25 at index 3 (ABC005).” and Nodes: 5 / 5."
+    },
+    {
+      "label": "Replay the backward walk and four-pointer link",
+      "action": "Right after inserting 25 at index 3, press “⏮ Reset”, then press “Step ▶” twice and read each step message and pointer list.",
+      "input": "",
+      "expect": "Step 1 creates detached ABC005. Step 2 (Visits: 1) says “Start at tail ABC004 to find the node now at index 3 (index 3 is nearer the tail, and prev lets us walk backwards).” Step 3 writes 4 links: “ABC005.prev: NULL → ABC003 · ABC005.next: NULL → ABC004 · ABC003.next: ABC004 → ABC005 · ABC004.prev: ABC003 → ABC005”."
+    },
+    {
+      "label": "Delete Tail in O(1) with zero visits",
+      "action": "With ABC002 (−5) ⇄ ABC001 (10) ⇄ ABC003 (30) ⇄ ABC005 (25) ⇄ ABC004 (40), press “Delete Tail”.",
+      "input": "",
+      "expect": "Unlike Singly Linked List, Delete Tail finishes in 1 step with Visits: 0 and Pointer writes: 3. It reports “Deleted tail node (40). Move tail back to ABC005 (tail.prev) and set ABC005.next = NULL. ABC004 (40) is unlinked: O(1), no walk from head needed.”"
+    },
+    {
+      "label": "Find and replace a middle node by address",
+      "action": "Type ABC003 in “Target Address” and press “Find Address”. Then type ABC003 in “Target Address”, 20 in “Value / New Value”, and MID001 in “New Address (Replace)”, and press “Replace”.",
+      "input": "ABC003, ABC003, 20, MID001",
+      "expect": "Find Address reports “Element found at index 2 after visiting 3 nodes. Value: 30, address: ABC003.” Replace takes 5 steps (Visits: 3, Pointer writes: 6), unlinks ABC003 (30), and ends with “New node MID001 (20) takes ABC003's place: ABC001.next and ABC005.prev now point at MID001. ABC003 (30) is unlinked.”"
+    },
+    {
+      "label": "Reverse by swapping prev and next",
+      "action": "With ABC002 (−5) ⇄ ABC001 (10) ⇄ MID001 (20) ⇄ ABC005 (25), press “Reverse”, then press “⏮ Reset” and step forward four times with “Step ▶”.",
+      "input": "",
+      "expect": "Steps 1 to 4 swap prev and next on each node in place (for example Step 1 says “Swap ABC002's pointers: prev NULL ⇄ next ABC001.”). Step 5 ends with “Swap head and tail: head is now ABC005, tail is ABC002. The list is reversed.” and Pointer writes: 10."
+    },
+    {
+      "label": "Sort descending worst case vs ascending best case",
+      "action": "With the reversed chain ABC005 (25) ⇄ MID001 (20) ⇄ ABC001 (10) ⇄ ABC002 (−5), press “Sort”. Once it finishes, press “Sort” again and compare Comparisons.",
+      "input": "",
+      "expect": "The first Sort (descending) takes 18 steps and 6 comparisons, sliding nodes with addresses intact to Head ABC002 (−5) and Tail ABC005 (25). Pressing Sort again on the ascending list takes 15 steps and only 3 comparisons: “Sorted ascending by re-linking nodes (insertion sort walking back from the tail, 3 comparisons).”"
+    }
+  ],
+  "references": [
+    "Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. Introduction to Algorithms, 4th ed. MIT Press, 2022. Section 10.2, Linked Lists.",
+    "Sedgewick, R., and Wayne, K. Algorithms, 4th ed. Addison-Wesley, 2011. Section 1.3, Bags, Queues, and Stacks."
+  ],
+  "reviewed": null
+}
