@@ -17,7 +17,7 @@
     "beginner": [
       "A circular queue is a FIFO (First-In, First-Out) waiting line laid out in a closed ring instead of a straight row. Imagine seats around a small carousel: once the line reaches the last seat, the next newcomer takes seat 0 if the person who sat there has already left. No seat goes to waste while the ring still has room.",
       "In a regular linear queue, slots emptied at the front stay unusable until the whole queue empties. A circular queue fixes that problem by wrapping rear back to index 0 after the last index. Front wraps around the same way as items leave, so the queue keeps cycling without shifting any values.",
-      "On this page you first allocate a ring of 2 to 100 slots, drawn as circles labeled [0] through [capacity − 1] clockwise around a track. You enqueue positive whole numbers from 1 to 1000, and type the current front value to confirm each dequeue. When only one item sits in the ring, a single Front & Rear label marks its slot."
+      "On this page you first allocate a ring of 2 to 100 slots, drawn as circles labeled [0] through [capacity − 1] clockwise around a track. You enqueue positive whole numbers from 1 to 1000, and type the current front value to confirm each dequeue. When only one item sits in the ring, a single “F & R” label marks its slot (the key under the ring reads F = front, R = rear)."
     ],
     "intermediate": [
       "CircularQueue stores an array Q of n (capacity) slots and two indices, front and rear, both initialized to −1 to mark an empty ring. The first enqueue sets front and rear to 0. Each later enqueue advances rear to (rear + 1) mod n (remainder after dividing by n) and writes Q[rear]. When (rear + 1) mod n equals front, the next slot ahead of rear is already occupied by front, so the ring is full.",
@@ -189,7 +189,7 @@
       "label": "Wrap front around and empty the ring",
       "action": "Type 20, 30 and 40 one at a time in the dequeue box, pressing “Dequeue” after each.",
       "input": "20, 30, 40",
-      "expect": "Dequeuing 30 wraps front with “Dequeued 30 from index 2. front = (2 + 1) mod 3 = 0 (wrapped around).”, leaving 40 labeled Front & Rear. Dequeuing 40 prints “Dequeued 40. That was the only element, so front = rear = −1 (empty).”"
+      "expect": "Dequeuing 30 wraps front with “Dequeued 30 from index 2. front = (2 + 1) mod 3 = 0 (wrapped around).”, leaving 40 labeled “F & R”. Dequeuing 40 prints “Dequeued 40. That was the only element, so front = rear = −1 (empty).”"
     },
     {
       "label": "Trigger underflow and query the empty ring",

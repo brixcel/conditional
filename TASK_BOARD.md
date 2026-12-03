@@ -25,6 +25,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C32 | Circular queue ring labels readable on phones (12.9px at 375px, was 7–9px); rings over 10 slots show a front-to-rear readout instead of per-slot text; F / R pointer key; lesson wording updated | Claude (ui-ux-designer agent, Sonnet) | 2026-12-03 15:01 PHT (merged to `main`) |
 | C31 | Final regression sweep (22 pages × 1280/375 × light/dark, main action replayed to the end, quizzes run to the score screen: no bugs) + PROJECT_CONTEXT, CHANGELOG, roadmap refreshed | Claude (qa-engineer agent, Sonnet) | 2026-12-03 14:56 PHT (merged to `main`) |
 | G18 | Lessons + quiz banks: graph (incl. BFS/DFS, Dijkstra, Bellman-Ford, topo sort, Kruskal/Prim), DSU, Fenwick, Segment Tree; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |
 | G17 | Lessons + quiz banks: singly, doubly, circular linked list; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |

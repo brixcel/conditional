@@ -51,7 +51,7 @@ Shared renderers in `src/core/`: bars (done), list/pointer, tree (SVG, animated
 by node id), graph (SVG), hash buckets, memory cells. Migrate legacy pages onto
 the StepPlayer one at a time.
 Status: done. Every player page uses the StepPlayer and `bindPlayerKeys` (C17, C20, C24).
-Open: the circular queue's small ring labels are hard to read on phones.
+Done: the circular queue's ring labels are readable on phones (C32).
 Exit: every page supports play/pause/step/back/reset/speed with keyboard shortcuts.
 
 ## Phase 7: Learning
