@@ -41,9 +41,9 @@ Exit: every structure has a pure module, invariant tests, and a page using the p
 Searching (linear, binary, interpolation) → Merge, Quick, Heap sort → Counting,
 Radix → BFS, DFS → Dijkstra, Prim, Kruskal, Topological sort → Bellman-Ford,
 Floyd-Warshall → Recursion, Divide and Conquer, Greedy, DP, Backtracking demos.
-Status: done except Floyd-Warshall. Built: searching, 8 sorts, BFS/DFS (C23), Dijkstra, Bellman-Ford,
+Status: done. Built: searching, 8 sorts, BFS/DFS (C23), Dijkstra, Bellman-Ford,
 topological sort (C26), Kruskal, Prim (C27, C27b), recursion, DP, greedy, backtracking (C25).
-Remaining (optional): Floyd-Warshall.
+Floyd-Warshall added (C33).
 Exit: each algorithm is checked against a reference implementation over seeded random inputs.
 
 ## Phase 6: Visualization

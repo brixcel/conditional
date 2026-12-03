@@ -25,6 +25,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C33 | Floyd-Warshall: traced module (300 graphs vs Bellman-Ford from every source, negative-cycle detection) + all-pairs panel on graph.html (dist / next-hop matrices with ik/kj/ij cues, Next pivot jump, path picker); main.css section 30 | Claude (algorithms + visualization-engineer agents) | 2026-12-03 15:13 PHT (merged to `main`) |
 | C32 | Circular queue ring labels readable on phones (12.9px at 375px, was 7–9px); rings over 10 slots show a front-to-rear readout instead of per-slot text; F / R pointer key; lesson wording updated | Claude (ui-ux-designer agent, Sonnet) | 2026-12-03 15:01 PHT (merged to `main`) |
 | C31 | Final regression sweep (22 pages × 1280/375 × light/dark, main action replayed to the end, quizzes run to the score screen: no bugs) + PROJECT_CONTEXT, CHANGELOG, roadmap refreshed | Claude (qa-engineer agent, Sonnet) | 2026-12-03 14:56 PHT (merged to `main`) |
 | G18 | Lessons + quiz banks: graph (incl. BFS/DFS, Dijkstra, Bellman-Ford, topo sort, Kruskal/Prim), DSU, Fenwick, Segment Tree; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |
