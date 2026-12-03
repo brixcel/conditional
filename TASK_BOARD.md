@@ -27,6 +27,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C30 | Accessibility audit (22 pages, light/dark, 375px, reduced motion, autoplay) + fixes: discarded-bar text contrast, `--control-border` 3:1 for inputs/selects/secondary buttons, `DSA_UI.markInvalid` on the 7 linear/list pages, 44px Modules button and slider hit area (`tests/a11y-c30.test.js`) | Claude (accessibility-performance agent, Sonnet) | 2026-12-03 14:33 PHT (merged to `main`) |
 | C29 | "Lesson & quiz" link on all 20 visualizer pages (static test `tests/lesson-links.test.js`); main.css section 29 | Claude (ui-ux-designer agent, Sonnet) | 2026-12-03 14:13 PHT (merged to `main`) |
 | G16 | Lessons + quiz banks: BST, AVL, Trie, Red-Black; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:10 PHT (merged to `main`) |
 | G15 | Quiz banks: queues, heap, hash table, searching; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:10 PHT (merged to `main`) |
