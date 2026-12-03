@@ -29,6 +29,8 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C28 | Learn & Quiz page (learn.html, content/topics.json): topic index, lessons, quizzes, progress in one localStorage key; nav entry + homepage card; main.css section 27 | Claude (quiz-challenges + learning-content agents) | 2026-12-03 13:56 PHT (merged to `main`) |
+| C25 | Algorithm Techniques: recursion, DP, greedy, backtracking modules (11 demos, 300 inputs each vs brute force) + techniques.html; main.css section 28 | Claude (algorithms + visualization-engineer agents) | 2026-11-27 02:36 (merged to `main`) |
 | C26 | Dijkstra (binary heap), Bellman-Ford (early exit, negative-cycle detection on raw edge lists), topological sort (Kahn + DFS) in `src/algorithms/shortest-paths.js`; 1,200 graphs vs Floyd-Warshall/reference; Graph Algorithms card on graph.html; main.css section 22 | Claude (algorithms agent) | 2026-11-27 02:33 (merged to `main`) |
 | C27 | Kruskal (reuses Gemini's DSU) and Prim (binary heap) module `src/algorithms/mst.js` with traced steps; 300 graphs vs brute force. Page panel follows after C26 | Claude (algorithms agent) | 2026-11-27 02:29 (merged to `main`, module only) |
 | C24 | Singly, doubly and circular linked-list pages on the step player (pointer walks, every re-pointed link old → new, head/tail changes, ring wrap); shared `src/core/list-renderer.js`; main.css section 20. Every page now has play/step/keyboard controls | Claude (visualization-engineer agent) | 2026-11-27 02:26 (merged to `main`) |
