@@ -1,0 +1,308 @@
+{
+  "id": "singly-linked-list",
+  "title": "Singly Linked List",
+  "page": "singly-linked-list.html",
+  "module": "src/structures/linked-list.js",
+  "controller": "src/pages/singly-linked-list-page.js",
+  "summary": "A singly linked list chains nodes in one direction from head to NULL, where each node holds a value and a next pointer. This page tracks head and tail for up to 20 unique positive integers.",
+  "prerequisites": ["arrays"],
+  "objectives": [
+    "Students can trace prepend, append, insertAt and deleteAt by updating head, tail and next pointers.",
+    "Students can explain why deleting the head costs O(1) while deleting the tail costs O(n) in a singly linked list.",
+    "Students can predict the pointer writes and walk visits for find, update and replace by node address.",
+    "Students can trace in-place reversal with prev, curr and next and insertion sort by re-linking nodes.",
+    "Students can compare singly linked lists with arrays on insertion cost, random access and pointer memory."
+  ],
+  "levels": {
+    "beginner": [
+      "Think of a treasure hunt where each clue card holds a message and the location of the next card. A singly linked list stores values in separate boxes called nodes. Each node holds a value and a pointer (a stored address) named next that tells you where the next node lives.",
+      "You enter the chain at head, the pointer to the first node, and follow next from node to node until a node's next holds NULL (an empty pointer marking the end). This page also keeps a tail pointer to the last node and gives each node an address such as abc001 so you can read next as a real destination.",
+      "Adding a node at the front (Prepend) or at the back (Append) only rewires pointers at that end; no other nodes slide over. Adding or removing in the middle requires walking from head one next arrow at a time until you reach the node right before the target position.",
+      "On this page you first set a max size from 1 to 20, then add unique positive whole numbers. Every operation replays in the Step-by-Step Execution card, where labels above nodes track walk pointers and every changed pointer appears as old → new."
+    ],
+    "intermediate": [
+      "Each node in src/structures/linked-list.js is a real ListNode object with value, address and next fields. New nodes take the lowest unused address (abc001, abc002, …). Because the list stores head, tail and length, reading Size, Head, Tail, Is Empty? or Is Full? takes O(1) time.",
+      "Prepend calls insertAt(0, x) and Append calls insertAt(size, x). Both run in O(1) time because head and tail are stored directly. Inserting at a middle index i must walk i − 1 links from head to reach prev, costing O(i) time (O(n) worst case) before writing two next pointers.",
+      "Delete Head moves head to head.next in O(1) time with zero walk visits. Delete Tail calls deleteAt(size − 1) and must walk from head to the node before tail in O(n) time, because a singly linked list has no backward pointer from tail to its predecessor.",
+      "Find Address, Update Address and Replace Address walk forward from head comparing addresses: O(1) at head and O(n) at tail or when missing. Update overwrites curr.value in place with zero pointer writes. Replace creates a new node with a new address and rewires head or prev.next (and tail when replacing the last node) around the old node."
+    ],
+    "advanced": [
+      "Reversal runs in place in O(n) time and O(1) extra space with three pointers (prev, curr, next): each step saves next ← curr.next, flips curr.next ← prev, and advances both cursors, then sets tail ← old head and head ← prev. Mid-reversal, the stage keeps nodes in place so you can watch each arrow flip.",
+      "Sort runs stable ascending insertion sort by re-linking nodes so values keep their original nodes and addresses in O(1) extra space. Because it walks forward from the sorted front, a descending list is its O(n) best case (n − 1 comparisons), while an already-ascending list is its O(n²) worst case (n·(n − 1) ÷ 2 comparisons).",
+      "Unlike an unbounded textbook list, this module enforces a capacity limit (1–20 on the page, up to 100 in SinglyLinkedList) and turns on uniqueValues so duplicate integers are refused. Also, find, update and replace look up nodes by synthetic address rather than value, and Reverse and Sort stay disabled until size ≥ 2.",
+      "Compared with a contiguous array, a singly linked list avoids shifting elements on head insert or delete and never reallocates a block to grow, but pays one pointer per node, loses O(1) random access by index, and has weaker CPU cache locality because nodes need not sit next to each other."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "insertAt(i, x)",
+      "lines": [
+        "if full, i out of range or x is a duplicate: stop",
+        "node ← new Node(x)   // node.next = NULL",
+        "if i = 0: node.next ← head; head ← node (empty: tail ← node)",
+        "if i = size: tail.next ← node; tail ← node",
+        "prev ← head",
+        "repeat i − 1 times: prev ← prev.next",
+        "node.next ← prev.next; prev.next ← node"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.insertAt"
+    },
+    {
+      "name": "deleteAt(i)",
+      "lines": [
+        "if empty or i out of range: stop",
+        "if i = 0: head ← head.next (only node: tail ← NULL)",
+        "prev ← head",
+        "repeat i − 1 times: prev ← prev.next",
+        "target ← prev.next; prev.next ← target.next",
+        "if target = tail: tail ← prev"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.deleteAt"
+    },
+    {
+      "name": "clear()",
+      "lines": [
+        "head ← NULL; tail ← NULL; size ← 0"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.clear"
+    },
+    {
+      "name": "find(a)",
+      "lines": [
+        "curr ← head; i ← 0",
+        "while curr ≠ NULL:",
+        "    if curr.address = a: return i",
+        "    curr ← curr.next; i ← i + 1",
+        "return not found"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.find"
+    },
+    {
+      "name": "update(a, x)",
+      "lines": [
+        "if no node has address a, or x is a duplicate: stop",
+        "curr ← head",
+        "while curr.address ≠ a: curr ← curr.next",
+        "curr.value ← x"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.update"
+    },
+    {
+      "name": "replace(a, x, b)",
+      "lines": [
+        "if b is invalid or taken, a is missing, or x is a duplicate: stop",
+        "prev ← NULL; curr ← head",
+        "while curr.address ≠ a: prev ← curr; curr ← curr.next",
+        "fresh ← new Node(x, b); fresh.next ← curr.next",
+        "(prev.next or head) ← fresh; if curr = tail: tail ← fresh; curr.next ← NULL"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.replace"
+    },
+    {
+      "name": "reverse()",
+      "lines": [
+        "if size < 2: stop (already reversed)",
+        "prev ← NULL; curr ← head",
+        "while curr ≠ NULL: next ← curr.next",
+        "    curr.next ← prev",
+        "    prev ← curr; curr ← next",
+        "tail ← head; head ← prev"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.reverse"
+    },
+    {
+      "name": "sort()",
+      "lines": [
+        "if size < 2: stop (already sorted)",
+        "sorted ← NULL; node ← head",
+        "while node ≠ NULL:",
+        "    next ← node.next",
+        "    if sorted = NULL or node.value < sorted.value:",
+        "        node.next ← sorted; sorted ← node",
+        "    else:",
+        "        walk ← sorted",
+        "        while walk.next and walk.next.value ≤ node.value: walk ← walk.next",
+        "        node.next ← walk.next; walk.next ← node",
+        "    node ← next",
+        "head ← sorted; tail ← last sorted node"
+      ]
+    },
+    {
+      "name": "size()",
+      "lines": [
+        "return size"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.size"
+    },
+    {
+      "name": "head()",
+      "lines": [
+        "return head"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.head"
+    },
+    {
+      "name": "tail()",
+      "lines": [
+        "return tail"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.tail"
+    },
+    {
+      "name": "isEmpty()",
+      "lines": [
+        "return size = 0"
+      ],
+      "registry": "LINKED_LIST_INFO.pseudocode.isEmpty"
+    }
+  ],
+  "complexity": {
+    "insertAt": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "O(1) at head (prepend) or tail (append) because both ends are stored. Middle index i walks i − 1 links from head in O(i) time; uniqueValues adds an O(n) duplicate check."
+    },
+    "deleteAt": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "O(1) at head only. Deleting the tail follows n − 2 links (visiting n − 1 nodes) from head to locate its predecessor, so deleteTail costs O(n)."
+    },
+    "clear": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Loops through every node to null its next pointer before resetting head and tail, taking O(n) work on n nodes."
+    },
+    "find": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks next pointers from head comparing addresses: 1 visit when head matches, n visits at tail or when absent."
+    },
+    "update": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks from head to the target address and changes value in place. When uniqueValues is enabled on the page, checking a changed value scans up to n nodes."
+    },
+    "replace": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Walks from head tracking prev and curr, allocates one new node, and rewires head or prev.next (and tail when replacing the last node) without shifting other nodes."
+    },
+    "reverse": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(1)",
+      "note": "Flips every node's next link in one pass using prev, curr and next, then swaps head and tail; stops immediately if size < 2.",
+      "registry": "LINKED_LIST_INFO.operations.reverse"
+    },
+    "sort": {
+      "best": "O(n)",
+      "average": "O(n²)",
+      "worst": "O(n²)",
+      "space": "O(1)",
+      "stable": true,
+      "inPlace": true,
+      "note": "Insertion sort that re-links nodes from the sorted front. Descending input is O(n) (each node goes first in 1 comparison); ascending input is O(n²)."
+    },
+    "head": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads the stored head pointer directly without walking the chain."
+    },
+    "tail": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads the stored tail pointer directly without walking the chain."
+    },
+    "size": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Reads the stored length count; isEmpty and isFull are also O(1)."
+    }
+  },
+  "applications": [
+    "Implementing stacks and queues: prepending and deleting at head gives an O(1) stack, while appending at tail and deleting at head gives an O(1) queue.",
+    "Separate chaining in hash tables: each bucket stores a singly linked list of colliding entries so inserting at the bucket head takes O(1) time.",
+    "Adjacency lists for graphs: each vertex keeps a singly linked list of its outgoing neighbors, using memory proportional to the actual edges.",
+    "Free-memory lists in simple allocators: unallocated blocks are linked by next pointers so taking or returning a block at the head takes O(1) time."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "Because the list keeps a tail pointer, Delete Tail runs in O(1) time.",
+      "correction": "Keeping tail makes Append O(1), not Delete Tail. Unlinking tail requires setting the node before tail to point at NULL, and with only forward next links you must walk from head to reach that predecessor in O(n) time. Press Delete Tail on the page and watch prev walk from head."
+    },
+    {
+      "mistake": "Sorting a linked list swaps numbers between nodes while the chain stays fixed.",
+      "correction": "This page's Sort never copies values between nodes. It re-links next pointers so each node moves with its original address and value intact. Watch the address labels slide into sorted order while Pointers written this step lists each next change."
+    },
+    {
+      "mistake": "Update Address and Replace Address do the same thing.",
+      "correction": "Update Address keeps the same node and edits only its value field, leaving Pointer writes at 0. Replace Address creates a brand-new node with a new address, redirects head or prev.next to it, and unlinks the old node."
+    },
+    {
+      "mistake": "You can jump directly to index k in a linked list in O(1) time like an array.",
+      "correction": "Nodes are not stored in contiguous slots, so index arithmetic cannot locate index k. Reaching index k requires starting at head and following next pointers one by one in O(k) time, shown by the Visits counter during Insert at Index or Delete by Index."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Prepend, append and insert in the middle",
+      "action": "Type 5 in “Max Size (1–20)” and press “Set Max Size”. Using “Value (Append / Prepend / Insert / Update / Replace)”, press “Append” for 30 and “Prepend” for 10. Type 20 in Value and 1 in “Index (Insert at / Delete by Index)”, press “Insert at Index”, then press “⏮ Reset” and “Step ▶” twice.",
+      "input": "5, 30, 10, 20, 1",
+      "expect": "Insert at Index runs 3 steps: Step 1 creates detached node abc003 (20), Step 2 places prev at head abc002 (Visits: 1), and Step 3 shows “Pointers written this step: abc003.next: NULL → abc001 · abc002.next: abc001 → abc003” with Pointer writes: 2."
+    },
+    {
+      "label": "Compare Delete Tail O(n) vs Delete Head O(1)",
+      "action": "With abc002 (10) → abc003 (20) → abc001 (30) on screen, press “Delete Tail”, then replay it with “⏮ Reset” and “Step ▶”. Next press “Delete Head” and compare the step counts and Visits.",
+      "input": "",
+      "expect": "Delete Tail takes 3 steps with Visits: 2 as prev walks abc002 → abc003, ending with “Pointers written this step: abc003.next: abc001 → NULL · tail: abc001 → abc003” and abc001 unlinked. Delete Head takes 1 step with Visits: 0 and moves head from abc002 to abc003."
+    },
+    {
+      "label": "Find and update a node by address",
+      "action": "With abc003 (20) left, type 40 in “Value (Append / Prepend / Insert / Update / Replace)” and press “Append” (it reuses abc001). Type abc001 in “Target Address (Find / Update / Replace)” and press “Find Address”. Then type abc001 in Target Address and 45 in Value, and press “Update Address”.",
+      "input": "40, abc001, abc001, 45",
+      "expect": "Find Address reports “Address abc001 found at index 1 after visiting 2 nodes from head. Element: 40.” Update Address walks 2 visits and ends with “Node abc001: value 40 → 45. Its address and next pointer do not change.” with Pointer writes: 0."
+    },
+    {
+      "label": "Replace a node with a new address",
+      "action": "With abc003 (20) → abc001 (45), type abc001 in “Target Address (Find / Update / Replace)”, 50 in “Value (Append / Prepend / Insert / Update / Replace)”, and xyz001 in “New Address (Replace only)”, then press “Replace Address”. Replay with “⏮ Reset” and “Step ▶”.",
+      "input": "abc001, 50, xyz001",
+      "expect": "Step 3 creates detached xyz001 (50). Step 4 unlinks abc001 (45), updates Tail to xyz001, and prints “Pointers written this step: abc003.next: abc001 → xyz001 · tail: abc001 → xyz001” with Visits: 2 and Pointer writes: 3."
+    },
+    {
+      "label": "Reverse the pointer chain in place",
+      "action": "Type 60 in “Value (Append / Prepend / Insert / Update / Replace)” and press “Append” (creating abc001). Then press “Reverse”, press “⏮ Reset”, and step forward three times with “Step ▶”.",
+      "input": "60",
+      "expect": "Steps 1 to 3 flip each node's next link in place under prev, curr and next labels: abc003.next → NULL, xyz001.next → abc003, abc001.next → xyz001. Step 4 ends with “head is now abc001 and tail is abc003. The list is reversed.” and Pointer writes: 5."
+    },
+    {
+      "label": "Sort descending vs ascending by re-linking",
+      "action": "With the reversed chain abc001 (60) → xyz001 (50) → abc003 (20), press “Sort”. After it finishes, press “Sort” a second time and compare Comparisons and Visits.",
+      "input": "",
+      "expect": "The first Sort (descending) finishes in 9 steps with “Sorted ascending by re-linking nodes (insertion sort, 2 comparisons).” and Visits: 0; Head becomes abc003 (20) and Tail abc001 (60) with addresses intact. Sorting the ascending list again takes 13 steps, 3 comparisons and Visits: 3."
+    }
+  ],
+  "references": [
+    "Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. Introduction to Algorithms, 4th ed. MIT Press, 2022. Section 10.2, Linked Lists.",
+    "Sedgewick, R., and Wayne, K. Algorithms, 4th ed. Addison-Wesley, 2011. Section 1.3, Bags, Queues, and Stacks."
+  ],
+  "reviewed": null
+}
