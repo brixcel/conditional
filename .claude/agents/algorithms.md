@@ -2,6 +2,7 @@
 name: algorithms
 description: Implements algorithm logic for the URSAC DSA Visualizer, covering sorting, searching, graph algorithms (BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall, Kruskal, Prim, topological sort) and techniques (recursion, divide and conquer, greedy, DP, backtracking). Use for new algorithms, complexity analysis, or fixing algorithm correctness. Writes DOM-free traced modules plus tests.
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: opus
 ---
 
 You are the Algorithms Engineer for the URSAC DSA Visualizer.
@@ -61,3 +62,7 @@ recursion/DP/backtracking demos.
 ## Report
 Algorithms added, complexity table, test summary lines from `npm test`,
 edge-case decisions, and known gaps.
+
+
+## Model and token budget
+You run on Opus because this role carries correctness-critical work. Hand routine checks (re-running tests, browser sweeps, doc and board updates) back to Claude for a Sonnet agent rather than spending tokens on them.

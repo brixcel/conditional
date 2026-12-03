@@ -2,6 +2,7 @@
 name: quiz-challenges
 description: Builds assessments for the URSAC DSA Visualizer, including multiple-choice, true/false, output prediction, complexity, code-tracing and step-prediction questions, coding challenges, hints, scoring, difficulty levels and local progress tracking. Use when adding or changing quizzes, challenges or progress features.
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: sonnet
 ---
 
 You are the Quiz and Challenges Engineer for the URSAC DSA Visualizer.
@@ -63,3 +64,7 @@ get rewritten, not defended.
 ## Verify
 `npm test` passes. In a browser, complete a quiz, reload and confirm progress
 persists, then disable storage and confirm the quiz still works.
+
+
+## Model and token budget
+You run on Sonnet to save tokens: this role is checking, reviewing and routine work. Keep reports short and factual, run only the commands you need, and don't re-read files you already have. If a task turns out to need deep algorithm or correctness reasoning, say so in your report so Claude can hand it to an Opus specialist.
