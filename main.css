@@ -90,6 +90,7 @@
     /* Borders & Outlines */
     --border: #E2E8F0;            /* Slate 200 */
     --border-strong: #CBD5E1;     /* Slate 300 */
+    --control-border: #64748B;   /* Form-control and button boundary, 4.76:1 on card (SC 1.4.11) */
     --border-focus: #2563EB;
 
     /* Metrics & Touch Targets */
@@ -189,6 +190,7 @@
 
         --border: #334155;
         --border-strong: #64748B;
+        --control-border: #64748B;
         --border-focus: #60A5FA;
 
         --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
@@ -273,6 +275,7 @@
 
     --border: #334155;
     --border-strong: #64748B;
+    --control-border: #64748B;
     --border-focus: #60A5FA;
 
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
@@ -470,10 +473,10 @@ body {
     left: 14px;
     background-color: var(--bg-card);
     color: var(--text-primary);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-md);
     padding: 8px 14px;
-    min-height: 40px;
+    min-height: var(--touch-min);
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
@@ -501,7 +504,7 @@ body {
     padding: 0;
     background-color: var(--bg-card);
     color: var(--text-primary);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius-md);
     cursor: pointer;
     box-shadow: var(--shadow-sm);
@@ -767,7 +770,7 @@ body {
 .btn-secondary {
     background-color: var(--bg-card);
     color: var(--text-primary);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--control-border);
 }
 .btn-secondary:hover {
     background-color: var(--bg-subtle);
@@ -806,7 +809,7 @@ input[type="text"], input[type="number"], input[type="search"], select {
     min-height: var(--touch-min);
     font-size: 0.95rem;
     font-family: inherit;
-    border: 1.5px solid var(--border);
+    border: 1.5px solid var(--control-border);
     border-radius: var(--radius-md);
     background-color: var(--bg-card);
     color: var(--text-primary);
@@ -830,6 +833,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible,
 }
 
 input:disabled, select:disabled {
+    border-color: var(--control-border);
     background-color: var(--bg-subtle);
     color: var(--text-muted);
     cursor: not-allowed;
@@ -1383,7 +1387,7 @@ input:disabled, select:disabled {
         top: 10px;
         left: 10px;
         padding: 6px 12px;
-        min-height: 36px;
+        min-height: var(--touch-min);
         font-size: 0.82rem;
         backdrop-filter: blur(8px);
     }
@@ -1617,7 +1621,9 @@ input:disabled, select:disabled {
 
 .player-progress {
     width: 100%;
-    margin: 14px 0 0;
+    /* 44px hit area (SC 2.5.5). The native track stays centred where the old 14px top margin put it. */
+    height: var(--touch-min);
+    margin: 0;
     accent-color: var(--primary-light);
 }
 
@@ -1680,7 +1686,14 @@ input:disabled, select:disabled {
 .bar.is-select,
 .bar.is-insert,
 .bar.is-narrow   { --bar-color: var(--bar-select); }
-.bar.is-outside  { opacity: 0.3; }
+/* Discarded / out-of-range bars: fade the fill only (value and index text keep full contrast); the dashed outline is the non-colour cue. */
+.bar.is-outside .bar-fill {
+    background-color: color-mix(in srgb, var(--bar-color) 30%, transparent);
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-color: var(--bar-color);
+    outline-offset: -1px;
+}
 
 /* Non-colour cues for bar states (WCAG 1.4.1). Each state also carries a pattern
    or glyph so it reads without hue. The cue colour is the card surface: white on

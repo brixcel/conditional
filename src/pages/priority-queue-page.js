@@ -59,8 +59,9 @@ const playerControls = {
     reset: whenLoaded(() => player.reset()),
 };
 
-function setOutput(message) {
+function setOutput(message, field = null) {
     els.output.textContent = message;
+    window.DSA_UI?.markInvalid?.(field, els.output.id, message.startsWith("Error") && Boolean(field));
     window.DSA_UI?.announce?.(message, message.startsWith("Error") ? "assertive" : "polite");
 }
 
@@ -202,7 +203,7 @@ function clearSteps() {
 
 function allocate() {
     const r = parseInteger(els.maxSize.value, { min: 1, max: PriorityQueue.MAX_CAPACITY, label: "Max size" });
-    if (!r.ok) { setOutput(`Error: ${r.error}`); els.maxSize.focus(); return; }
+    if (!r.ok) { setOutput(`Error: ${r.error}`, els.maxSize); els.maxSize.focus(); return; }
     queue = new PriorityQueue(r.value, { allowDuplicates: false });
     clearSteps();
     render();
@@ -224,7 +225,7 @@ function reset() {
 
 function enqueue() {
     const r = parseInteger(els.value.value, { ...VALUE_LIMITS, label: "Value" });
-    if (!r.ok) { setOutput(`Error: ${r.error}`); els.value.focus(); return; }
+    if (!r.ok) { setOutput(`Error: ${r.error}`, els.value); els.value.focus(); return; }
     const high = els.high.checked;
     const res = queue.enqueue(r.value, high ? 1 : 0);
     if (!res.ok) { showSteps(res.steps); setOutput(`Error: ${res.error}`); return; }
@@ -248,7 +249,7 @@ function dequeue() {
     // The field is type="text", so letters reach parseInteger and are refused like empty input.
     const r = parseInteger(els.deqValue.value, { ...VALUE_LIMITS, label: "Value to dequeue" });
     if (!r.ok || r.value !== front.value) {
-        setOutput(`Error: You can only dequeue the front element. Type ${front.value} to dequeue it.`);
+        setOutput(`Error: You can only dequeue the front element. Type ${front.value} to dequeue it.`, els.deqValue);
         els.deqValue.focus();
         return;
     }

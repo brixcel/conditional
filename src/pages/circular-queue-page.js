@@ -221,10 +221,11 @@ function render(step, index, p) {
 
 /* ---------- feedback & controls ---------- */
 
-function show(text, type = "info") {
+function show(text, type = "info", field = null) {
     els.status.textContent = text;
     els.status.className = `alert-banner alert-live alert-${type}`;
     els.status.hidden = !text;
+    window.DSA_UI?.markInvalid?.(field, els.status.id, type === "error" && Boolean(field));
     window.DSA_UI?.announce?.(text, type === "error" ? "assertive" : "polite");
     els.output.textContent = text;
 }
@@ -239,7 +240,7 @@ function updateControls() {
 
 function allocate() {
     const r = parseInteger(els.size.value, { min: CircularQueue.MIN_CAPACITY, max: CircularQueue.MAX_CAPACITY, label: "Capacity" });
-    if (!r.ok) { show(r.error, "error"); els.size.focus(); return; }
+    if (!r.ok) { show(r.error, "error", els.size); els.size.focus(); return; }
     queue = new CircularQueue(r.value);
     updateControls();
     loadSteps([stateStep(`Allocated a ring of ${r.value} slots. Empty: front = rear = −1.`)]);
@@ -260,7 +261,7 @@ function reset() {
 
 function enqueue() {
     const r = parseInteger(els.enqValue.value, { ...VALUE_LIMITS, label: "Value" });
-    if (!r.ok) { show(r.error, "error"); els.enqValue.focus(); return; }
+    if (!r.ok) { show(r.error, "error", els.enqValue); els.enqValue.focus(); return; }
     const res = queue.enqueue(r.value);
     loadSteps(res.steps);
     if (!res.ok) { show(res.error, "warning"); return; }
@@ -284,7 +285,7 @@ function dequeue() {
     const front = queue.peek();
     // The field is type="text", so letters reach parseInteger and are refused like empty input.
     const r = parseInteger(els.deqValue.value, { ...VALUE_LIMITS, label: "Value to dequeue" });
-    if (!r.ok) { show(`${r.error} Type the front value (${front}) to dequeue it.`, "error"); els.deqValue.focus(); return; }
+    if (!r.ok) { show(`${r.error} Type the front value (${front}) to dequeue it.`, "error", els.deqValue); els.deqValue.focus(); return; }
     if (r.value !== front) { show(`You can only dequeue the front element. The front is ${front}, not ${r.value}.`, "error"); return; }
     const from = queue.front;
     const res = queue.dequeue();

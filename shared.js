@@ -379,11 +379,43 @@
         announceTimer = setTimeout(function () { target.textContent = String(message); }, 60);
     }
 
+    // ---- Field validation state ------------------------------------------------
+    // markInvalid(input, messageId, true) sets aria-invalid and points
+    // aria-describedby at the message element. markInvalid(input, messageId, false)
+    // or markInvalid(null, messageId, false) clears it. One field per message is
+    // tracked, so a new error clears the previous field. A describedby link that was
+    // already in the markup is kept when the field is cleared.
+    const invalidFields = {};
+
+    function describedIds(el) {
+        return (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    }
+
+    function markInvalid(input, messageId, bad) {
+        const previous = invalidFields[messageId];
+        if (previous && (previous.el !== input || !bad)) {
+            previous.el.removeAttribute("aria-invalid");
+            if (!previous.hadLink) {
+                const ids = describedIds(previous.el).filter(function (id) { return id !== messageId; });
+                if (ids.length) previous.el.setAttribute("aria-describedby", ids.join(" "));
+                else previous.el.removeAttribute("aria-describedby");
+            }
+            delete invalidFields[messageId];
+        }
+        if (!input || !bad || invalidFields[messageId]) return;
+        const ids = describedIds(input);
+        const hadLink = ids.indexOf(messageId) !== -1;
+        if (!hadLink) input.setAttribute("aria-describedby", ids.concat(messageId).join(" "));
+        input.setAttribute("aria-invalid", "true");
+        invalidFields[messageId] = { el: input, hadLink: hadLink };
+    }
+
     if (document.body) initAnnouncer();
     else document.addEventListener("DOMContentLoaded", initAnnouncer);
 
     window.DSA_UI = {
         announce: announce,
+        markInvalid: markInvalid,
 
         /**
          * Call at the end of a re-render with the element that was focused before it.

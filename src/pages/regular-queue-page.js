@@ -204,10 +204,11 @@ function render(step, index, p) {
 
 /* ---------- feedback & controls ---------- */
 
-function show(message, type = "info") {
+function show(message, type = "info", field = null) {
     els.message.textContent = message;
     els.message.className = `alert-banner alert-live alert-${type}`;
     els.message.hidden = false;
+    window.DSA_UI?.markInvalid?.(field, els.message.id, type === "error" && Boolean(field));
     window.DSA_UI?.announce?.(message, type === "error" ? "assertive" : "polite");
 }
 
@@ -234,7 +235,7 @@ function updateButtons() {
 
 function setSize() {
     const r = parseInteger(els.size.value, { min: 1, max: LinearQueue.MAX_CAPACITY, label: "Queue size" });
-    if (!r.ok) { show(r.error, "error"); els.size.focus(); return; }
+    if (!r.ok) { show(r.error, "error", els.size); els.size.focus(); return; }
     queue = new LinearQueue(r.value);
     loadSteps([stateStep(`Allocated ${r.value} empty slot${r.value === 1 ? "" : "s"}. front = 0, rear = −1.`)]);
     updateButtons();
@@ -254,7 +255,7 @@ function resetSize() {
 
 function enqueue() {
     const r = parseInteger(els.input.value, { min: 1, max: 9999, label: "Value" });
-    if (!r.ok) { show(r.error, "error"); els.input.focus(); return; }
+    if (!r.ok) { show(r.error, "error", els.input); els.input.focus(); return; }
     const res = queue.enqueue(r.value);
     loadSteps(res.steps);
     if (!res.ok) { show(res.error, res.steps[0]?.type === "false-overflow" ? "warning" : "error"); return; }
@@ -268,7 +269,7 @@ function dequeue() {
     const front = queue.peek();
     // The field is type="text", so letters reach parseInteger and are refused like empty input.
     const r = parseInteger(els.input.value, { min: 1, max: 9999, label: "Value to dequeue" });
-    if (!r.ok) { show(`${r.error} Type the front value (${front}) to confirm the dequeue.`, "error"); els.input.focus(); return; }
+    if (!r.ok) { show(`${r.error} Type the front value (${front}) to confirm the dequeue.`, "error", els.input); els.input.focus(); return; }
     if (r.value !== front) { show(`Only the front can leave a queue. The front is ${front}. Type ${front} to dequeue it.`, "error"); return; }
     const from = queue.front;
     const res = queue.dequeue();

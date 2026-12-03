@@ -182,11 +182,12 @@ function render(step, index, p) {
 
 /* ---------- feedback ---------- */
 
-function notify(message, type = "info") {
+function notify(message, type = "info", field = null) {
     const isError = type === "error";
     els.message.className = `alert-banner alert-live alert-${type}`;
     els.message.textContent = message;
     els.message.hidden = !message;
+    window.DSA_UI?.markInvalid?.(field, els.message.id, isError && Boolean(field));
     window.DSA_UI?.announce?.(message, isError ? "assertive" : "polite");
     window.DSA_UI?.showToast?.(message, type);
 }
@@ -206,7 +207,7 @@ function updateState() {
 
 function setCapacity() {
     const r = parseInteger(els.capacity.value, { min: 1, max: Stack.MAX_CAPACITY, label: "Capacity" });
-    if (!r.ok) { notify(r.error, "error"); els.capacity.focus(); return; }
+    if (!r.ok) { notify(r.error, "error", els.capacity); els.capacity.focus(); return; }
     stack = new Stack(r.value);
     els.box.replaceChildren();
     updateState();
@@ -229,7 +230,7 @@ function push() {
     // type="number" inputs report letters as "", so an empty value also covers non-numeric typing.
     const r = parseInteger(els.value.value, { min: 1, max: 9999, label: "Value" });
     if (!r.ok) {
-        notify(els.value.value.trim() === "" ? "Enter a positive whole number to push (e.g. 10, 42)." : r.error, "error");
+        notify(els.value.value.trim() === "" ? "Enter a positive whole number to push (e.g. 10, 42)." : r.error, "error", els.value);
         els.value.focus();
         return;
     }
@@ -255,7 +256,7 @@ function pop() {
             ? `LIFO Rule: Top element is ${top}, not ${typed}.`
             : check.reason === "empty"
                 ? `Type the top value (${top}) in the value box to confirm the pop.`
-                : `That is not a whole number. Type the top value (${top}) to confirm the pop.`, "error");
+                : `That is not a whole number. Type the top value (${top}) to confirm the pop.`, "error", els.value);
         els.value.focus();
         return;
     }

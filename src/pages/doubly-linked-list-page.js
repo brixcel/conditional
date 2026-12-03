@@ -153,15 +153,16 @@ function render(step, index, p) {
 
 /* ---------- messages ---------- */
 
-function notify(message, type = "info") {
+function notify(message, type = "info", field = null) {
     const isError = type === "error";
     els.message.className = `alert-banner alert-live alert-${type}`;
     els.message.textContent = message;
     els.message.hidden = !message;
+    window.DSA_UI?.markInvalid?.(field, els.message.id, isError && Boolean(field));
     window.DSA_UI?.announce?.(message, isError ? "assertive" : "polite");
 }
 
-const error = (message, focusEl) => { notify(message, "error"); focusEl?.focus(); };
+const error = (message, focusEl) => { notify(message, "error", focusEl); focusEl?.focus(); };
 const lastStep = (result) => result.steps.at(-1)?.message ?? "";
 
 /* ---------- input parsing ---------- */
