@@ -1,0 +1,181 @@
+{
+  "id": "fenwick-tree",
+  "title": "Fenwick Tree (Binary Indexed Tree)",
+  "topic": "fenwick-tree",
+  "description": "Lowbit arithmetic, 1-based responsibility ranges, bottom-up O(n) build, upward point updates, downward prefix walks, and range sums on fenwick-tree.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "fenwick-tree-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "Why does a Fenwick tree shift 0-based array index i to 1-based tree index j = i + 1, leaving tree[0] unused?",
+      "choices": [
+        "Because 0 & −0 equals 0, so climbing via j += lowbit(j) from index 0 would loop forever",
+        "Because JavaScript arrays start at index 1 instead of index 0",
+        "Because tree[0] must store the total sum of the entire array",
+        "Because 1-based indexing reduces the space complexity from O(n) to O(log n)"
+      ],
+      "answer": "Because 0 & −0 equals 0, so climbing via j += lowbit(j) from index 0 would loop forever",
+      "explanation": "Every positive integer j has lowbit(j) = j & −j ≥ 1, so j += lowbit(j) strictly increases toward n and j −= lowbit(j) strictly decreases toward 0. At j = 0, 0 & −0 is 0, which would trap an update loop forever. Thinking tree[0] stores the total sum is a tempting mistake, but in this implementation tree[0] is a fixed 0 header slot and the full sum sits across powers of two (such as tree[8] when n = 8).",
+      "tags": ["indexing", "lowbit", "invariants"],
+      "page": "On fenwick-tree.html: inspect the j=1..8 and i=0..7 column headers in the Index-Aligned Arrays table."
+    },
+    {
+      "id": "fenwick-tree-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "For every odd 1-based index j in a Fenwick tree, tree[j] stores only the single element a[j − 1].",
+      "answer": true,
+      "explanation": "Every odd integer ends in a 1-bit in binary, so lowbit(j) = j & −j = 1. Because tree[j] covers a[j − lowbit(j) .. j − 1], an odd index covers a[j − 1 .. j − 1], which is just the single element a[j − 1]. Answering false confuses odd indices with even indices such as j = 4 or j = 6, whose lowbit is at least 2 and which store multi-element sums.",
+      "tags": ["lowbit", "responsibility-range", "invariants"],
+      "page": "On fenwick-tree.html: look at the lb=1 row of the Coverage Bars diagram for odd indices j = 1, 3, 5, 7."
+    },
+    {
+      "id": "fenwick-tree-003",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Using two's-complement arithmetic, what is the decimal value of lowbit(12) = 12 & −12?",
+      "answer": "4",
+      "hint": "Write 12 in binary and keep only its rightmost 1-bit.",
+      "explanation": "In binary, 12 is 1100₂, and its lowest set bit is at the 2² = 4 position, so 12 & −12 = 0100₂ = 4. Answering 8 picks the highest set bit (most significant 1-bit) rather than the lowest, while answering 2 assumes every even number has lowbit 2.",
+      "tags": ["lowbit", "binary"],
+      "page": "On fenwick-tree.html: build a 12-element array and check the lowbit (covers) row under column j = 12."
+    },
+    {
+      "id": "fenwick-tree-004",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the worst-case time complexity of prefixSum(i) on a Fenwick tree of n elements?",
+      "choices": ["O(log n)", "O(1)", "O(n)", "O(n log n)"],
+      "answer": "O(log n)",
+      "explanation": "prefixSum(i) starts at j = i + 1 and removes one 1-bit per iteration via j −= lowbit(j) until j = 0, visiting at most ⌊log₂ n⌋ + 1 cells, which is O(log n). O(1) is the tempting wrong answer if you think of a static prefix-sum array, which answers prefix queries in O(1) but takes O(n) time for every point update.",
+      "tags": ["complexity", "prefix-sum"]
+    },
+    {
+      "id": "fenwick-tree-005",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A Fenwick tree has n = 8 elements (1-based tree slots 1..8). When you call update(2, 5) on 0-based index i = 2, list the 1-based tree indices j that are updated, in order.",
+      "format": "list",
+      "answer": "3, 4, 8",
+      "hint": "Start at j = i + 1 = 3, then repeatedly compute j ← j + lowbit(j) while j ≤ 8.",
+      "explanation": "0-based index i = 2 maps to 1-based j = 3 (0011₂, lowbit 1). Climbing via j += lowbit(j) updates 3 → 3 + 1 = 4 (0100₂, lowbit 4) → 4 + 4 = 8 (1000₂, lowbit 8), and 8 + 8 = 16 exceeds n = 8. Answering 2, 4, 8 forgets the +1 shift from 0-based i = 2 to j = 3, while answering 3, 2 subtracts lowbit instead of adding it.",
+      "tags": ["update", "lowbit", "trace"],
+      "page": "On fenwick-tree.html: with the default 8-element array, set Index i = 2 and Delta = 5, then press Update (+delta) and step through."
+    },
+    {
+      "id": "fenwick-tree-006",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "A Fenwick tree has n = 8 elements. When you call prefixSum(6) for 0-based index i = 6, list the 1-based tree indices j that are summed, in order.",
+      "format": "list",
+      "answer": "7, 6, 4",
+      "hint": "Start at j = i + 1 = 7, then repeatedly compute j ← j − lowbit(j) while j > 0.",
+      "explanation": "0-based index i = 6 maps to j = 7 (0111₂, lowbit 1). Stepping down via j −= lowbit(j) visits 7 → 7 − 1 = 6 (0110₂, lowbit 2) → 6 − 2 = 4 (0100₂, lowbit 4) → 0, summing the disjoint ranges a[6], a[4..5], and a[0..3]. Answering 6, 4 forgets to shift i = 6 to j = 7; answering 7, 8 climbs upward like update instead of stepping down.",
+      "tags": ["prefix-sum", "lowbit", "trace"],
+      "page": "On fenwick-tree.html: with the default 8-element array, enter Index i = 6 and press Prefix sum (0..i)."
+    },
+    {
+      "id": "fenwick-tree-007",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the time complexity of the bottom-up build(values) method in this Fenwick tree visualizer?",
+      "choices": ["O(n)", "O(log n)", "O(n log n)", "O(n²)"],
+      "answer": "O(n)",
+      "explanation": "Bottom-up build copies a[0..n − 1] into tree[1..n] and iterates j from 1 to n once, adding tree[j] into its single immediate parent j + lowbit(j) (when ≤ n) in O(1) per index for O(n) total time. O(n log n) is the tempting wrong answer because calling update(i, a[i]) n separate times from an all-zero tree would take O(n log n).",
+      "tags": ["complexity", "build"],
+      "page": "On fenwick-tree.html: press Build and step through how each tree[j] pushes once into parent j + lowbit(j)."
+    },
+    {
+      "id": "fenwick-tree-008",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "After calling build([3, 2, -1, 6, 5, 4, -3, 3]), what sum is stored in 1-based cell tree[6]?",
+      "answer": "9",
+      "hint": "Compute lowbit(6) to find the responsibility range a[6 − lowbit(6) .. 5].",
+      "explanation": "Because lowbit(6) = 6 & −6 = 2, tree[6] covers the 2 elements ending at a[5], which is a[4..5] = 5 + 4 = 9. Answering 19 mistakenly assumes tree[6] stores the entire prefix sum a[0..5], while answering 4 assumes it stores only the single element a[5].",
+      "tags": ["build", "responsibility-range", "trace"],
+      "page": "On fenwick-tree.html: load the starter array 3, 2, -1, 6, 5, 4, -3, 3 and inspect column j = 6."
+    },
+    {
+      "id": "fenwick-tree-009",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "Which of these operations run in O(log n) worst-case time on this Fenwick tree? Select all that apply.",
+      "choices": [
+        "update(i, delta)",
+        "set(i, value)",
+        "prefixSum(i)",
+        "rangeSum(l, r)",
+        "build(values)"
+      ],
+      "answer": [
+        "update(i, delta)",
+        "set(i, value)",
+        "prefixSum(i)",
+        "rangeSum(l, r)"
+      ],
+      "explanation": "update and set climb parents via j += lowbit(j) in at most ⌊log₂ n⌋ + 1 steps, prefixSum steps down via j −= lowbit(j) in O(log n), and rangeSum performs at most two O(log n) prefix walks. build(values) must touch every one of the n elements to initialize tree[1..n], so it is O(n), not O(log n).",
+      "tags": ["complexity", "operations"]
+    },
+    {
+      "id": "fenwick-tree-010",
+      "type": "complexity",
+      "difficulty": "medium",
+      "prompt": "What is the space complexity of a Fenwick tree storing an array of n integers?",
+      "choices": ["O(n)", "O(1)", "O(log n)", "O(n log n)"],
+      "answer": "O(n)",
+      "explanation": "A Fenwick tree stores the n logical values in a[0..n − 1] and n + 1 entries in tree[0..n], which is 2n + 1 integers, or O(n) space. O(n log n) is the tempting wrong answer from confusing a Fenwick tree with a sparse table, which stores log₂ n levels of length n.",
+      "tags": ["complexity", "space"]
+    },
+    {
+      "id": "fenwick-tree-011",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "Why can a standard Fenwick tree NOT natively answer arbitrary range minimum queries min(a[l..r]) using two prefix queries the way rangeSum does?",
+      "choices": [
+        "Because min has no inverse operation, so prefixMin(r) and prefixMin(l − 1) cannot cancel out a[0..l − 1]",
+        "Because min is not associative, so binary blocks cannot be combined in any order",
+        "Because Fenwick trees can only store non-negative integers",
+        "Because computing prefixMin(r) requires O(n) time instead of O(log n)"
+      ],
+      "answer": "Because min has no inverse operation, so prefixMin(r) and prefixMin(l − 1) cannot cancel out a[0..l − 1]",
+      "explanation": "rangeSum(l, r) = prefixSum(r) − prefixSum(l − 1) works because addition has an inverse (subtraction) that removes the unwanted prefix a[0..l − 1]. Minimum has no inverse: if the smallest value in a[0..r] lies inside a[0..l − 1], knowing both prefix minimums does not tell you the minimum of a[l..r]. Saying min is not associative is wrong—min IS associative, which is why a segment tree handles range minimums cleanly.",
+      "tags": ["range-sum", "limitations", "invariants"]
+    },
+    {
+      "id": "fenwick-tree-012",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Starting from build([3, 2, -1, 6, 5, 4, -3, 3]), you call set(3, 1) to set a[3] = 1. What value is stored in 1-based cell tree[4] immediately afterward?",
+      "answer": "5",
+      "hint": "set(i, value) converts the new value to delta = value − a[i] and adds delta along the upward climb from j = i + 1.",
+      "explanation": "Before set(3, 1), a[3] = 6 and tree[4] = a[0] + a[1] + a[2] + a[3] = 3 + 2 + (−1) + 6 = 10. Calling set(3, 1) computes delta = 1 − 6 = −5 and adds −5 to tree[4] and tree[8], changing tree[4] from 10 to 10 + (−5) = 5. Answering 11 adds the target value 1 directly instead of the delta −5; answering 1 mistakenly overwrites tree[4] and loses a[0..2].",
+      "tags": ["set", "update", "trace"],
+      "page": "On fenwick-tree.html: with the starter array, enter Index i = 3 and Value = 1, press Set (=value), and read tree[4]."
+    },
+    {
+      "id": "fenwick-tree-013",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Starting from build([3, 2, -1, 6, 5, 4, -3, 3]), you call update(2, 5) and then rangeSum(2, 6). What value does rangeSum(2, 6) return?",
+      "answer": "16",
+      "hint": "Compute prefixSum(6) − prefixSum(1) after adding 5 to a[2] (which updates tree[3], tree[4], and tree[8]).",
+      "explanation": "update(2, 5) changes a[2] from −1 to 4 and adds +5 to tree[3], tree[4], and tree[8]. Then rangeSum(2, 6) computes prefixSum(6) − prefixSum(1): the right walk sums tree[7] + tree[6] + tree[4] = (−3) + 9 + 15 = 21, and the left walk sums tree[2] = 5, giving 21 − 5 = 16. Answering 11 forgets the +5 update to a[2], while answering 21 forgets to subtract prefixSum(1).",
+      "tags": ["range-sum", "update", "trace"],
+      "page": "On fenwick-tree.html: with the starter array, press Update (+delta) with i = 2 and delta = 5, then press Range sum (l..r) with l = 2 and r = 6."
+    },
+    {
+      "id": "fenwick-tree-014",
+      "type": "truefalse",
+      "difficulty": "hard",
+      "prompt": "In this visualizer, calling rangeSum(0, r) with left bound l = 0 still executes a second downward prefix walk and subtracts tree[1].",
+      "answer": false,
+      "explanation": "The left prefix walk starts at 1-based index j = (l − 1) + 1 = l. When l = 0, j starts at 0, so the left while-loop is skipped completely and rangeSum(0, r) returns prefixSum(r) in one walk. Answering true would subtract a[0] = tree[1] and wrongly compute a[1..r] instead of a[0..r].",
+      "tags": ["range-sum", "edge-cases"],
+      "page": "On fenwick-tree.html: set Left l = 0 and Right r = 5, press Range sum (l..r), and note that no left-prefix subtraction steps occur."
+    }
+  ]
+}

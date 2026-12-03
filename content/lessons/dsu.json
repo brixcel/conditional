@@ -1,0 +1,185 @@
+{
+  "id": "dsu",
+  "title": "Disjoint Set Union (Union-Find)",
+  "page": "dsu.html",
+  "module": "src/structures/dsu.js",
+  "controller": "src/pages/dsu-page.js",
+  "summary": "Disjoint Set Union (Union-Find) partitions elements 0 to n − 1 into non-overlapping sets using a forest of trees in parent[] and rank[] arrays for fast union, find and connectivity queries.",
+  "prerequisites": ["arrays", "trees"],
+  "objectives": [
+    "Students can trace find, union and connected on parent[] and rank[] arrays and draw the resulting forest.",
+    "Students can explain how Union by Rank bounds tree height to at most ⌊log₂ n⌋ and when rank increases.",
+    "Students can trace Path Compression during find and predict which parent pointers are re-pointed to the root.",
+    "Students can compare the time complexity of all four optimization regimes: both, rank only, compression only and neither.",
+    "Students can apply Disjoint Set Union to dynamic connectivity, cycle detection and Kruskal's MST algorithm."
+  ],
+  "levels": {
+    "beginner": [
+      "A Disjoint Set Union (also called Union-Find) keeps items split into separate, non-overlapping groups. Think of friend circles in a class of n students numbered 0 to n − 1: at the start everyone is in a group of size 1, and each new friendship merges two groups into one.",
+      "Every group is drawn as an upside-down tree whose top node is the group's leader, called its representative root. Each element only remembers its parent in the array parent[]. A root points to itself (parent[x] = x).",
+      "Three operations do all the work. Find(a) walks up parent pointers from a until it reaches the root. Connected(a, b) calls find on both and checks whether they share the same root. Union(a, b) merges their two groups by pointing one root at the other.",
+      "Without care, merging groups can build a tall skinny chain where Find must hop through almost every element. Two simple rules prevent this: Union by rank always hangs the shorter tree under the taller one, and Path compression flattens every node visited during Find straight onto the root."
+    ],
+    "intermediate": [
+      "This page stores n elements (1 to 16) in two flat arrays: parent[0..n − 1] initialized to i, and rank[0..n − 1] initialized to 0, with setCount = n. Walking parent pointers from x until parent[curr] = curr finds the set's unique representative root.",
+      "With Union by rank enabled, every root's rank upper-bounds its tree height. When uniting distinct roots rootA and rootB, the lower-rank root attaches under the higher-rank root and no rank changes. Only when rank[rootA] = rank[rootB] does the winning root's rank increase by 1 (here, ties break to the smaller root ID).",
+      "Because rank rises from r − 1 to r only by merging two trees of rank r − 1, induction shows a tree of rank r holds at least 2ʳ elements. With n elements total, tree height never exceeds ⌊log₂ n⌋, guaranteeing O(log n) worst-case time for find, union and connected even without path compression.",
+      "With Path compression enabled, find(x) records the visited path and re-parents every node v on that path whose parent[v] ≠ root directly to root, without lowering any rank values. Future lookups on those nodes finish in one hop. Note that connected(a, b) and union(a, b) both call find, so they compress paths too.",
+      "Combining both optimizations brings m operations over n elements to O(m · α(n)) total time—O(α(n)) amortized per operation, where α(n) is the inverse Ackermann function (≤ 4 for all practical n, effectively constant). With neither optimization, union(a, b) blindly attaches rootA under rootB, allowing a height n − 1 chain and O(n) worst-case hops."
+    ],
+    "advanced": [
+      "The four toggle combinations demonstrate four distinct asymptotic regimes: both optimizations give O(α(n)) amortized; Union by rank alone gives O(log n) worst case; Path compression alone gives O(log n) amortized over a sequence, though a single find before compression can still take O(n) worst case; neither optimization degrades to O(n) worst case.",
+      "Rank is an upper bound on height, not always the exact height: once Path compression flattens a subtree, its actual height can drop below rank[root], because recomputing exact heights would destroy the near-constant time bound. That is why the page shows rank[0] staying 2 even after Find(3) compresses 3 directly under 0.",
+      "In src/structures/dsu.js, _findInternal collects visited nodes in a path[] array (length up to tree height) before emitting one compress step per re-pointed node so the visualizer can show each old edge fading out. A production non-animated implementation uses two lightweight pointer walks for O(1) auxiliary space, or path halving (parent[x] ← parent[parent[x]]) in a single pass.",
+      "An alternative heuristic is Union by size, which tracks each tree's element count and attaches the smaller set under the larger set, achieving the same O(log n) height bound and O(α(n)) amortized time with compression. Standard Disjoint Set Union supports merging only; undoing merges (rollback DSU) requires disabling path compression and recording link changes on a stack."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "find(x)",
+      "lines": [
+        "curr ← x;  path ← [x]",
+        "while parent[curr] ≠ curr:  curr ← parent[curr];  path.push(curr)",
+        "root ← curr  // representative found",
+        "if compress:  for each v in path with parent[v] ≠ root:  parent[v] ← root",
+        "return root"
+      ],
+      "registry": "DSU_INFO.pseudocode.find"
+    },
+    {
+      "name": "union(a, b)",
+      "lines": [
+        "rootA ← find(a)  // walk to root (compress if enabled)",
+        "rootB ← find(b)  // walk to root (compress if enabled)",
+        "if rootA = rootB:  return false  // already in same set",
+        "if byRank:  childRoot, newRoot ← lower-rank root, higher-rank root  (tie → smaller root wins)",
+        "parent[childRoot] ← newRoot  (if ¬byRank: rootA → rootB);  setCount ← setCount - 1",
+        "if byRank and rank[rootA] = rank[rootB]:  rank[newRoot] ← rank[newRoot] + 1",
+        "return newRoot"
+      ],
+      "registry": "DSU_INFO.pseudocode.union"
+    },
+    {
+      "name": "connected(a, b)",
+      "lines": [
+        "rootA ← find(a)  // walk to root (compress if enabled)",
+        "rootB ← find(b)  // walk to root (compress if enabled)",
+        "if rootA = rootB:  return true   // same set",
+        "return false                     // different sets"
+      ],
+      "registry": "DSU_INFO.pseudocode.connected"
+    },
+    {
+      "name": "reset(n)",
+      "lines": [
+        "setCount ← n;  for i ← 0 to n - 1:  parent[i] ← i;  rank[i] ← 0"
+      ],
+      "registry": "DSU_INFO.pseudocode.reset"
+    }
+  ],
+  "complexity": {
+    "unionFindBoth": {
+      "best": "O(1)",
+      "average": "O(α(n)) amortized",
+      "worst": "O(α(n)) amortized",
+      "space": "O(log n)",
+      "note": "Union by Rank + Path Compression: m operations take O(m · α(n)) total, where α(n) ≤ 4 for practical n. dsu.js stores path[] up to tree height O(log n) to animate steps (O(1) extra space without recording)."
+    },
+    "unionFindRankOnly": {
+      "best": "O(1)",
+      "average": "O(log n)",
+      "worst": "O(log n)",
+      "space": "O(log n)",
+      "note": "Union by Rank only: tree height never exceeds ⌊log₂ n⌋, so every find, union and connected finishes in O(log n) worst case. dsu.js records path[] of length O(log n) (O(1) extra space without recording)."
+    },
+    "unionFindCompressOnly": {
+      "best": "O(1)",
+      "average": "O(log n) amortized",
+      "worst": "O(n) single find",
+      "space": "O(n)",
+      "note": "Path Compression only: naive linking can still build a height n − 1 chain, so one find before compression takes O(n) worst case, while a sequence amortizes to O(log n). dsu.js keeps path[] up to O(n)."
+    },
+    "unionFindNeither": {
+      "best": "O(1)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n)",
+      "note": "Neither optimization: union(a, b) links rootA → rootB without rank checks or compression, allowing chains of height n − 1. dsu.js stores path[] up to O(n) (O(1) extra space without recording)."
+    },
+    "makeSets": {
+      "best": "O(n)",
+      "average": "O(n)",
+      "worst": "O(n)",
+      "space": "O(n)",
+      "note": "Initializes or resets n singleton sets (parent[i] = i, rank[i] = 0) in O(1) per element, allocating parent[] and rank[] arrays in O(n) space (n in 1–16 on this page)."
+    }
+  },
+  "applications": [
+    "Kruskal's Minimum Spanning Tree algorithm: sort edges by weight and add an edge only when find(u) ≠ find(v), uniting the endpoints to avoid cycles.",
+    "Dynamic connected components in undirected graphs: maintain which vertices can reach each other as new edges arrive in real time.",
+    "Undirected cycle detection: adding an edge between two vertices that already share a root immediately signals a cycle.",
+    "Image processing (connected-component labeling): merge adjacent pixels of the same color into regions using union-find."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "rank[root] is always the exact height of that tree.",
+      "correction": "rank[root] equals exact height only when Path compression is off. Compression shortens paths without lowering rank, so rank is an upper bound on height—watch rank[0] remain 2 after Find(3) flattens 3 straight to 0."
+    },
+    {
+      "mistake": "Calling Find or Connected never changes the data structure.",
+      "correction": "With Path compression on, both find(a) and connected(a, b) rewrite parent pointers along every walked path directly to the root. The sets do not change, but parent[] and the tree shape do."
+    },
+    {
+      "mistake": "Union(a, b) always increases the new root's rank by 1.",
+      "correction": "Rank increases only when two trees of equal rank merge. Attaching a lower-rank tree under a higher-rank root leaves the higher rank unchanged, as seen when uniting rank-1 root 4 under rank-2 root 0."
+    },
+    {
+      "mistake": "With Path compression on and Union by rank off, a single find can never take O(n) hops.",
+      "correction": "If unions pass current roots in order—(0, 1), (1, 2), (2, 3), (3, 4)—each union touches only roots, so no compression happens during the unions and the first find(0) still walks all 4 hops before flattening the chain."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Flatten a depth-2 path with Find",
+      "action": "On the initial starter forest (with 3 already in “Element A (0–7)”), press “Find (A)”. Once playback finishes, press “Find (A)” a second time.",
+      "input": "3",
+      "expect": "The first Find shows “find(3) = 0 (compressed 1 pointer).” and re-parents 3 from 2 to 0 while rank[0] stays 2 (Parent Hops rises by 2, Pointers Compressed becomes 1). The second Find shows “find(3) = 0.” with only 1 hop and 0 compressions."
+    },
+    {
+      "label": "Union unequal ranks (rank stays 2)",
+      "action": "Continuing from the starter forest (or right after the first Find), keep 3 in “Element A (0–7)” and 5 in “Element B (0–7)” and press “Union (A, B)”.",
+      "input": "",
+      "expect": "You see “United 3 and 5 under representative root 0 (3/8 sets remaining).” Step playback shows “Compare ranks: rank[0] = 2 vs rank[4] = 1; attach lower-rank root 4 under 0.” parent[4] becomes 0 and rank[0] remains 2."
+    },
+    {
+      "label": "Check connectivity and skip a redundant union",
+      "action": "Right after uniting 3 and 5, press “Connected (A, B)?” and then “Union (A, B)” with 3 in “Element A (0–7)” and 5 in “Element B (0–7)”. Then type 7 in “Element B (0–7)” and press “Connected (A, B)?”.",
+      "input": "7",
+      "expect": "First you see “Connected: 3 and 5 belong to the same set.” (and 5 compresses to root 0). The repeat Union warns “Elements 3 and 5 are already in the same set (3/8 sets).” with no new link. Checking 3 and 7 shows “Not connected: 3 and 7 belong to different sets.”"
+    },
+    {
+      "label": "Build a worst-case chain with neither optimization",
+      "action": "Uncheck both the Union by rank and Path compression checkboxes. Using “Element A (0–7)”, “Element B (0–7)” and “Union (A, B)”, unite (0, 1), then (1, 2), (2, 3) and (3, 4). Then type 0 in “Element A (0–7)” and press “Find (A)”.",
+      "input": "0, 1, 1, 2, 2, 3, 3, 4, 0",
+      "expect": "Unchecking resets to 8 singletons and zeroes counters. The four unions build the chain 0 → 1 → 2 → 3 → 4 (4/8 sets). Find(0) shows “find(0) = 4.”, takes 4 Parent Hops, and leaves Pointers Compressed at 0 and parent[0..3] unchanged."
+    },
+    {
+      "label": "Flatten the same chain with Path compression only",
+      "action": "Turn on the Path compression checkbox (leaving Union by rank off). Unite (0, 1), (1, 2), (2, 3) and (3, 4) with “Element A (0–7)”, “Element B (0–7)” and “Union (A, B)”. Then type 0 in “Element A (0–7)” and press “Find (A)”.",
+      "input": "0, 1, 1, 2, 2, 3, 3, 4, 0",
+      "expect": "Because each union passes two roots, the height-4 chain still forms with 0 compressions. Then Find(0) walks 4 hops and shows “find(0) = 4 (compressed 3 pointers).” Nodes 0, 1 and 2 all re-parent directly to 4."
+    },
+    {
+      "label": "Test size bounds and single-element forest",
+      "action": "Type 17 in “Size n (1–16)” and press “Make sets”. Then type 1 in “Size n (1–16)”, press “Make sets”, and press “Random unions”.",
+      "input": "17, 1",
+      "expect": "Size 17 is refused with “Size n must be between 1 and 16.” Size 1 creates one singleton with “Created 1 singleton set (0) with Path compression only. Counters reset.” (or current options), and Random unions warns “Only 1 element (0) exists — increase Size n to merge multiple sets.”"
+    }
+  ],
+  "references": [
+    "Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. Introduction to Algorithms, 4th ed. MIT Press, 2022. Chapter 19, Data Structures for Disjoint Sets.",
+    "Sedgewick, R., and Wayne, K. Algorithms, 4th ed. Addison-Wesley, 2011. Section 1.5, Case Study: Union-Find.",
+    "Tarjan, R. E., and van Leeuwen, J. Worst-case analysis of set union algorithms. Journal of the ACM, 31(2):245–281, 1984."
+  ],
+  "reviewed": null
+}

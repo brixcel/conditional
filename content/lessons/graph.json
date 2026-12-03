@@ -1,0 +1,359 @@
+{
+  "id": "graph",
+  "title": "Graph Representation & Algorithms",
+  "page": "graph.html",
+  "module": "src/structures/graph.js",
+  "controller": "src/pages/graph-page.js",
+  "summary": "Build graphs in three synchronized views, then trace BFS, DFS, Dijkstra, Bellman-Ford, topological sort, and Kruskal/Prim minimum spanning trees.",
+  "prerequisites": ["arrays", "stack", "queue", "heap", "dsu"],
+  "objectives": [
+    "Students can compare adjacency list and adjacency matrix space and time costs for sparse and dense graphs.",
+    "Students can distinguish directed from undirected edges and explain why absent matrix entries store null rather than 0.",
+    "Students can trace BFS, iterative DFS and recursive DFS on a small graph and predict visit order with smallest-ID tie-breaking.",
+    "Students can trace Dijkstra's algorithm and Bellman-Ford on a weighted graph and compute shortest distances and parents.",
+    "Students can identify cycles in a directed graph and compute a valid topological order using Kahn's or DFS post-order method.",
+    "Students can compute a minimum spanning tree with Kruskal's or Prim's algorithm and verify its total edge weight."
+  ],
+  "levels": {
+    "beginner": [
+      "A graph is a set of vertices (points, also called nodes) connected by edges (lines between pairs of vertices). Think of a road map: intersections are vertices, roads are edges, one-way streets are directed edges, and travel times are edge weights.",
+      "An undirected edge works in both directions, so 0 — 2 lets you travel either way. A directed edge works one way only, so 0 → 2 does not let you walk back from 2 to 0 unless a separate edge 2 → 0 exists. On this page vertices have IDs 0 to 11, and self-loops or duplicate edges are refused.",
+      "The page keeps three views in sync: a circular diagram, an Adjacency List (each vertex followed by its neighbors in ascending order), and an Adjacency Matrix (a grid where row u, column v holds the edge weight, or a dot for null when no edge exists).",
+      "Traversal algorithms visit vertices starting from one vertex. Breadth-First Search (BFS) explores in rings by distance using a queue, visiting all vertices one hop away before any two hops away. Depth-First Search (DFS) follows one path as deep as possible before backing up.",
+      "Shortest-path algorithms find the cheapest route from a source vertex to every other vertex (Dijkstra for non-negative weights; Bellman-Ford for any weights). Topological sort orders a cycle-free directed graph so every arrow points forward, while Kruskal and Prim find a minimum spanning tree connecting all vertices with the lowest total edge weight."
+    ],
+    "intermediate": [
+      "The Graph class stores an internal adjacency list as a Map from vertex ID to a neighbor array kept strictly ascending by destination ID. Because the list is sorted and checked for duplicates, addEdge and removeEdge scan adj[u] in O(deg⁺(u)) directed or O(deg(u) + deg(v)) undirected, and hasEdge scans linearly in O(deg(u)).",
+      "An adjacency matrix uses O(V²) space to answer hasEdge(u, v) in O(1), whereas an adjacency list uses O(V + E) space and lists u's neighbors in O(deg(u)) instead of scanning all V columns. On sparse graphs where E is much smaller than V², the list saves both memory and traversal time.",
+      "BFS marks a vertex visited when it is enqueued, so each vertex enters the queue at most once and the BFS tree gives minimum-hop paths in O(V + E). Recursive DFS uses the call stack; iterative DFS pushes neighbors in descending order and marks on pop so its visit order matches recursive DFS.",
+      "Dijkstra uses a binary min-heap with lazy deletion in O((V + E) log V) time when all weights are non-negative. Bellman-Ford relaxes every edge in ascending (from, to) order for up to V − 1 passes with early exit and runs an extra check pass to detect reachable negative cycles in O(V · E).",
+      "Topological sort applies to directed graphs only. Kahn's algorithm counts incoming edges, outputs the smallest ready vertex (in-degree 0), and decrements its neighbors' in-degrees; leftover vertices mean a cycle. DFS topological sort reverses finish order and flags a cycle on any back edge to an active call-stack vertex.",
+      "Minimum spanning trees apply to undirected weighted graphs. Kruskal sorts all edges ascending by (weight, from, to) and uses Union-Find (DSU) to keep edges that connect different components in O(E log E). Prim grows one tree from a start vertex with a binary min-heap in O(E log V), taking the cheapest edge leaving the tree."
+    ],
+    "advanced": [
+      "Absent edges in the matrix are stored as null (rendered as ·), never 0 or −1, so zero-cost or negative-cost edges cannot be confused with missing edges. On this page weights are restricted to integers 1–99, while shortest-paths.js also exposes dijkstraEdges and bellmanFordEdges on raw edge lists to test negative-weight refusal and negative-cycle tracing.",
+      "Keeping every neighbor list ascending guarantees deterministic tie-breaking across all nine algorithms on graph.html. In graph.js, removeVertex animates incident edge removals one step at a time so every intermediate frame remains a valid graph (V ≤ 12 keeps animation instant here).",
+      "In iterative DFS, marking visited on pop rather than on push lets a vertex appear multiple times on the stack before its first pop, which can use up to O(E) stack space on dense graphs even though recursive DFS and BFS stay strictly O(V). Checking for stale copies on pop ensures the exact same parent tree and visit order as recursive DFS.",
+      "In Dijkstra, lazy deletion avoids a decrease-key operation on the binary heap: at most E pushes occur, and since E ≤ V², log E ≤ 2 log V, keeping the bound O((V + E) log V). On dense graphs (E near V²), an O(V²) array scan outperforms a binary heap.",
+      "Kahn's algorithm here removes the smallest ready vertex to produce the lexicographically smallest topological order (a min-heap gives O((V + E) log V) in general; plain FIFO gives O(V + E)). DFS post-order reversal runs in O(V + E) and often yields a different valid order.",
+      "Kruskal and Prim always achieve the same minimum total weight on a connected undirected graph, though equal-weight edges can yield different valid trees. On a disconnected graph, Kruskal returns a minimum spanning forest across all components, whereas Prim covers only the start vertex's connected component."
+    ]
+  },
+  "pseudocode": [
+    {
+      "name": "addVertex(id)",
+      "lines": [
+        "validate vertex id in 0..11",
+        "if id already exists or size == 12: return error",
+        "adj[id] ← []  // create empty sorted neighbor list",
+        "return id"
+      ],
+      "registry": "GRAPH_INFO.pseudocode.addVertex"
+    },
+    {
+      "name": "removeVertex(id)",
+      "lines": [
+        "validate vertex id and verify it exists",
+        "for each edge incident to id (outgoing & incoming if directed):",
+        "    remove incident edge from adjacency lists",
+        "delete adj[id]",
+        "return id"
+      ],
+      "registry": "GRAPH_INFO.pseudocode.removeVertex"
+    },
+    {
+      "name": "addEdge(u, v, w)",
+      "lines": [
+        "validate endpoints u, v (must exist and u ≠ v)",
+        "validate weight (1..99 if weighted; none if unweighted)",
+        "if edge (u, v) already exists: return duplicate error",
+        "insert (v, w) into adj[u] in ascending order",
+        "if undirected: also insert (u, w) into adj[v] in ascending order",
+        "return edge { from, to, weight }"
+      ],
+      "registry": "GRAPH_INFO.pseudocode.addEdge"
+    },
+    {
+      "name": "removeEdge(u, v)",
+      "lines": [
+        "validate endpoints u, v (must exist)",
+        "if edge (u, v) does not exist: return error",
+        "remove v from adj[u]",
+        "if undirected: also remove u from adj[v]",
+        "return removed edge { from, to, weight }"
+      ],
+      "registry": "GRAPH_INFO.pseudocode.removeEdge"
+    },
+    {
+      "name": "BFS (queue)",
+      "lines": [
+        "BFS(G, s):",
+        "    mark s visited; Q ← [s]",
+        "    while Q is not empty",
+        "        u ← dequeue(Q); append u to order",
+        "        for each neighbor v of u (ascending)",
+        "            if v is visited: skip",
+        "            mark v visited; parent[v] ← u",
+        "            enqueue(Q, v)",
+        "    return order, parent"
+      ]
+    },
+    {
+      "name": "DFS (iterative, stack)",
+      "lines": [
+        "DFS-Iterative(G, s):",
+        "    S ← [s] (stack)",
+        "    while S is not empty",
+        "        u ← pop(S)",
+        "        if u is visited: skip",
+        "        mark u visited; append u to order",
+        "        for each neighbor v of u (DESCENDING)",
+        "            if v is not visited: push(S, v)",
+        "    return order, parent"
+      ]
+    },
+    {
+      "name": "DFS (recursive)",
+      "lines": [
+        "DFS(G, s): Visit(s)",
+        "Visit(u):",
+        "    mark u visited; append u to order",
+        "    for each neighbor v of u (ascending)",
+        "        if v is visited: skip",
+        "        parent[v] ← u (tree edge u → v)",
+        "        Visit(v)",
+        "    return from Visit(u)"
+      ]
+    },
+    {
+      "name": "Dijkstra's algorithm",
+      "lines": [
+        "Dijkstra(G, s):",
+        "    for each vertex v: dist[v] ← ∞; parent[v] ← none; dist[s] ← 0",
+        "    PQ ← binary min-heap; push (0, s)",
+        "    while PQ is not empty",
+        "        (d, u) ← extract-min(PQ) (tie: smaller vertex)",
+        "        if u is already settled: skip (stale entry)",
+        "        mark u settled (dist[u] is final)",
+        "        for each edge u → v with weight w (ascending v)",
+        "            if dist[u] + w < dist[v]",
+        "                dist[v] ← dist[u] + w; parent[v] ← u; push (dist[v], v)",
+        "    return dist, parent"
+      ]
+    },
+    {
+      "name": "Bellman-Ford",
+      "lines": [
+        "Bellman-Ford(G, s):",
+        "    for each vertex v: dist[v] ← ∞; parent[v] ← none; dist[s] ← 0",
+        "    for pass ← 1 to V − 1",
+        "        changed ← false",
+        "        for each edge u → v with weight w (ascending u, v)",
+        "            if dist[u] ≠ ∞ and dist[u] + w < dist[v]",
+        "                dist[v] ← dist[u] + w; parent[v] ← u; changed ← true",
+        "        if not changed: stop early (all distances are final)",
+        "    for each edge u → v with weight w (check pass)",
+        "        if dist[u] ≠ ∞ and dist[u] + w < dist[v]: relax; x ← v (neg. cycle)",
+        "    if negative cycle found: step parent V times from x, trace cycle",
+        "    return dist, parent"
+      ]
+    },
+    {
+      "name": "Topological sort (Kahn)",
+      "lines": [
+        "Topo-Kahn(G):",
+        "    for each vertex v: in[v] ← number of edges into v",
+        "    R ← every vertex with in[v] = 0 (ready set, smallest first)",
+        "    while R is not empty",
+        "        u ← remove smallest vertex from R; append u to order",
+        "        for each edge u → v (ascending v)",
+        "            in[v] ← in[v] − 1 (remove edge)",
+        "            if in[v] = 0: add v to R",
+        "    if |order| < V: leftover vertices contain a cycle",
+        "    return order"
+      ]
+    },
+    {
+      "name": "Kruskal's algorithm (MST)",
+      "lines": [
+        "Kruskal(G):",
+        "    sort edges by (weight, from, to) ascending",
+        "    for each vertex v: make-set(v); T ← ∅; total ← 0",
+        "    for each edge (u, v, w) in sorted order",
+        "        ru ← find(u); rv ← find(v)",
+        "        if ru = rv: reject (edge would form a cycle)",
+        "        else: union(ru, rv); add (u, v) to T; total ← total + w",
+        "        if |T| = V − 1: stop early",
+        "    return T, total"
+      ]
+    },
+    {
+      "name": "Prim's algorithm (MST)",
+      "lines": [
+        "Prim(G, s):",
+        "    key[v] ← ∞ for all v; H ← empty min-heap; T ← ∅",
+        "    put s in T; relax neighbors of s into H",
+        "    while H is not empty",
+        "        (w, v, u) ← pop-min(H) (ties: smaller w, then smaller v)",
+        "        if v is already in T: skip (stale heap entry)",
+        "        add edge u–v to T; total ← total + w; put v in T",
+        "        for each neighbor x of v not in T (ascending)",
+        "            if w(v, x) < key[x]: key[x] ← w(v, x); push (w, x, v)",
+        "    return T, total"
+      ]
+    }
+  ],
+  "complexity": {
+    "addVertex": {
+      "best": "O(1)",
+      "average": "O(1)",
+      "worst": "O(1)",
+      "space": "O(1)",
+      "note": "Adjacency list inserts an empty Map entry in O(1). An adjacency matrix reallocates a (V + 1) × (V + 1) grid in O(V²)."
+    },
+    "removeVertex": {
+      "best": "O(1)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(1)",
+      "note": "Adjacency list removes incident edges and scans all lists for incoming edges when directed; an adjacency matrix rebuilds in O(V²). Best O(1) is an isolated undirected vertex."
+    },
+    "addEdge": {
+      "best": "O(1)",
+      "average": "O(deg(u) + deg(v))",
+      "worst": "O(V)",
+      "space": "O(1)",
+      "note": "Sorted lists check duplicates and insert in ascending order (O(deg⁺(u)) directed, O(deg(u) + deg(v)) undirected). An adjacency matrix writes M[u][v] in O(1)."
+    },
+    "removeEdge": {
+      "best": "O(1)",
+      "average": "O(deg(u) + deg(v))",
+      "worst": "O(V)",
+      "space": "O(1)",
+      "note": "Scans sorted adj[u] (and adj[v] if undirected) to splice out the entry (O(deg⁺(u)) directed). An adjacency matrix sets M[u][v] to null in O(1)."
+    },
+    "hasEdge": {
+      "best": "O(1)",
+      "average": "O(deg(u))",
+      "worst": "O(V)",
+      "space": "O(1)",
+      "note": "Linear scan over adj[u] (binary search on the sorted list would be O(log deg(u))). An adjacency matrix checks M[u][v] ≠ null in O(1), and lists neighbors in O(V)."
+    },
+    "bfs": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(V)",
+      "note": "Adjacency list time (O(V²) with an adjacency matrix). Single-source BFS explores only vertices reachable from the start; O(V) space holds the queue, visited set and parents."
+    },
+    "dfs": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(V)",
+      "note": "Adjacency list time for both recursive and iterative DFS (O(V²) with a matrix). Recursive DFS uses O(V) call stack space; iterative DFS with mark-on-pop can hold up to O(E) stack entries."
+    },
+    "dijkstra": {
+      "best": "O((V + E) log V)",
+      "average": "O((V + E) log V)",
+      "worst": "O((V + E) log V)",
+      "space": "O(V + E)",
+      "note": "Binary min-heap with lazy deletion on an adjacency list (O(V² + E log V) with a matrix). Duplicate heap entries take up to O(E) space, and log E ≤ 2 log V. Requires weights ≥ 0."
+    },
+    "bellmanFord": {
+      "best": "O(E)",
+      "average": "O(V · E)",
+      "worst": "O(V · E)",
+      "space": "O(V)",
+      "note": "Adjacency or edge list time (O(V³) with a matrix). Best O(E) occurs when early exit stops after a pass that changes nothing (2 passes when edges align with shortest paths)."
+    },
+    "topologicalSort": {
+      "best": "O(V + E)",
+      "average": "O(V + E)",
+      "worst": "O(V + E)",
+      "space": "O(V)",
+      "note": "Directed graphs only (O(V²) with a matrix). DFS post-order reversal and plain FIFO Kahn both run in O(V + E); smallest-first Kahn uses a sorted list here for V ≤ 12."
+    },
+    "mstKruskal": {
+      "best": "O(E log E)",
+      "average": "O(E log E)",
+      "worst": "O(E log E)",
+      "space": "O(V + E)",
+      "note": "Undirected weighted graphs. Sorting edges dominates (O(E log E) = O(E log V)); Union-Find cycle checks add O(E · α(V)) amortized. Produces a forest if disconnected."
+    },
+    "mstPrim": {
+      "best": "O(E log V)",
+      "average": "O(E log V)",
+      "worst": "O(E log V)",
+      "space": "O(V + E)",
+      "note": "Undirected weighted graphs using a binary min-heap with lazy deletion (O(V²) with a key array on dense graphs). Covers only the start vertex's component."
+    }
+  },
+  "applications": [
+    "Road navigation and network routing: Dijkstra computes fastest routes across road maps with non-negative travel times, while Bellman-Ford models distance-vector routing that tolerates negative adjustments.",
+    "Course prerequisites and build systems: topological sort orders subjects or compilation targets so every dependency finishes before anything that requires it, and flags circular dependencies.",
+    "Social networks and web crawlers: BFS finds degrees of separation (fewest hops between people), and DFS explores connected clusters and detects cycles.",
+    "Computer networks and circuit layouts: adjacency lists represent sparse topologies with millions of nodes without allocating an impossible V × V matrix."
+  ],
+  "misconceptions": [
+    {
+      "mistake": "BFS finds the shortest path in every graph, even when edges have weights.",
+      "correction": "BFS minimizes the number of edges (hops), not total weight. On the weighted sample graph, 0 → 1 → 3 uses 2 edges with weight 14, while 0 → 2 → 4 → 3 uses 3 edges with weight 9. Use Dijkstra or Bellman-Ford for weighted shortest paths."
+    },
+    {
+      "mistake": "A 0 in an adjacency matrix means there is no edge.",
+      "correction": "A 0 can be a real zero-cost edge in weighted graphs. This page stores null for absent edges and displays them as · in View 3, reserving numbers strictly for existing edges."
+    },
+    {
+      "mistake": "Iterative DFS and recursive DFS visit vertices in different orders.",
+      "correction": "They produce the same order when iterative DFS pushes neighbors in descending order and marks visited on pop. Run both on the sample graph from 0: both output 0, 1, 2, 4, 3, 5."
+    },
+    {
+      "mistake": "Every directed acyclic graph (DAG) has only one topological order.",
+      "correction": "A DAG has a unique topological order only if it contains a directed Hamiltonian path. After removing 2 → 0 from the directed sample graph, Kahn produces 0, 1, 2, 3, 4, 5 while DFS produces 0, 1, 3, 5, 2, 4—both valid."
+    }
+  ],
+  "tryIt": [
+    {
+      "label": "Add a vertex, an edge, and test self-loops",
+      "action": "On the initial sample graph, type 6 in “Vertex ID (0–11)” and press “Add vertex”. Type 4 in “From (0–11)”, 6 in “To (0–11)” and press “Add edge”. Then type 0 in “From (0–11)”, 0 in “To (0–11)” and press “Add edge”.",
+      "input": "6, 4, 6, 0, 0",
+      "expect": "You see “Added vertex 6 (7/12 vertices).” then “Added undirected edge 4 — 6.” Both adj[4] and adj[6] gain the edge and matrix cells (4, 6) and (6, 4) change from · to 1. The self-loop fails with “Self-loops are not allowed (vertex 0 to itself).”"
+    },
+    {
+      "label": "Compare BFS and iterative DFS from vertex 0",
+      "action": "Press “Sample graph” to restore the 6-vertex unweighted graph. With “BFS (queue)” in “Algorithm” and 0 in “Start / source vertex (0–11)”, press the Traverse button. Then select “DFS (iterative, stack)” in “Algorithm” and press Traverse again.",
+      "input": "0",
+      "expect": "BFS reports “BFS from 0: reached 6 of 6 vertices, order 0, 1, 2, 3, 4, 5. 28 steps ready; press Play or Step.” Iterative DFS reports “DFS (stack) from 0: reached 6 of 6 vertices, order 0, 1, 2, 4, 3, 5. 33 steps ready; press Play or Step.”"
+    },
+    {
+      "label": "Weighted Dijkstra and Bellman-Ford early exit",
+      "action": "Turn on the Weighted checkbox and press “Sample graph”. Select “Dijkstra (binary heap)” in “Algorithm”, keep 0 in “Start / source vertex (0–11)”, and press “Run”. Then choose “Bellman-Ford” in “Algorithm” and press “Run”.",
+      "input": "0",
+      "expect": "Dijkstra shows “Dijkstra from 0: distances 0: 0, 1: 4, 2: 2, 3: 9, 4: 5, 5: 20. 32 steps ready; press Play or Step.” Bellman-Ford gives the same distances in 51 steps, stopping early at pass 3 with “Done after 3 passes (early exit).”"
+    },
+    {
+      "label": "Minimum spanning tree with Kruskal and Prim",
+      "action": "On the same weighted undirected sample graph, select “Minimum spanning tree (Kruskal)” in “Algorithm” and press “Run”. Then select “Minimum spanning tree (Prim)”, keep 0 in “Start / source vertex (0–11)”, and press “Run”.",
+      "input": "0",
+      "expect": "Kruskal shows “Kruskal: 5 edges, total weight 24. 25 steps ready; press Play or Step.” and rejects cycle edges 1–2 (5) and 1–3 (10). Prim shows “Prim: 5 edges, total weight 24. 32 steps ready; press Play or Step.” with the exact same total weight 24."
+    },
+    {
+      "label": "Detect a directed cycle with Kahn's algorithm",
+      "action": "Turn on the Directed checkbox and press “Sample graph” (which adds directed edge 2 → 0). Select “Topological sort (Kahn)” in “Algorithm” and press “Run”.",
+      "input": "",
+      "expect": "Kahn reports “Topo (Kahn): The graph has a cycle (0 → 2 → 0), so no topological order exists. 4 steps ready; press Play or Step.” Stepping to Step 4 / 4 highlights the cycle 0 → 2 → 0 because no vertex starts with in-degree 0."
+    },
+    {
+      "label": "Break the cycle and compare Kahn vs. DFS",
+      "action": "Continuing from the directed sample graph, type 2 in “From (0–11)”, 0 in “To (0–11)” and press “Remove edge”. Press “Run” with “Topological sort (Kahn)” selected, then switch “Algorithm” to “Topological sort (DFS)” and press “Run”.",
+      "input": "2, 0",
+      "expect": "Kahn shows “Topo (Kahn): order 0, 1, 2, 3, 4, 5. 17 steps ready; press Play or Step.” DFS shows “Topo (DFS): order 0, 1, 3, 5, 2, 4. 22 steps ready; press Play or Step.” Both are valid topological orders of the same DAG."
+    }
+  ],
+  "references": [
+    "Cormen, T. H., Leiserson, C. E., Rivest, R. L., and Stein, C. Introduction to Algorithms, 4th ed. MIT Press, 2022. Chapter 20, Elementary Graph Algorithms, and Chapter 22, Single-Source Shortest Paths.",
+    "Sedgewick, R., and Wayne, K. Algorithms, 4th ed. Addison-Wesley, 2011. Chapter 4, Graphs (Sections 4.1, 4.2, and 4.4)."
+  ],
+  "reviewed": null
+}

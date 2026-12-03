@@ -1,0 +1,219 @@
+{
+  "id": "graph",
+  "title": "Graphs, Traversals & Shortest Paths",
+  "topic": "graph",
+  "description": "Adjacency lists vs. adjacency matrices, BFS, DFS, Dijkstra, Bellman-Ford, and topological sort on the graphs used by graph.html.",
+  "version": 1,
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "graph-001",
+      "type": "mcq",
+      "difficulty": "easy",
+      "prompt": "In this visualizer's adjacency matrix representation of a weighted graph, how is the absence of an edge between vertices u and v stored?",
+      "choices": [
+        "As null (displayed as ·)",
+        "As 0",
+        "As −1",
+        "As Infinity"
+      ],
+      "answer": "As null (displayed as ·)",
+      "explanation": "Absent edges are stored as null (shown as · in the matrix) so they can never be confused with a real edge weight. Answering 0 or −1 is tempting because many simple unweighted or non-negative examples use those sentinels, but general weighted graphs can legitimately contain zero-cost or negative-cost edges.",
+      "tags": ["representation", "adjacency-matrix", "weighted"],
+      "page": "On graph.html: press Clear, turn on Weighted, add vertices 0 and 1 without an edge between them, and inspect View 3 — Adjacency Matrix."
+    },
+    {
+      "id": "graph-002",
+      "type": "truefalse",
+      "difficulty": "easy",
+      "prompt": "In a directed graph, removing a vertex deletes only its outgoing edges and leaves incoming edges pointing to it intact.",
+      "answer": false,
+      "explanation": "Removing a vertex v must remove every incident edge — both outgoing edges listed in adj[v] and incoming edges stored inside other vertices' adjacency lists — so no dangling edge points to a missing vertex. Thinking only adj[v] is deleted is a common mistake that breaks graph integrity and leaves invalid neighbor references.",
+      "tags": ["representation", "directed", "remove-vertex"],
+      "page": "On graph.html: press Clear, turn on Directed, add vertices 0, 1, 2 with edges 0 → 1 and 1 → 2, then remove vertex 1 and step through the edge removals."
+    },
+    {
+      "id": "graph-003",
+      "type": "complexity",
+      "difficulty": "easy",
+      "prompt": "What is the space complexity of storing a graph with V vertices and E edges using an adjacency list?",
+      "choices": ["O(V + E)", "O(V²)", "O(E)", "O(V · E)"],
+      "answer": "O(V + E)",
+      "explanation": "An adjacency list stores one list header per vertex (O(V)) plus one neighbor entry per directed edge (or two per undirected edge, O(E)), giving O(V + E) total space. O(V²) is the space of an adjacency matrix, which reserves a full V × V grid even on sparse graphs, while O(E) forgets the space needed for vertices with no edges.",
+      "tags": ["complexity", "representation", "adjacency-list"]
+    },
+    {
+      "id": "graph-004",
+      "type": "predict",
+      "difficulty": "easy",
+      "prompt": "Consider an undirected unweighted graph with vertices 0, 1, 2, 3, 4, 5 and edges 0—2, 0—4, 2—1, 2—5, 4—3, and 1—3. Starting BFS at vertex 0 (breaking ties by smallest vertex ID), what is the visit order?",
+      "format": "list",
+      "answer": "0, 2, 4, 1, 5, 3",
+      "hint": "Track the FIFO queue level by level: vertex 0 discovers its neighbors in ascending order, and those vertices expand in the exact order they were enqueued.",
+      "explanation": "BFS starts at 0 and enqueues its neighbors in ascending order: 2, then 4. Dequeuing 2 discovers 1 and 5 (queue becomes [4, 1, 5]). Dequeuing 4 discovers 3 (queue becomes [1, 5, 3]). Dequeuing 1, 5, and 3 finishes the visit order 0, 2, 4, 1, 5, 3. Answering 0, 2, 1, 3, 4, 5 follows a depth-first path instead of expanding vertex 4 before vertex 1.",
+      "tags": ["bfs", "traversal", "trace"],
+      "page": "On graph.html: press Clear, build vertices 0–5 in Undirected Unweighted mode with edges 0—2, 0—4, 2—1, 2—5, 4—3, 1—3, then run BFS from 0."
+    },
+    {
+      "id": "graph-005",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "Consider an undirected unweighted graph with vertices 0, 1, 2, 3, 4, 5 and edges 0—1, 0—3, 1—2, 1—4, 2—5, and 3—4. Starting DFS (recursive or iterative with smallest-neighbor-first tie-breaking) at vertex 0, what is the visit order?",
+      "format": "list",
+      "answer": "0, 1, 2, 5, 4, 3",
+      "hint": "Always dive into the smallest unvisited neighbor before backtracking. Notice that vertex 3 can be reached from vertex 4 before DFS returns to vertex 0.",
+      "explanation": "From 0, DFS goes to smallest neighbor 1, then 2, then 5 (dead end). Backtracking to 1 visits its next unvisited neighbor 4, which then visits 3 before returning all the way to 0, yielding 0, 1, 2, 5, 4, 3. Answering 0, 1, 3, 2, 4, 5 confuses DFS with BFS; answering 0, 3, 4, 1, 2, 5 happens if iterative DFS mistakenly pushes neighbors in ascending order so the largest pops first.",
+      "tags": ["dfs", "traversal", "trace"],
+      "page": "On graph.html: press Clear, build vertices 0–5 with edges 0—1, 0—3, 1—2, 1—4, 2—5, 3—4, then compare DFS (recursive) and DFS (iterative) from 0."
+    },
+    {
+      "id": "graph-006",
+      "type": "mcq",
+      "difficulty": "medium",
+      "prompt": "In a directed graph with vertices 0, 1, 2 and edges 0 → 1, 0 → 2, 1 → 2, and 2 → 0, what are the in-degree, out-degree, and total degree of vertex 2?",
+      "choices": [
+        "in-degree 2, out-degree 1, total degree 3",
+        "in-degree 1, out-degree 2, total degree 3",
+        "in-degree 2, out-degree 1, total degree 2",
+        "in-degree 3, out-degree 3, total degree 3"
+      ],
+      "answer": "in-degree 2, out-degree 1, total degree 3",
+      "explanation": "Vertex 2 has two incoming edges (0 → 2 and 1 → 2), so in-degree is 2; one outgoing edge (2 → 0), so out-degree is 1; and total degree is in-degree + out-degree = 3. Swapping in-degree and out-degree confuses arrowheads with tails, while reporting 3 for all three treats the directed graph as undirected.",
+      "tags": ["representation", "directed", "degree"],
+      "page": "On graph.html: turn on Directed, build edges 0 → 1, 0 → 2, 1 → 2, and 2 → 0, and compare row 2 (outgoing) with column 2 (incoming) in the adjacency matrix."
+    },
+    {
+      "id": "graph-007",
+      "type": "multi",
+      "difficulty": "medium",
+      "prompt": "Which of the following statements about an adjacency matrix (compared to an adjacency list) are true? Select all that apply.",
+      "choices": [
+        "Checking whether edge (u, v) exists takes O(1) time",
+        "For an undirected graph, the matrix is symmetric across the main diagonal",
+        "Listing all neighbors of a vertex u takes O(V) time even if u has only one neighbor",
+        "It uses O(V + E) space, making it more memory-efficient than an adjacency list on sparse graphs"
+      ],
+      "answer": [
+        "Checking whether edge (u, v) exists takes O(1) time",
+        "For an undirected graph, the matrix is symmetric across the main diagonal",
+        "Listing all neighbors of a vertex u takes O(V) time even if u has only one neighbor"
+      ],
+      "explanation": "An adjacency matrix checks M[u][v] in O(1), mirrors every undirected edge as M[u][v] = M[v][u], and must scan all V entries of row u to list u's neighbors (O(V)). The fourth statement is false because an adjacency matrix always uses O(V²) space; O(V + E) space is the key advantage of an adjacency list on sparse graphs.",
+      "tags": ["representation", "adjacency-matrix", "adjacency-list", "complexity"]
+    },
+    {
+      "id": "graph-008",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "Consider a directed weighted graph with vertices 0, 1, 2, 3, 4 and edges 0 → 1 (4), 0 → 2 (1), 2 → 1 (2), 1 → 3 (1), 2 → 3 (5), and 3 → 4 (3). Run Dijkstra's algorithm from source 0. List the final shortest-path distances to vertices 0, 1, 2, 3, 4 in vertex order.",
+      "format": "list",
+      "answer": "0, 3, 1, 4, 7",
+      "hint": "Notice that going 0 → 2 → 1 costs 1 + 2 = 3, which beats the direct edge 0 → 1 of weight 4.",
+      "explanation": "Dijkstra starts with dist[0] = 0 and relaxes 0 → 1 (4) and 0 → 2 (1). Settling 2 next relaxes 2 → 1 to 1 + 2 = 3 (replacing 4) and 2 → 3 to 1 + 5 = 6. Settling 1 relaxes 1 → 3 to 3 + 1 = 4 (replacing 6). Settling 3 relaxes 3 → 4 to 4 + 3 = 7, giving 0, 3, 1, 4, 7. Answering 0, 4, 1, 5, 8 forgets to relax vertex 1 through vertex 2.",
+      "tags": ["dijkstra", "shortest-path", "trace"],
+      "page": "On graph.html: press Clear, turn on Directed and Weighted, add edges 0 → 1 (4), 0 → 2 (1), 2 → 1 (2), 1 → 3 (1), 2 → 3 (5), 3 → 4 (3), and run Dijkstra from 0."
+    },
+    {
+      "id": "graph-009",
+      "type": "truefalse",
+      "difficulty": "medium",
+      "prompt": "In Dijkstra's algorithm, once a vertex is settled (extracted as the minimum from the priority queue), its distance is guaranteed to be final even if the graph contains negative edge weights.",
+      "answer": false,
+      "explanation": "Dijkstra's greedy proof relies on all edge weights being non-negative so that extending a longer path can never produce a smaller total cost. With a negative edge, a path through an unsettled vertex can later beat an already-settled distance, which is why Dijkstra rejects negative edge weights and Bellman-Ford is used instead.",
+      "tags": ["dijkstra", "negative-weights", "shortest-path"]
+    },
+    {
+      "id": "graph-010",
+      "type": "complexity",
+      "difficulty": "hard",
+      "prompt": "What is the worst-case time complexity of Bellman-Ford on a graph with V vertices and E edges stored as an adjacency list or edge list?",
+      "choices": ["O(V · E)", "O((V + E) log V)", "O(V + E)", "O(V²)"],
+      "answer": "O(V · E)",
+      "explanation": "Bellman-Ford runs up to V − 1 passes over all E edges (plus one check pass for negative cycles), taking O(V · E) time in the worst case. O((V + E) log V) is the tempting wrong choice because that is the complexity of binary-heap Dijkstra, while O(V + E) applies to unweighted BFS, DFS, and topological sort.",
+      "tags": ["complexity", "bellman-ford", "shortest-path"]
+    },
+    {
+      "id": "graph-011",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Consider a directed acyclic graph with vertices 0, 1, 2, 3, 4, 5 and edges 5 → 2, 5 → 0, 4 → 0, 4 → 1, 2 → 3, and 3 → 1. Run Kahn's topological sort, always removing the smallest vertex with in-degree 0 from the ready set. What is the resulting topological order?",
+      "format": "list",
+      "answer": "4, 5, 0, 2, 3, 1",
+      "hint": "Compute every vertex's initial in-degree first: only vertices 4 and 5 start with in-degree 0, and 4 is smaller than 5.",
+      "explanation": "Initial in-degrees are in[0] = 2, in[1] = 2, in[2] = 1, in[3] = 1, in[4] = 0, in[5] = 0, so the ready set starts as [4, 5]. Removing 4 decrements 0 and 1 (ready: [5]). Removing 5 brings 0 and 2 to in-degree 0 (ready: [0, 2]). Removing 0 leaves [2], then 2 unlocks 3, and 3 unlocks 1, giving 4, 5, 0, 2, 3, 1. Answering 5, 4, 2, 3, 1, 0 is the DFS post-order reversal rather than Kahn's lexicographically smallest order.",
+      "tags": ["topological-sort", "kahn", "dag", "trace"],
+      "page": "On graph.html: press Clear, turn on Directed, add vertices 0–5 with edges 5 → 2, 5 → 0, 4 → 0, 4 → 1, 2 → 3, 3 → 1, and run Topological sort (Kahn)."
+    },
+    {
+      "id": "graph-012",
+      "type": "predict",
+      "difficulty": "hard",
+      "prompt": "Consider a directed weighted graph with vertices 0, 1, 2, 3 and edges 0 → 1 (4), 0 → 2 (5), 2 → 1 (−3), and 1 → 3 (2). Run Bellman-Ford from source 0. List the final shortest-path distances to vertices 0, 1, 2, 3 in vertex order.",
+      "format": "list",
+      "answer": "0, 2, 5, 4",
+      "hint": "Check whether the negative edge 2 → 1 (−3) creates a shorter path to vertex 1, and remember to propagate that improvement to vertex 3 in the next pass.",
+      "explanation": "In pass 1 (edges in ascending (from, to) order), 0 → 1 sets dist[1] = 4, 0 → 2 sets dist[2] = 5, 1 → 3 sets dist[3] = 6, and 2 → 1 improves dist[1] to 5 + (−3) = 2. In pass 2, 1 → 3 propagates that gain so dist[3] improves to 2 + 2 = 4. Pass 3 makes no changes (early exit), giving 0, 2, 5, 4. Answering 0, 4, 5, 6 misses the negative edge 2 → 1; answering 0, 2, 5, 6 stops after pass 1 without propagating to vertex 3.",
+      "tags": ["bellman-ford", "negative-weights", "shortest-path", "trace"]
+    },
+    {
+      "id": "graph-013",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "After running V − 1 full relaxation passes of Bellman-Ford on a graph with V vertices, how does the algorithm detect a negative-weight cycle reachable from the source?",
+      "choices": [
+        "It runs one extra check pass over all edges; if any reachable edge can still relax a distance, a negative cycle exists",
+        "It checks whether any vertex has a negative distance after V − 1 passes",
+        "It checks whether any edge in the graph has a negative weight before starting pass 1",
+        "It declares a negative cycle whenever pass V − 1 performs zero relaxations"
+      ],
+      "answer": "It runs one extra check pass over all edges; if any reachable edge can still relax a distance, a negative cycle exists",
+      "explanation": "Any simple shortest path has at most V − 1 edges, so after V − 1 passes every true shortest path has already converged; if any reachable edge still strictly lowers a distance on the check pass, the graph must contain a reachable negative cycle. Checking for negative edge weights or negative distances is wrong because acyclic graphs with negative edges can produce valid negative shortest-path distances without any negative cycle, and zero relaxations actually proves there is no reachable negative cycle.",
+      "tags": ["bellman-ford", "negative-cycle", "shortest-path"]
+    },
+    {
+      "id": "graph-014",
+      "type": "multi",
+      "difficulty": "hard",
+      "prompt": "Which of the following statements about graph algorithms in this visualizer are true? Select all that apply.",
+      "choices": [
+        "Iterative DFS pushes neighbors in descending order so the smallest neighbor pops first, matching recursive DFS visit order",
+        "Topological sort requires a directed acyclic graph (DAG) and reports a cycle if vertices remain with non-zero in-degree in Kahn's algorithm",
+        "BFS marks a vertex visited when it is enqueued so each vertex enters the queue at most once",
+        "Topological sort works on undirected graphs by treating each undirected edge as two opposite directed edges"
+      ],
+      "answer": [
+        "Iterative DFS pushes neighbors in descending order so the smallest neighbor pops first, matching recursive DFS visit order",
+        "Topological sort requires a directed acyclic graph (DAG) and reports a cycle if vertices remain with non-zero in-degree in Kahn's algorithm",
+        "BFS marks a vertex visited when it is enqueued so each vertex enters the queue at most once"
+      ],
+      "explanation": "Iterative DFS reverses neighbor pushes so the LIFO stack pops the smallest neighbor first (identical to recursive DFS), Kahn's algorithm flags any leftover non-zero in-degree vertices as containing a cycle, and BFS marks on enqueue to avoid duplicate queue entries. The fourth statement is false: turning an undirected edge u—v into both u → v and v → u immediately creates a 2-cycle, so topological sort rejects undirected graphs.",
+      "tags": ["bfs", "dfs", "topological-sort", "cycles"]
+    },
+    {
+      "id": "graph-015",
+      "type": "predict",
+      "difficulty": "medium",
+      "prompt": "Consider an undirected weighted graph with vertices 0, 1, 2, 3, 4, 5 and edges 0—1 (4), 0—2 (2), 1—2 (5), 1—3 (10), 2—4 (3), 4—3 (4), and 3—5 (11) (the weighted sample graph on graph.html). What is the total weight of its Minimum Spanning Tree (found by either Kruskal or Prim)?",
+      "answer": "24",
+      "hint": "A spanning tree on 6 vertices picks 5 edges with no cycles: sort the edges from cheapest to most expensive and skip any edge that closes a cycle.",
+      "explanation": "Kruskal sorts edges as 0—2 (2), 2—4 (3), 0—1 (4), 3—4 (4), 1—2 (5), 1—3 (10), 3—5 (11). It accepts 0—2 (2), 2—4 (3), 0—1 (4), and 3—4 (4); rejects 1—2 (5) and 1—3 (10) because both close cycles; and accepts 3—5 (11), giving 5 edges with total weight 2 + 3 + 4 + 4 + 11 = 24 (Prim from 0 reaches the same 24). Answering 29 adds the rejected cycle edge 1—2 (5); answering 39 adds all 7 edges.",
+      "tags": ["mst", "kruskal", "prim", "trace"],
+      "page": "On graph.html: turn on Weighted, press Sample graph, and run Minimum spanning tree (Kruskal) or Minimum spanning tree (Prim)."
+    },
+    {
+      "id": "graph-016",
+      "type": "mcq",
+      "difficulty": "hard",
+      "prompt": "How do Kruskal's and Prim's MST algorithms behave on a disconnected undirected weighted graph (two separate connected components)?",
+      "choices": [
+        "Kruskal builds a minimum spanning forest covering every component, while Prim grows one tree covering only the start vertex's component",
+        "Prim builds a minimum spanning forest covering every component, while Kruskal covers only vertex 0's component",
+        "Both algorithms refuse disconnected graphs and return an error",
+        "Both algorithms add a zero-weight bridge edge to merge the components into one tree"
+      ],
+      "answer": "Kruskal builds a minimum spanning forest covering every component, while Prim grows one tree covering only the start vertex's component",
+      "explanation": "Kruskal scans all edges globally in weight order and merges components with Union-Find, so it naturally finds the minimum spanning tree of every component (a minimum spanning forest). Prim expands only via edges incident to its current tree starting from s, so its heap empties once s's component is covered. Thinking both reject disconnected graphs or that Prim jumps across components is a common misconception.",
+      "tags": ["mst", "kruskal", "prim", "disconnected"]
+    }
+  ]
+}

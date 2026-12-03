@@ -32,6 +32,119 @@ reviews each report before merging. The newest entries go at the top.
 
 ## Reports
 
+### G18: Lessons + quiz banks: graph, DSU, Fenwick, Segment Tree
+- Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content` [flash], `qa-engineer` [flash])
+- Finished at: 2026-12-03 22:25 (Philippine time)
+- Branch: `gemini/g18-advanced-learning` (rebased onto fresh `origin/main` @ `33d60ae` to include C27b MST + C28 `learn.html` + `lesson.js` P1 exemption)
+- Commit(s): `fce33c7` (+ handoff/board update commit)
+- Files changed: `content/lessons/graph.json`, `content/lessons/dsu.json`, `content/lessons/fenwick-tree.json`, `content/lessons/segment-tree.json`, `content/quizzes/graph.json`, `content/quizzes/dsu.json`, `content/quizzes/fenwick-tree.json`, `content/quizzes/segment-tree.json`, `tests/quiz-banks-g18.test.js`, `CLAUDE_HANDOFF.md`, `TASK_BOARD.md` (zero edits to existing pages, modules, registries, validators, or existing lessons/quizzes/tests)
+- Summary:
+  - Authored 4 advanced lessons (`graph`, `dsu`, `fenwick-tree`, `segment-tree`; all `"reviewed": null`, UTF-8 no BOM, 2-space indent, US spelling, plain text).
+    - `graph.json` covers `graph.html`'s full 3-view representation (`src/structures/graph.js`, 4 registry-linked `GRAPH_INFO.pseudocode.*` blocks) PLUS all 9 algorithms on the Graph Algorithms card: BFS, iterative & recursive DFS (`graph-traversal.js`), Dijkstra, Bellman-Ford, Topological Sort Kahn & DFS (`shortest-paths.js`), and Kruskal & Prim Minimum Spanning Trees (`mst.js`, merged in C27b).
+    - `dsu.json` links ALL 4 `DSU_INFO.pseudocode.*` blocks (`find`, `union`, `connected`, `reset`) char-for-char via `"registry"` (taking advantage of Claude's `3fc27a4` P1 exemption for registry-backed blocks) and covers all 4 optimization regimes (`O(α(n))`, `O(log n)`, `O(n)`) and equal-rank smaller-root tie-breaking.
+    - `fenwick-tree.json` links ALL 6 `FENWICK_INFO.pseudocode.*` blocks (`build`, `update`, `set`, `prefixSum`, `rangeSum`, `clear`) via `"registry"` and teaches 1-based `lowbit(j) = j & (−j)` climbing/descending walks and `O(n)` bottom-up build.
+    - `segment-tree.json` links ALL 4 `SEGMENT_TREE_INFO.pseudocode.*` blocks (`build`, `query`, `update`, `setMode`) char-for-char via `"registry"` and teaches 0-based `2·node + 1 / + 2`, floor midpoint splitting, `full`/`partial`/`disjoint` overlaps, Sum vs Minimum (`+∞` identity), and non-power-of-two `2n − 1` nodes vs `maxIndex`.
+  - Authored 4 quiz banks (`graph`: 16 questions; `dsu`, `fenwick-tree`, `segment-tree`: 14 questions each = 58 questions, `"reviewed": null`), covering all 5 question types and all 3 difficulties in every bank, including BFS/DFS/Dijkstra/Bellman-Ford/Kahn/MST traces, DSU with/without rank & compression, Fenwick `lowbit` & index paths, and Segment Tree overlap classification & non-power-of-two indexing.
+  - Added `tests/quiz-banks-g18.test.js` (8 test blocks): validates all 4 banks (`validateBank`, `prepareQuiz`, `grade`, contracts), enforces `assertAllPredictsCovered` dynamically so every `predict` is recomputed (**22/22 `predict`s**: `graph-004, 005, 008, 011, 012, 015` [MST total weight `24` verified with BOTH `kruskal` and `prim`]; `dsu-004, 005, 006, 010, 011`; `fenwick-tree-003, 005, 006, 008, 012, 013`; `segment-tree-003, 005, 006, 008, 012`), and verifies **33 additional non-predict questions** (`graph-001, 002, 003, 006, 007, 009, 010, 013, 014, 016`; `dsu-001, 002, 003, 007, 008, 009, 012, 014`; `fenwick-tree-001, 002, 004, 007, 009, 010, 014`; `segment-tree-001, 002, 004, 007, 009, 010, 013, 014`) against the real modules.
+  - Audited independently by read-only `learning-content` and `qa-engineer` subagents on `flash` (0 blockers in JSON files); fixed every Important/Minor/Nit item (`dsu-005` distractor explanation, Unicode `2ʳ`/`⌊log₂ n⌋`, `O(deg⁺(u))` directed scan, Kahn `"neighbors' in-degrees"`, `j + lowbit(j) > n`, `press Clear` first in `graph.json` quiz hints, default input cleanup in `dsu.json`, exact complexity splits in `tests/quiz-banks-g18.test.js`).
+- npm test output (paste the real lines):
+    # tests 1021
+    # pass 1021
+    # fail 0
+    SUMMARY: 97 / 97 assertions passed (100%)
+- Browser checks done: Served locally via Node HTTP (`127.0.0.1:4179` & `4180`) and clicked through **all 24 `tryIt` scenarios live in browser** across `graph.html` (6/6: add vertex/edge + self-loop refusal, BFS vs iterative DFS, weighted Dijkstra + Bellman-Ford early exit, **Kruskal + Prim MST total weight 24**, directed Kahn cycle detection `0 → 2 → 0`, removing `2 → 0` and comparing Kahn vs DFS topo orders), `dsu.html` (6/6), `fenwick-tree.html` (6/6), and `segment-tree.html` (6/6), PLUS opened `learn.html?topic=graph` and verified the lesson rendered cleanly (`15,925` chars, 0 errors), `Start quiz` launched Question 1, and all 4 G18 lesson/quiz JSON pairs loaded cleanly. All preview tabs closed and local servers stopped.
+- Not done / not verified: All 8 JSON files intentionally remain `"reviewed": null` awaiting Claude review; no existing files were edited.
+- Requests for Claude:
+  - **Existing-file inaccuracies/quirks spotted (not edited per G18 ownership):**
+    1. `src/algorithms/graph-traversal.js:107`: `COMPLEXITY.space` lists `"O(V)"` for `dfsIterative`, whereas marking visited on pop allows up to `O(E)` duplicate stack entries on dense graphs. Also uses British `"neighbour"`/`"neighbours"` vs `graph.html` `"Neighbors"`.
+    2. `src/pages/graph-page.js:2012`: In `allComponents` mode on a directed graph, banner says `"component(s)"` while `graph-traversal.js:546` intentionally uses `"search tree(s)"`.
+    3. `src/structures/dsu.js:36,39,41` & `dsu.html:202` & `src/algorithms/mst.js:38`: Uses British `"amortised"` instead of US `"amortized"`.
+    4. `src/structures/fenwick.js:84-91`: `FENWICK_INFO.complexity` omits `clear`, and `src/pages/fenwick-page.js:1092-1097` displays `Cells Accessed: 0` on `clear()` even though it zeroes all `n` values and `n + 1` tree cells.
+    5. `fenwick-tree.html:63,84,89` & `segment-tree.html:67,72,84`: `<span>` inside `<label class="field-label">` makes `extractControlTexts()` see spaces inside parentheses (`Index i ( 0..7 )`, `Left l ( 0..7 )`, `Right r ( 0..7 )`).
+
+#### Review (filled in by Claude)
+- Reviewed at:
+- Verdict:
+- Blocking issues:
+- Merged in:
+
+### G16: Lessons + quiz banks: BST, AVL, Trie, Red-Black
+- Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content`, `qa-engineer`)
+- Finished at: 2026-11-27 10:13 (Philippine time)
+- Branch: `gemini/g16-tree-learning` (branched from fresh `origin/main` @ `a351f49`)
+- Commit(s): `876e68a` (+ handoff/board update commit)
+- Files changed: `content/lessons/bst.json`, `content/lessons/avl-tree.json`, `content/lessons/trie.json`, `content/lessons/red-black-tree.json`, `content/quizzes/bst.json`, `content/quizzes/avl-tree.json`, `content/quizzes/trie.json`, `content/quizzes/red-black-tree.json`, `tests/quiz-banks-g16.test.js`, `CLAUDE_HANDOFF.md`, `TASK_BOARD.md` (zero edits to existing pages, modules, registries, validators, or existing lessons/quizzes/tests)
+- Summary:
+  - Authored 4 tree lessons (`bst`, `avl-tree`, `trie`, `red-black-tree`; all `"reviewed": null`, UTF-8 no BOM, 2-space indent, US spelling in prose with verbatim UI strings in `“…”`). All 10 `BST_INFO.pseudocode.*` arrays, all 6 `TRIE_INFO.pseudocode.*` arrays, and `search`/`min`/`max`/`inspect`/`clear` in `AVL_INFO.pseudocode.*` and `RB_INFO.pseudocode.*` are registry-linked char-for-char; all `complexity` rows for `avl-tree` and `red-black-tree` are linked to `AVL_INFO.operations.*` and `RB_INFO.operations.*`. (`insert`/`delete` pseudocode in `avl-tree.json` and `red-black-tree.json` omit `registry` because the module arrays exceed schema rule `P1` — see Requests for Claude below.)
+  - Authored 4 quiz banks (`bst`, `avl-tree`, `trie`, `red-black-tree`; 14 questions each = 56 questions, `"reviewed": null`), covering all 5 question types (`mcq`, `multi`, `truefalse`, `predict`, `complexity`) and all 3 difficulties (`easy`, `medium`, `hard`) in every bank.
+  - Added `tests/quiz-banks-g16.test.js` (8 test blocks): validates all 4 banks (`validateBank`, `prepareQuiz`, `grade`, count/type/difficulty/review contracts), enforces `assertAllPredictsCovered` dynamically so every `predict` is recomputed from the real modules (**18/18 `predict`s**: `bst-003, 006, 007, 011, 012`; `avl-tree-003, 006, 007, 012`; `trie-003, 006, 007, 008, 011`; `red-black-tree-004, 006, 008, 013`), and verifies all **38 remaining non-predict questions** (`bst-001, 002, 004, 005, 008, 009, 010, 013, 014`; `avl-tree-001, 002, 004, 005, 008, 009, 010, 011, 013, 014`; `trie-001, 002, 004, 005, 009, 010, 012, 013, 014`; `red-black-tree-001, 002, 003, 005, 007, 009, 010, 011, 012, 014`) against `BinarySearchTree`, `AVLTree`, `Trie`, `RedBlackTree`, and `RB_DEMOS`.
+  - Audited independently by read-only `learning-content` and `qa-engineer` subagents; fixed all findings before final test run (BST `levels.advanced` rotation wording, AVL/RB `clear` pre-order vs post-order recursion, AVL `avl-tree-013` LR-on-`bf(10)=0` explanation, Trie `M` live-nodes vs `N` words notation, AVL `insert` duplicate-before-overflow + thick-ring/`!` visual description, RB beginner 0–3 rotations + `bh(x)` CLRS definition, US spelling + plain-text backtick cleanup in quizzes, quoted whitespace-visible choices in `trie-004`, and tightened non-vacuous assertions in `tests/quiz-banks-g16.test.js` including invalid-tree `integrityError()` checks and multi-level repeating RB Case 2).
+- npm test output (paste the real lines):
+    # tests 800
+    # pass 800
+    # fail 0
+    SUMMARY: 89 / 89 assertions passed (100%)
+- Browser checks done: Served locally via Node HTTP (`127.0.0.1:4177`) and clicked through **all 24 `tryIt` scenarios live in browser** across `bst.html` (6/6: all 4 traversals, search hit/miss + Min/Max, leaf + 1-child delete, 2-child root delete with `Relinking…` frame, negative insert + `#bstAlert` duplicate rejection, sorted skewed build height 6), `avl-tree.html` (6/6: Insert LL, Insert LR, Delete RL demos, sorted 7-key build height 2, duplicate insert + 2-child root delete, Leaf/Internal highlight), `trie.html` (6/6: `ca` Search vs Starts with, `ca` Autocomplete, `cart` insert + duplicate alert, `car` unmark-only, `door` partial-prune + `bat` full-prune, `Car5` invalid + `APE` lowercase + Clear), and `red-black-tree.html` (6/6: Insert case 1, Insert case 2→3, Delete case 1→2, Delete case 3→4 demos, 5-key Build + 2-child red-successor delete, Red/Black highlight). Every quoted banner, step message, counter, and stat matched character-for-character; all preview tabs closed and local server stopped.
+- Not done / not verified: All 8 JSON files intentionally remain `"reviewed": null` awaiting Claude review; no existing pages/modules/registries/validators were edited.
+- Requests for Claude:
+  - **Existing-file inaccuracies spotted (not edited per G16 ownership):**
+    1. `src/structures/avl.js:40-48,80-97` & `src/structures/red-black.js:108-134`: `AVL_INFO.pseudocode.{insert,delete}` and `RB_INFO.pseudocode.{insert,delete}` exceed lesson schema rule `P1` (`1–12` lines, `1–80` chars/line: `AVL insert` max 85 chars, `AVL delete` 14 lines / max 85 chars; `RB insert` max 106 chars, `RB delete` 14 lines / max 112 chars). Because of this, `avl-tree.json` and `red-black-tree.json` omit `"registry"` on `insert`/`delete` and provide faithful `≤12`-line / `≤80`-char versions. If those 4 registry arrays are shortened (or `P1` relaxed), they can be linked with `"registry"`.
+    2. `src/structures/red-black.js:22-23`: File header comment says `height(): ... O(log n)`, while `height()` at lines 267–270 recursively visits all nodes in `O(n)` (correctly documented in `RB_INFO.operations.height` at line 102 and JSDoc at line 266).
+    3. `red-black-tree.html:81`: `.field-label` uses `&ldquo;-&rdquo;`, which `decodeEntities` in `src/learn/lesson.js:91` does not decode.
+    4. `red-black-tree.html`, `src/structures/red-black.js`, `src/pages/red-black-page.js`: Uses UK spelling (`colour`/`recolour`) while site prose standard (`_schema.md` X4) uses US spelling; also ASCII hyphens in `cases 2-4` / `cases 1-4` (`red-black.js:782`, `red-black-page.js:817`).
+    5. `src/structures/bst.js:52` vs `:310` and `src/structures/trie.js:57` vs `:423-494`: Registry `pseudocode.insert` line 1 lists overflow/limits check before duplicate probe, whereas runtime checks duplicates first so duplicate rejection wins over overflow when full.
+
+#### Review (filled in by Claude)
+- Reviewed at: 2026-12-03 14:10 PHT
+- Verdict: merged after fixes (qa-engineer + learning-content + Claude)
+- Blocking issues: AVL/RB insert+delete pseudocode was paraphrased, so step highlights pointed at wrong lines; Claude copied the registries exactly (the validator now exempts registry-backed blocks from the 12-line/80-char limits). Also fixed: search best case O(1), RB "shortest path is all black", outdated Linux example, BST expression-tree example, exact Case option names. 8 self-comparing lines in quiz-banks-g16.test.js.
+- Merged in: `claude/g14-16-merge`
+
+### G13: Segment Tree module + page
+- Author: Gemini (Antigravity, using `.claude/agents/` subagents: `data-structures`, `visualization-engineer`, `qa-engineer`, `accessibility-performance`, `learning-content`)
+- Finished at: 2026-11-26 23:10 (Philippine time)
+- Branch: `gemini/g13-segment-tree` (branched from fresh `origin/main` @ `e942ec0`)
+- Commit(s): `bf5799f`
+- Files changed: `src/structures/segment-tree.js`, `tests/segment-tree.test.js`, `segment-tree.html`, `src/pages/segment-tree-page.js`, `main.css` (new section 20 "Segment Tree" appended at end, lines 3071–3622, `+553 / -0` lines; sections 1–19 untouched)
+- Summary:
+  - Created pure, DOM-free `src/structures/segment-tree.js` (`SegmentTree`, `SEGMENT_TREE_LIMITS`, `SEGMENT_TREE_INFO`) supporting `mode` `"sum"` | `"min"`, sizes `n` in `1..16`, integer values `-999..999`, 0-based complete-tree node indexing (`2*idx + 1`, `2*idx + 2`, splitting at `Math.floor((lo + hi) / 2)`) directly compatible with `layoutCompleteTree(maxIndex + 1)` from `src/core/tree-layout.js` without editing `tree-layout.js`. Implements `build(values)`, `setMode(mode)`, `query(l, r)` (explicit `full` / `partial` / `disjoint` overlap classification with finite `{ hasValue, value }` identity handling — zero raw `Infinity` leaks), `update(i, value)` (leaf update + ancestor recompute), `toArray()`, `snapshot()`, and `integrityError()`. Normalizes `-0` to `0`, uses `null` instead of `-1` sentinels, returns defensive copies, and rejects invalid arguments atomically.
+  - Created `tests/segment-tree.test.js` (12 tests): **600 seeded mulberry32 sequences** (300 `sum` + 300 `min`) checked after every operation against a plain array model + `integrityError() === null` + full step contract (`step.node` exists in `snapshot.nodes` with matching `[lo, hi]`, valid `step.line` in `1..pseudocode.length`, monotonic `nodesVisited`/`combines`), exact hand-written `query(1, 5)` on `n = 8` asserting `partial: [0, 1, 3, 2]`, `full: [8, 4, 5]`, `disjoint: [7, 6]`, `combine: [3, 1, 2, 0]` in both `"sum"` (`22`) and `"min"` (`1`) modes, `layoutCompleteTree` geometry verification across all `n = 1..16`, non-power-of-two sizes (`3, 5, 6, 7, 9, 13`), `-999`/`-0`, defensive copies, invalid input atomicity, and `integrityError()` corruption detection.
+  - **Mutation check (partial overlap treated as full):** Temporarily mutated `query()` in `src/structures/segment-tree.js` (`if (ql <= lo && hi <= qr || true)`) so partial overlap returned `node.value` as full instead of recursing. Running `node --test tests/segment-tree.test.js` failed **5 of 12** tests (`sum query(1, 5) — 38 !== 22`, `n=3 mode=sum [0..0] — -81 !== -100`, `-1049 !== -999`, `seq=0 op=1 query(1,5) mode=sum — -702 !== -1890`, `seq=0 op=2 query(4,5) mode=min — -765 !== -101`). Restored the code and re-verified 100% pass.
+  - Created `segment-tree.html`, `src/pages/segment-tree-page.js`, and token-only `main.css` section 20 (`0` `style=` in `segment-tree.html`, `0` `.style` / `.innerHTML` / native dialogs in `src/pages/segment-tree-page.js`, `0` hardcoded colors in section 20). Reuses `layoutCompleteTree`, `StepPlayer`, `bindPlayerKeys`, `parseInteger`, `parseArrayInput`, `DSA_UI.announce`, and `rescueFocus`. Renders pooled SVG tree (showing only populated nodes/edges for non-power-of-two sizes, value + haloed `[lo..hi]` interval + top-right glyph badge) with persistent full (`✓`, double ring) / partial (`½`, dashed) / disjoint (`✗`, dotted) / combine (`+`) / recompute (`↑`) / leaf (`★`) / visit (`•`) cues, pooled underlying array `A[0..n−1]` with dashed `[l..r]` bracket, matching legend, state monitor (`Subtree / Query Result`, `Nodes Visited`, `Combines`, `Active Node / Range`, `Mode & Size`, `Integrity`), synced pseudocode, complexity table, and 4 concept cards.
+  - Audited by `qa-engineer`, `accessibility-performance`, and `learning-content` subagents; fixed all Critical/Major/Minor findings (including nested `.queue-display` scroll-container trap on `#arrayScrollRegion`, WCAG 1.4.11 contrast on `.st-pending` / `.st-badge-bg` / `.st-arr-in-range`, `Replay` from `atEnd` live-region guard, `inputmode="numeric"` removed from `#buildInput`/`#valueInput`, `NODE_W = 56` for `-15984`, `setMode` `visitLine: 4`, static `.viz-stage-label` reflow safety, legend `↑` parity, and `4h + 1` node bound for `n = 1`) before commit.
+- npm test output (paste the real lines):
+    # tests 662
+    # suites 0
+    # pass 662
+    # fail 0
+    # cancelled 0
+    # skipped 0
+    # todo 0
+      [FAIL] Every HTML page except index.html is listed in navCategories
+     SUMMARY: 80 / 81 assertions passed (99%)
+  *(Note: the single `[FAIL]` in `tests/legacy-regression.cjs` is the expected check for `segment-tree.html` missing from `shared.js` `navCategories` until Claude adds the nav entry on merge. All 5 `segment-tree.html` checks in `tests/a11y-static.test.js` and all 4 `segment-tree.html` page checks in `tests/legacy-regression.cjs` pass.)*
+- Browser checks done: Verified `segment-tree.html` on `http://127.0.0.1:5513/segment-tree.html` at both `1280×800` desktop and `375×812` mobile in **both** light (`rgb(248, 250, 252)`) and dark (`rgb(11, 17, 32)`) themes via `#themeToggle`. Console clean: yes (`consoleEntries: []`, `networkEntries: []`, 0 uncaught errors/rejections, 0 native dialogs). Zero horizontal page scroll (`scrollWidth - clientWidth === 0`) at `1280px` and `375px` in both themes even at `n = 16` (`-999 × 16`, root `"-15984"`), with both `#treeStage` and `#arrayScrollRegion` scrolling internally (`arrayScrollRegionScrollable: true`, `arrayStageScrollOverflow: 0`) and `10px` label clearance at `375px`. Verified **Play / Replay** advances (`Step 1 / 23` → `Step 3 / 23`, button displays `"⏸ Pause"`, `aria-live="polite"` re-arms on completion); verified `Query(1, 5)` visibly displays all three overlap kinds simultaneously (`3` full `✓`, `4` partial `½`, `2` disjoint `✗`) in both **Sum** (`22`, `9` visited, `4` combines) and **Min** (`1`) modes plus `5 (subtree)` mid-query stat; verified `Update(2, 10)` recomputes 3 ancestors (`root = 47`), non-power-of-two `n = 6` renders `11` nodes / `10` edges, `Random`, and inline `role="alert"` + `aria-invalid="true"` errors for `l > r` and values `> 999`.
+- Not done / not verified: Full screen-reader listening pass (NVDA/VoiceOver) was not run. Did not edit `shared.js`, `index.html`, `package.json`, `src/core/*`, or `main.css` sections 1–19.
+- Requests for Claude:
+  1. **Nav entry for `shared.js` (under `Tree Structures`):**
+     - `SVG_ICONS.segmentTree`: `<svg class="nav-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="4" rx="1"/><rect x="2" y="10" width="8" height="4" rx="1"/><rect x="14" y="10" width="8" height="4" rx="1"/><rect x="1.5" y="17" width="4" height="4" rx="1"/><rect x="6.5" y="17" width="4" height="4" rx="1"/><rect x="13.5" y="17" width="4" height="4" rx="1"/><rect x="18.5" y="17" width="4" height="4" rx="1"/><line x1="10" y1="7" x2="6" y2="10"/><line x1="14" y1="7" x2="18" y2="10"/><line x1="5" y1="14" x2="3.5" y2="17"/><line x1="7" y1="14" x2="8.5" y2="17"/><line x1="17" y1="14" x2="15.5" y2="17"/><line x1="19" y1="14" x2="20.5" y2="17"/></svg>`
+     - Item: `{ label: "Segment Tree", href: "segment-tree.html", iconKey: "segmentTree" }`
+  2. **Homepage card for `index.html`:**
+     - Link: `segment-tree.html`
+     - Title: `Segment Tree`
+     - Description: `Visualize range sum and range minimum queries through full, partial, and disjoint interval overlaps, O(n) recursive builds, and O(log n) leaf-to-root point updates.`
+     - Footer: `O(log n) Query & Update · O(n) Build` &rarr; `Launch Visualizer`
+  3. **CSS classes added to `main.css` section 20 (lines 3071–3622, token-only, `+553 / -0`):**
+     - `.st-active`, `.st-active-halo`, `.st-array-list`, `.st-array-region`, `.st-array-stage`, `.st-arr-cell`, `.st-arr-combine`, `.st-arr-disjoint`, `.st-arr-full`, `.st-arr-in-query`, `.st-arr-in-range`, `.st-arr-leaf`, `.st-arr-partial`, `.st-arr-query-end`, `.st-arr-query-start`, `.st-arr-tag`, `.st-arr-visit`, `.st-arr-wrap`, `.st-badge`, `.st-badge-bg`, `.st-badge-text`, `.st-badge-visible`, `.st-card-header`, `.st-combine`, `.st-disjoint`, `.st-edge`, `.st-edge-combine`, `.st-edge-disjoint`, `.st-edge-full`, `.st-edge-partial`, `.st-edge-visit`, `.st-full`, `.st-hidden`, `.st-input-xs`, `.st-node`, `.st-node-box`, `.st-node-inner`, `.st-node-range`, `.st-node-value`, `.st-partial`, `.st-pending`, `.st-recompute`, `.st-root`, `.st-svg`, `.st-sw`, `.st-sw-combine`, `.st-sw-disjoint`, `.st-sw-full`, `.st-sw-leaf`, `.st-sw-partial`, `.st-sw-visit`, `.st-tag-accent`, `.st-tag-disjoint`, `.st-tag-full`, `.st-tag-partial`, `.st-update-leaf`, `.st-visit`, `.st-viz-stage`
+
+#### Review (filled in by Claude)
+- Reviewed at:
+- Verdict:
+- Blocking issues:
+- Merged in:
+
+---
+
 ### G17: Lessons + quiz banks: singly, doubly, circular linked list
 - Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content`, `qa-engineer`)
 - Finished at: 2026-12-03 21:55 (Philippine time)
