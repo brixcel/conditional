@@ -18,6 +18,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 | G16 | Lessons + quiz banks: BST, AVL, Trie, Red-Black | Gemini | new content files, `tests/quiz-banks-g16.test.js` | GEMINI_HANDOFF.md#g16 (after G15) |
 | G17 | Lessons + quiz banks: singly, doubly, circular linked list | Gemini | new content files, `tests/quiz-banks-g17.test.js` | GEMINI_HANDOFF.md#g17 (after G16) |
 | G18 | Lessons + quiz banks: graph, DSU, Fenwick, Segment Tree | Gemini | new content files, `tests/quiz-banks-g18.test.js` | GEMINI_HANDOFF.md#g18 (after G17) |
+| G19 | Lesson + quiz bank: Algorithm Techniques | Gemini | new content files, `tests/quiz-banks-g19.test.js` | GEMINI_HANDOFF.md#g19 (after G18) |
 
 **File conflicts to respect:** Gemini adds new files and appends one new section at the end of `main.css`; Claude edits shared files (`shared.js`, `index.html`, `src/core/*`) and merges one `main.css` append at a time.
 
