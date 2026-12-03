@@ -281,14 +281,15 @@ export function validateLesson(lesson, ctx = {}) {
             if ("name" in block) str(`${path}.name`, block.name, 1, 40);
             if (!("lines" in block)) return;
             if (!Array.isArray(block.lines)) { err("TYPE", `${path}.lines`, "must be an array"); return; }
-            if (block.lines.length < 1 || block.lines.length > 12) err("P1", `${path}.lines`, `has ${block.lines.length} lines, allowed 1–12`);
             const hasRegistry = typeof block.registry === "string";
+            // P1 limits do not apply to registry-backed blocks: those must equal the registry exactly (P3).
+            if (!hasRegistry && (block.lines.length < 1 || block.lines.length > 12)) err("P1", `${path}.lines`, `has ${block.lines.length} lines, allowed 1–12`);
             block.lines.forEach((line, j) => {
                 const lp = `${path}.lines[${j}]`;
                 if (typeof line !== "string") { err("TYPE", lp, "must be a string"); return; }
                 if (hasRegistry) registryLines.add(lp);
                 const n = cp(line);
-                if (n < 1 || n > 80) err("P1", lp, `length ${n} is outside 1–80`);
+                if (!hasRegistry && (n < 1 || n > 80)) err("P1", lp, `length ${n} is outside 1–80`);
                 if (/\t/.test(line)) err("P2", lp, "contains a tab (indent with 4 spaces)");
                 const indent = line.match(/^ */)[0].length;
                 if (indent % 4 !== 0) err("P2", lp, `indent of ${indent} spaces is not a multiple of 4`);

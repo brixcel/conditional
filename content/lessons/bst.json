@@ -188,8 +188,8 @@
   "applications": [
     "Ordered maps and sets: a BST (typically self-balancing) maintains sorted keys while supporting lookup, insertion, deletion and predecessor/successor queries.",
     "Range queries: finding all student scores between 75 and 90 walks directly to the start of the range and reads keys in ascending In-Order until passing 90.",
-    "Order statistics and leaderboards: querying the smallest or largest key walks the left or right spine without scanning every stored record.",
-    "Expression and syntax trees: Pre-Order, In-Order and Post-Order traversals produce prefix, infix and postfix forms of hierarchical expressions."
+    "Min/max queries and leaderboards: querying the smallest or largest key walks the left or right spine without scanning every stored record.",
+    "Ordered sets and maps such as C++ std::map or Java TreeMap, which are usually red-black trees built on the BST ordering rule."
   ],
   "misconceptions": [
     {

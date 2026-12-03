@@ -114,7 +114,7 @@
       "format": "list",
       "answer": "40, 30, 15, 10, 20",
       "hint": "Move the last element (15) into index 0 to keep the tree complete, then sift it down toward the larger child.",
-      "explanation": "Extract removes 50 and moves the last leaf (15 at index 5) to index 0 → [15, 30, 40, 10, 20]. Comparing 15 with children 30 (index 1) and 40 (index 2), 40 is larger and beats 15, so swap index 0 and index 2 → [40, 30, 15, 10, 20]. Index 2 is now a leaf, so sift-down stops. Answering [40, 30, 20, 15, 10] assumes the heap is kept sorted, and shifting every element left would destroy the tree structure.",
+      "explanation": "Extract removes 50 and moves the last leaf (15 at index 5) to index 0 → [15, 30, 40, 10, 20]. Comparing 15 with children 30 (index 1) and 40 (index 2), 40 is larger and beats 15, so swap index 0 and index 2 → [40, 30, 15, 10, 20]. Index 2 is now a leaf, so sift-down stops. Answering [40, 30, 20, 15, 10] assumes extract re-sorts the array; sift-down only moves 15 along one path.",
       "tags": [
         "extract",
         "sift-down",

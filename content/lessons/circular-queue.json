@@ -27,7 +27,7 @@
     ],
     "advanced": [
       "In a ring of n slots, front and rear alone distinguish n relative offsets, whereas a queue has n + 1 possible sizes (0 through n). Textbooks resolve this empty-vs-full ambiguity in three standard ways: reserve one unused sentinel slot (usable capacity n − 1), store an explicit size counter, or reserve front = −1 for the empty state. CircularQueue uses front = −1, so all n allocated slots hold data.",
-      "When capacity n is a power of two, low-level systems often replace (i + 1) mod n with a bitwise mask (i + 1) & (n − 1) to avoid integer division. CircularQueue allows any capacity from 2 to 100 and uses standard modulo so arbitrary sizes work cleanly. The minimum capacity is 2 because a 1-slot ring never demonstrates wrap-around.",
+      "When capacity n is a power of two, low-level systems often replace (i + 1) mod n with a bitwise mask (i + 1) & (n − 1) to avoid integer division. CircularQueue allows any capacity from 2 to 100 and uses standard modulo so arbitrary sizes work cleanly. This page requires at least 2 slots.",
       "Unlike the Regular Queue page, this page leaves Dequeue, Peek (Front) and Rear (Last) enabled when the ring is empty so you can trigger and replay an underflow or empty-peek step directly. Dequeue also adds a page-level teaching check that requires typing the current front value in the dequeue input box before CircularQueue.dequeue() runs."
     ]
   },
@@ -155,7 +155,7 @@
     },
     {
       "mistake": "When rear is smaller than front, the queue is corrupted or inverted.",
-      "correction": "Having rear < front is normal after rear wraps around to 0 while front is still ahead. In a 3-slot ring with front = 1 and rear = 0, the queue holds index 1 followed by index 0."
+      "correction": "Having rear < front is normal after rear wraps around to 0 while front is still ahead. In a 3-slot ring with front = 1 and rear = 0, the queue reads index 1, then index 2, then wraps to index 0 (all three slots are full)."
     },
     {
       "mistake": "A circular queue never overflows because it wraps around.",

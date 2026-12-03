@@ -19,10 +19,10 @@
       "Think of numbered storage lockers where a simple formula turns an ID number directly into a locker number. Instead of checking lockers from 0 upward, you walk straight to the computed slot. A hash table stores key-value pairs the same way, using a hash function to turn each key into an array index called a bucket or home slot.",
       "Two different keys can hash to the same index, which is called a collision. For example, when the table size m is 7, keys 10 and 24 both map to index 3 because both leave remainder 3 when divided by 7. How a hash table handles collisions is its collision-resolution strategy.",
       "This page shows three strategies. Separate Chaining hangs a linked list (chain) from each bucket so colliding keys sit together in that bucket. Linear Probing and Quadratic Probing use open addressing: every entry stays inside the flat slot array, and a colliding key probes other slots until it finds an open one.",
-      "The load factor α = n / m measures how full the table is (n entries divided by m slots). As α rises, chains or probe runs get longer. Rehashing creates a fresh table with a new size m and re-inserts every live key under the new hash function."
+      "The load factor α = n / m measures how full the table is (n entries divided by m slots). As α rises, chains or probe runs get longer. Rehashing creates a fresh table with a new (or the same) size m and re-inserts every live key under the new hash function."
     ],
     "intermediate": [
-      "Every strategy on this page uses h(k) = ((k mod m) + m) mod m for integer keys from −9999 to 9999. In JavaScript, raw k % m keeps the sign of k (so −4 % 7 gives −4). Adding m and taking mod m again guarantees a non-negative index in 0..m − 1 for every key, including negative integers.",
+      "Every strategy on this page uses h(k) = ((k mod m) + m) mod m for integer keys from −9999 to 9999. Here k mod m means JavaScript's remainder k % m, which keeps the sign of k (so −4 % 7 gives −4). Adding m and taking mod m again guarantees a non-negative index in 0..m − 1 for every key, including negative integers.",
       "Separate Chaining appends new colliding keys to buckets[h(k)] and updates the value in place if the key already exists. Under uniform hashing, the expected chain length is α = n / m, giving O(1 + α) average time for insert, search, and delete, and O(n + m) space. Because chains can grow, α may exceed 1 without fixed-slot overflow.",
       "Linear Probing checks slots (home + i) mod m for i = 0, 1, …, m − 1, wrapping from m − 1 back to 0. Occupied neighbors merge into long contiguous runs called primary clustering: any key hashing into a run must walk to the end of it, making the cluster longer and slowing later operations.",
       "In Linear and Quadratic Probing, Delete writes a DELETED tombstone instead of EMPTY. Resetting a slot to EMPTY would break search chains for keys placed past that slot after an earlier collision. Search and Delete skip DELETED and stop at EMPTY. Insert remembers the first DELETED slot it meets, keeps probing until EMPTY (or the probe limit) so it never duplicates an existing key, and then reuses that tombstone.",
@@ -31,7 +31,7 @@
     "advanced": [
       "Why Quadratic Probing needs prime m and α ≤ 0.5: for a prime m, the offsets i² mod m for i = 0..⌊m / 2⌋ are all distinct, because i² ≡ j² (mod m) implies m divides (i − j)(i + j), impossible when 0 ≤ j < i ≤ ⌊m / 2⌋. Beyond ⌊m / 2⌋, (m − i)² ≡ i² (mod m) only repeats earlier slots. Before any new insert, n < ⌊m / 2⌋, strictly fewer than the ⌊m / 2⌋ + 1 distinct probe slots, so a free slot always exists.",
       "Implementation details in this repo: table size m is bounded to 3–19. Quadratic Probing accepts only the primes 3, 5, 7, 11, 13, 17, 19 and refuses a new key once n = ⌊m / 2⌋ (updating an existing key at the limit still succeeds, and tombstones do not count toward the limit). Switching strategies carries over live entries and automatically adjusts m if needed.",
-      "Worst-case behavior: if all keys collide, Separate Chaining degrades to O(n). In Linear Probing, tombstones can force an absent-key search to scan all m slots even when n is small (the page table lists O(n) for Linear and O(m) for Quadratic, which stops after ⌊m / 2⌋ + 1 probes). Production tables auto-rehash around α = 0.7 (linear), 0.5 (quadratic), or 1.0 (chaining) for amortized O(1) insert.",
+      "Worst-case behavior: if all keys collide, Separate Chaining degrades to O(n). In Linear Probing, tombstones can force an absent-key search to scan all m slots even when n is small (the page table lists O(n) for Linear and O(m) for Quadratic, which stops after ⌊m / 2⌋ + 1 probes). A common rule of thumb is to rehash around α = 0.7 (linear), 0.5 (quadratic), or 1.0 (chaining) for amortized O(1) insert.",
       "Further open-addressing designs: double hashing uses a second hash function h₂(k) as the probe step, (h₁(k) + i · h₂(k)) mod m, eliminating secondary clustering as well. Modern hash maps also use Robin Hood hashing or SwissTable metadata probing to keep probe lengths short and cache-friendly."
     ]
   },
@@ -181,10 +181,10 @@
     },
     "linear": {
       "best": "O(1)",
-      "average": "O(1 / (1 − α))",
+      "average": "O(1/(1 − α)²) insert",
       "worst": "O(n)",
       "space": "O(m)",
-      "note": "Insert, search, and delete under Linear Probing (α = n / m ≤ 1). Page summary lists O(n) worst case; with tombstones an absent key can probe all m slots."
+      "note": "Knuth: O(1/(1 − α)²) for insert and unsuccessful search, O(1/(1 − α)) for successful search; O(1) when α stays bounded below 1. With tombstones an absent key can probe all m slots."
     },
     "quadratic": {
       "best": "O(1)",

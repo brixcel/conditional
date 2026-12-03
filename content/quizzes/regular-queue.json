@@ -28,7 +28,7 @@
       "difficulty": "easy",
       "prompt": "In LinearQueue on regular-queue.html, a newly allocated empty queue starts with front = 0 and rear = -1.",
       "answer": true,
-      "explanation": "LinearQueue initializes front to 0 and rear to -1 so the first enqueue increments rear to 0 and writes Q[0], giving front = rear = 0 for a single element. Answering False is tempting if you expect both pointers to start at 0 or both at -1 (as in CircularQueue), but starting rear at 0 would make an empty queue indistinguishable from a one-element queue.",
+      "explanation": "LinearQueue initializes front to 0 and rear to -1 so the first enqueue increments rear to 0 and writes Q[0], giving front = rear = 0 for a single element. Answering False is tempting if you expect both pointers to start at 0 or both at -1 (as in CircularQueue). Enqueue increments rear before writing, so rear must start at −1 for the first value to land in Q[0].",
       "tags": ["pointers", "empty"],
       "page": "On regular-queue.html: enter 5 in Max size (1-100), press Set Queue Size, and read the state banner."
     },

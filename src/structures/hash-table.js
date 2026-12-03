@@ -82,9 +82,9 @@ export const HASH_STRATEGIES = {
         name: "Linear Probing",
         summary: "Open addressing: every entry lives directly inside the slot array. On collision at h(k), probe (h(k) + 1) mod m, (h(k) + 2) mod m, … until an empty slot is found. Deletions leave a DELETED tombstone so later probe chains remain reachable.",
         complexity: {
-            insertAvg: "O(1 / (1 − α))",
-            searchAvg: "O(1 / (1 − α))",
-            deleteAvg: "O(1 / (1 − α))",
+            insertAvg: "O(1/(1 − α)²)",
+            searchAvg: "O(1/(1 − α)) hit, O(1/(1 − α)²) miss",
+            deleteAvg: "O(1/(1 − α)) hit, O(1/(1 − α)²) miss",
             worst: "O(n)",
             space: "O(m)",
             loadFactor: "α = n / m ≤ 1 (rehash around α > 0.7 to limit clustering)",

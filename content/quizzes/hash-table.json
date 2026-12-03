@@ -101,7 +101,7 @@
         "O(n²)"
       ],
       "answer": "O(n)",
-      "explanation": "If every key hashes to the same bucket (Separate Chaining) or collides into one long contiguous run (Linear Probing), a search may inspect all n entries before finishing, which is O(n). O(1) is tempting because hash tables give constant expected time at low load factor, but that is an average-case result, not a worst-case guarantee.",
+      "explanation": "If every key hashes to the same bucket (Separate Chaining) or collides into one long contiguous run (Linear Probing), a search may inspect all n entries (with tombstones, up to all m slots) before finishing, which is O(n). O(1) is tempting because hash tables give constant expected time at low load factor, but that is an average-case result, not a worst-case guarantee.",
       "tags": [
         "complexity",
         "worst-case"

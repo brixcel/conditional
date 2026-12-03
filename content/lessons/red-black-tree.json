@@ -17,7 +17,7 @@
     "beginner": [
       "A binary search tree stays fast only if no branch grows much longer than the others. A red-black tree prevents lopsided branches by painting every node either red or black and enforcing five simple color rules whenever keys are added or removed.",
       "The five rules are: (1) every node is red or black, (2) the root is black, (3) every empty child pointer (called NIL) counts as black, (4) a red node cannot have a red child, and (5) every path from a node down to any NIL leaf passes the same number of black nodes.",
-      "Because two reds can never appear in a row, the longest path from the root to a NIL leaf can have at most twice as many nodes as the shortest path (which is all black). That rough balance keeps the tree short without forcing every branch to have identical height.",
+      "Every root-to-NIL path has the same number of black nodes, and red nodes can only sit between them (two reds never touch), so the longest path is at most twice as long as the shortest. That rough balance keeps the tree short without forcing every branch to have identical height.",
       "New keys always start out red so they do not change any path's black count. If a new red node lands under a red parent (a red-red violation), or if deleting a black node leaves a path one black short (a double black), the tree repairs itself by recoloring nodes and doing at most three rotations (sometimes zero)."
     ],
     "intermediate": [
@@ -30,7 +30,7 @@
     "advanced": [
       "Let bh(x) be the CLRS black height of x (black nodes from x down to a NIL leaf, excluding x and including NIL, which equals blackHeight() at the black root). By induction, x's subtree holds at least 2 raised to bh(x), minus 1, internal nodes. Because rule 4 forbids adjacent reds, bh(root) ≥ h / 2, so n + 1 ≥ 2 raised to h / 2 gives h ≤ 2·log₂(n + 1).",
       "Red-black trees trade slightly taller worst-case height (2·log₂(n + 1) vs AVL's 1.44·log₂(n + 2)) for stricter rotation bounds: O(1) rotations per insert (≤ 2) and per delete (≤ 3), plus only one extra bit per node for color. This makes them the default choice in general-purpose ordered containers where inserts and deletes are frequent.",
-      "Two subtle details distinguish src/structures/red-black.js from the CLRS sentinel implementation: first, empty children are plain null instead of a shared T.nil sentinel, so delete fix-up tracks x's parent (xp) explicitly when x is null. Second, two-child delete transplants the successor node itself (never copying keys between nodes) so every surviving key keeps its stable node id for SVG gliding.",
+      "Two subtle details distinguish src/structures/red-black.js from the CLRS sentinel implementation: first, empty children are plain null instead of a shared T.nil sentinel, so delete fix-up tracks x's parent (xp) explicitly when x is null. Second, two-child delete transplants the successor node itself (never copying keys between nodes) so every key keeps its node id and the animation can follow each node.",
       "Also note two query costs in this module: blackHeight() walks the leftmost spine in O(log n) time, counting the black root and excluding the null leaf (so an empty tree has black height 0 and a single black root has 1). Because nodes do not store subtree height, height() performs an O(n) recursive traversal."
     ]
   },
@@ -39,35 +39,36 @@
       "name": "insert(key)",
       "lines": [
         "if tree is full and key is new: return overflow error",
-        "walk from root: key < node → left, key > node → right",
-        "    if key = node.value: reject duplicate",
-        "attach new red leaf z where walk ended (or as root if empty)",
+        "walk down from root: key < node → left, key > node → right",
+        "    if key == node.value: reject duplicate",
+        "attach new RED leaf z where the walk fell off (z is the root if the tree was empty)",
         "while z.parent is red (red-red violation):",
-        "    if uncle is red (case 1):",
-        "        parent, uncle ← black; grandparent ← red; z ← grandparent",
-        "    else:",
-        "        if z is inner child (case 2): rotate parent away; z ← parent",
-        "        rotate grandparent toward uncle (case 3, line)",
-        "        parent ← black; grandparent ← red",
+        "    case 1, uncle red: parent, uncle ← black; grandparent ← red; z ← grandparent",
+        "    case 2, uncle black, triangle: z ← parent; rotate z away from the inner side (now a line)",
+        "    case 3, uncle black, line: rotate grandparent toward the uncle; swap colours of parent and grandparent",
         "root.color ← black"
-      ]
+      ],
+      "registry": "RB_INFO.pseudocode.insert"
     },
     {
       "name": "delete(key)",
       "lines": [
-        "if root = null: return empty error",
-        "walk from root to find z; if missing: return error",
-        "if z has ≤ 1 child: x ← child; transplant(z, x); removed ← z.color",
-        "else: y ← leftmost of z.right; removed ← y.color; x ← y.right",
-        "    transplant(y, x); move y into z's place with z.color",
-        "if removed = red or tree is empty: return",
-        "while x ≠ root and x is black (double black at x, sibling w):",
-        "    case 1 (w red): w ← black; parent ← red; rotate parent toward x",
-        "    case 2 (w, children black): w ← red; x ← parent",
-        "    case 3 (near red, far black): swap w, near colors; rotate w away",
-        "    case 4 (far red): w ← parent.color; parent, far ← black; rotate; stop",
-        "if x is red: x.color ← black"
-      ]
+        "if root == null: return empty error",
+        "walk down from root: key < node → left, key > node → right",
+        "if key not found: return error",
+        "if z has at most one child: x ← that child (or null); transplant(z, x); removed ← z.color",
+        "else: y ← leftmost node of z.right (in-order successor); removed ← y.color",
+        "    x ← y.right; transplant(y, x); y takes z's place and z's colour",
+        "if removed is red: done (no path lost a black node)",
+        "if x is red: x.color ← black; done",
+        "while x is not the root and x is black (x is \"double black\"):",
+        "    case 1, sibling w red: w ← black; parent ← red; rotate parent toward x; w ← new sibling",
+        "    case 2, w black, both children black: w ← red; x ← parent (double black moves up)",
+        "    case 3, w black, far child black, near child red: swap colours of w and near child; rotate w away from x",
+        "    case 4, w black, far child red: w ← parent's colour; parent, far child ← black; rotate parent toward x; stop",
+        "x.color ← black"
+      ],
+      "registry": "RB_INFO.pseudocode.delete"
     },
     {
       "name": "search(key)",
@@ -138,12 +139,11 @@
       "registry": "RB_INFO.operations.delete"
     },
     "search": {
-      "best": "O(log n)",
+      "best": "O(1)",
       "average": "O(log n)",
       "worst": "O(log n)",
       "space": "O(1)",
-      "note": "Height is at most 2·log₂(n + 1). Iterative walk uses O(1) extra space (the visualizer also tracks the path for display).",
-      "registry": "RB_INFO.operations.search"
+      "note": "Best case: the key is at the root. Height is at most 2·log₂(n + 1). Iterative walk uses O(1) extra space (the visualizer also tracks the path for display)."
     },
     "min": {
       "best": "O(log n)",
@@ -196,14 +196,14 @@
   },
   "applications": [
     "Standard library ordered maps and sets, including C++ std::map and std::set and Java TreeMap and TreeSet.",
-    "Linux kernel internals such as the Completely Fair Scheduler (CFS) run queue and virtual memory area tracking via rbtree.",
+    "The Linux kernel's rbtree library, used for example to order runnable tasks in its CPU scheduler.",
     "Ordered event queues and timers that require guaranteed O(log n) insertions, deletions, and minimum-key lookups.",
     "Computational geometry sweep-line algorithms that maintain active segments in sorted order with fast predecessor and successor queries."
   ],
   "misconceptions": [
     {
       "mistake": "New nodes should be inserted black so they never cause a red-red violation.",
-      "correction": "Inserting a black leaf immediately breaks rule 5 (black height) on its path every time. Inserting a red leaf preserves every black height and only causes a red-red violation when its parent happens to be red."
+      "correction": "Inserting a black leaf immediately breaks rule 5 (black height) on every non-empty tree. Inserting a red leaf preserves every black height and only causes a red-red violation when its parent happens to be red."
     },
     {
       "mistake": "Red and black nodes must alternate strictly along every path.",
@@ -221,25 +221,25 @@
   "tryIt": [
     {
       "label": "Insert case 1: red uncle (recolor only)",
-      "action": "Choose Insert case 1, uncle red (left) in the Case dropdown and press “Run Demo”. Then press “⏮ Reset” and step through with “Step ▶”.",
+      "action": "Choose “Insert case 1, uncle red (left): 20B(10R,30R), insert 5” in the Case dropdown and press “Run Demo”. Then press “⏮ Reset” and step through with “Step ▶”.",
       "input": "",
       "expect": "Step 4 flags “[Insert case 1: uncle red (left)] 5 and its parent 10 are both red (red-red violation).” Step 5 recolors 10 and 30 black and 20 red, step 7 recolors root 20 black, and Black Height rises to 2 with zero rotations."
     },
     {
       "label": "Insert case 2 (triangle) into case 3 (line)",
-      "action": "Choose Insert case 2 triangle → case 3 (left) in the Case dropdown and press “Run Demo”, then watch steps 4 through 10.",
+      "action": "Choose “Insert case 2 triangle → case 3 (left): 20B(10R,-), insert 15” in the Case dropdown and press “Run Demo”, then watch steps 4 through 10.",
       "input": "",
       "expect": "Step 5 rotates left around 10 to turn the triangle into a line, step 7 rotates right around 20, and step 8 swaps colors so 15 becomes the black root. Step 10 ends with “The tree has 3 nodes, height 1 and black height 1.”"
     },
     {
       "label": "Delete case 1 (red sibling) into case 2",
-      "action": "Choose Delete case 1, sibling red → case 2 (left) in the Case dropdown and press “Run Demo”.",
+      "action": "Choose “Delete case 1, sibling red → case 2 (left): delete 5” in the Case dropdown and press “Run Demo”.",
       "input": "",
       "expect": "A phantom NIL carries the double black at 10's empty left child. Case 1 recolors and rotates 10 left so sibling 15 is black, then case 2 recolors 15 red and pushes double black onto red parent 10, which turns black at step 10."
     },
     {
       "label": "Delete case 3 (near red) into case 4 (far red)",
-      "action": "Choose Delete case 3 near child red → case 4 (left) in the Case dropdown and press “Run Demo”.",
+      "action": "Choose “Delete case 3 near child red → case 4 (left): delete 5” in the Case dropdown and press “Run Demo”.",
       "input": "",
       "expect": "Case 3 swaps colors of 20 and 15 and rotates 20 right so 15 becomes sibling with red far child 20. Case 4 recolors and rotates 10 left, ending with “The tree has 3 nodes, height 1 and black height 2.”"
     },

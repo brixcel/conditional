@@ -41,11 +41,15 @@ async function repoCtx(fileName, lesson) {
         if (typeof rel === "string" && existsSync(join(ROOT, rel))) modules[rel] = await loadModule(rel);
     }
     const html = (page) => readFileSync(join(ROOT, page), "utf8");
+    // The red-black page builds its "Case" options at run time from RB_DEMOS (red-black-page.js).
+    const demoLabels = lesson.page === "red-black-tree.html"
+        ? Object.values((await loadModule("src/pages/red-black-demos.js")).RB_DEMOS).map((d) => d.label)
+        : [];
     return {
         fileName,
         fileExists: (rel) => existsSync(join(ROOT, rel)),
         registryLookup: (dotted, modulePath) => (modules[modulePath] ? walkDotted(modules[modulePath], dotted) : undefined),
-        pageControls: (page) => extractControlTexts(html(page)),
+        pageControls: (page) => [...extractControlTexts(html(page)), ...(page === lesson.page ? demoLabels : [])],
         pageText: (page) => htmlToText(html(page)),
     };
 }
@@ -86,11 +90,13 @@ for (const file of lessonFiles) {
         }
     });
 
-    test(`lesson ${file}: every “…” control in tryIt.action is a real control and appears in the page text`, () => {
+    test(`lesson ${file}: every “…” control in tryIt.action is a real control and appears in the page text`, async () => {
         const lesson = readLesson(file);
         const html = readFileSync(join(ROOT, lesson.page), "utf8");
-        const controls = extractControlTexts(html);
-        const text = htmlToText(html);
+        // Options built at run time (red-black Case demos) count as controls and page text.
+        const runtime = (await repoCtx(file, lesson)).pageControls(lesson.page).filter((c) => !extractControlTexts(html).includes(c));
+        const controls = [...extractControlTexts(html), ...runtime];
+        const text = [htmlToText(html), ...runtime].join(" ");
         let n = 0;
         for (const t of lesson.tryIt) {
             for (const name of extractCurlyQuoted(t.action)) {
@@ -308,6 +314,22 @@ test("P1–P3: pseudocode lines and registry equality", () => {
     expectRule("P3", (l) => { l.pseudocode[0].lines.pop(); });
     expectRule("P3", (l) => { l.pseudocode[0].registry = "ALGOS.missing.pseudocode"; });
     expectRule("P3", (l) => { l.pseudocode[0].registry = "ALGOS.a.complexity"; });
+});
+
+test("P1 does not apply to registry-backed blocks (more than 12 lines, longer than 80 chars)", () => {
+    const longLines = Array.from({ length: 14 }, (_, i) => (i === 3 ? "x".repeat(95) : `    step ${i}`));
+    const ctx = { ...fakeCtx, registryLookup: (dotted) => (dotted === "ALGOS.long.pseudocode" ? longLines : fakeCtx.registryLookup(dotted)) };
+    const l = baseLesson();
+    l.pseudocode[0] = { name: "Long", lines: [...longLines], registry: "ALGOS.long.pseudocode" };
+    assert.deepEqual(validateLesson(l, ctx).errors, []);
+    // Without a registry the same lines are still rejected.
+    delete l.pseudocode[0].registry;
+    const rules = validateLesson(l, ctx).errors.map((e) => e.rule);
+    assert.ok(rules.includes("P1"));
+    // A registry-backed block must still match the registry exactly.
+    l.pseudocode[0].registry = "ALGOS.long.pseudocode";
+    l.pseudocode[0].lines[0] = "    changed";
+    assert.ok(validateLesson(l, ctx).errors.some((e) => e.rule === "P3"));
 });
 
 test("C1–C4: complexity format and registry equality", () => {

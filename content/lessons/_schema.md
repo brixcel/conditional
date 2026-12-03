@@ -62,6 +62,9 @@ Array of objects, in the order the page shows them:
 | `lines` | string[] | yes | 1–12 lines, each 1–80 chars (P1). Indent with 4 spaces per level, no tabs (P2). |
 | `registry` | string | no | Dotted path to the registry array in `module`, e.g. `SORTING_ALGORITHMS.bubble.pseudocode`. |
 
+- The 12-line and 80-character limits (P1) apply only to blocks without a
+  `registry`. A registry-backed block may be longer, because it must match the
+  registry exactly (P3); the indent rule (P2) still applies.
 - If `registry` is given, `lines` must equal that array exactly, character for
   character, including double spaces (P3). Steps highlight lines by 1-based
   number, so never reword, merge or reorder a registry line here; change the

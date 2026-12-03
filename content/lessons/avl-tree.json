@@ -31,7 +31,7 @@
       "The minimum number of nodes in an AVL tree of height h follows the Fibonacci-like recurrence N(h) = N(h − 1) + N(h − 2) + 1 with N(0) = 1 and N(1) = 2. Solving this yields h < 1.44·log₂(n + 2), tighter than a red-black tree's 2·log₂(n + 1) bound.",
       "After an insert, the first single or double rotation always restores the unbalanced subtree to its pre-insert height, so at most one rotation case occurs per insert. After a delete, a rotation can reduce the subtree's height by 1, which can unbalance a higher ancestor and cause up to O(log n) rotations up to the root.",
       "Compared with red-black trees, AVL trees give slightly faster lookups because they are shorter, at the cost of extra rotations during frequent insertions and deletions. They also store an integer height (or 2-bit balance factor) per node instead of a 1-bit color.",
-      "This implementation keeps no parent pointers: insert and delete record ancestors in a path array of O(log n) space. It uses the edge-count height convention (empty −1, leaf 0) rather than node-count (empty 0, leaf 1), and two-child deletion copies the successor's value into the existing node so node ids stay stable during SVG gliding."
+      "This implementation keeps no parent pointers: insert and delete record ancestors in a path array of O(log n) space. It uses the edge-count height convention (empty −1, leaf 0) rather than node-count (empty 0, leaf 1), and two-child deletion copies the successor's value into the existing node so node ids stay stable and the animation can follow each node."
     ]
   },
   "pseudocode": [
@@ -39,35 +39,39 @@
       "name": "insert(key)",
       "lines": [
         "if tree is full and key is new: return overflow error",
-        "if root = null: root ← new leaf(key, height 0); return",
-        "walk from root: key < node → left, key > node → right",
-        "    if key = node.value: reject duplicate",
-        "attach new leaf(key, height 0) where the walk ended",
-        "for each ancestor on the path, bottom-up:",
-        "    height ← 1 + max(h(left), h(right)); bf ← h(left) − h(right)",
-        "    if bf = +2 and bf(left) ≥ 0: LL → rotateRight(node)",
-        "    if bf = +2 and bf(left) < 0: LR → rotateLeft(left), rotateRight(node)",
-        "    if bf = −2 and bf(right) ≤ 0: RR → rotateLeft(node)",
-        "    if bf = −2 and bf(right) > 0: RL → rotateRight(right), rotateLeft(node)",
-        "    if subtree height did not change: stop"
-      ]
+        "if root == null: root ← new leaf(key) with height 0; return",
+        "walk down from root: key < node → left, key > node → right",
+        "    if key == node.value: reject duplicate",
+        "attach new leaf(key) with height 0 where the walk fell off",
+        "for each node on the path, bottom-up:",
+        "    height ← 1 + max(h(left), h(right));  bf ← h(left) − h(right)",
+        "    if bf = +2 and bf(left) ≥ 0: LL case → rotateRight(node)",
+        "    if bf = +2 and bf(left) < 0: LR case → rotateLeft(left), then rotateRight(node)",
+        "    if bf = −2 and bf(right) ≤ 0: RR case → rotateLeft(node)",
+        "    if bf = −2 and bf(right) > 0: RL case → rotateRight(right), then rotateLeft(node)",
+        "    if the subtree height did not change: stop (ancestors are unaffected)"
+      ],
+      "registry": "AVL_INFO.pseudocode.insert"
     },
     {
       "name": "delete(key)",
       "lines": [
-        "if root = null: return empty error",
-        "walk from root to find key; if missing: return error",
-        "if node has ≤ 1 child: link parent to that child (or null)",
-        "else: succ ← leftmost node of node.right (in-order successor)",
-        "    node.value ← succ.value; link succ's parent to succ.right",
-        "for each ancestor on the path, bottom-up:",
-        "    height ← 1 + max(h(left), h(right)); bf ← h(left) − h(right)",
-        "    if bf = +2 and bf(left) ≥ 0: LL → rotateRight(node)",
-        "    if bf = +2 and bf(left) < 0: LR → rotateLeft(left), rotateRight(node)",
-        "    if bf = −2 and bf(right) ≤ 0: RR → rotateLeft(node)",
-        "    if bf = −2 and bf(right) > 0: RL → rotateRight(right), rotateLeft(node)",
-        "    if subtree height did not change: stop"
-      ]
+        "if root == null: return empty error",
+        "walk down from root: key < node → left, key > node → right",
+        "if key not found: return error",
+        "if node has no children: unlink it from its parent",
+        "if node has one child: link its parent directly to that child",
+        "else: successor ← leftmost node of node.right (in-order successor)",
+        "    copy successor.value into node; replace successor by its right child",
+        "for each node on the path, bottom-up:",
+        "    height ← 1 + max(h(left), h(right));  bf ← h(left) − h(right)",
+        "    if bf = +2 and bf(left) ≥ 0: LL case → rotateRight(node)",
+        "    if bf = +2 and bf(left) < 0: LR case → rotateLeft(left), then rotateRight(node)",
+        "    if bf = −2 and bf(right) ≤ 0: RR case → rotateLeft(node)",
+        "    if bf = −2 and bf(right) > 0: RL case → rotateRight(right), then rotateLeft(node)",
+        "    if the subtree height did not change: stop (ancestors are unaffected)"
+      ],
+      "registry": "AVL_INFO.pseudocode.delete"
     },
     {
       "name": "search(key)",
@@ -136,12 +140,11 @@
       "registry": "AVL_INFO.operations.delete"
     },
     "search": {
-      "best": "O(log n)",
+      "best": "O(1)",
       "average": "O(log n)",
       "worst": "O(log n)",
       "space": "O(1)",
-      "note": "Height stays below 1.44·log₂(n + 2). Iterative walk uses O(1) extra space (the visualizer also stores the visited path for display).",
-      "registry": "AVL_INFO.operations.search"
+      "note": "Best case: the key is at the root. Height stays below 1.44·log₂(n + 2). Iterative walk uses O(1) extra space (the visualizer also stores the visited path for display)."
     },
     "min": {
       "best": "O(log n)",

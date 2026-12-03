@@ -84,10 +84,10 @@
     },
     "insert": {
       "best": "O(1)",
-      "average": "O(1)",
+      "average": "O(log n)",
       "worst": "O(log n)",
       "space": "O(1)",
-      "note": "Appends at index n and sifts up. O(1) average for random keys and best case (1 comparison); worst case climbs the full height ⌊log₂ n⌋. Page table summarizes insert as O(log n)."
+      "note": "Appends at index n and sifts up. Best case is 1 comparison; worst case climbs the full height ⌊log₂ n⌋. The page table lists insert as O(log n), so this lesson does too."
     },
     "extract": {
       "best": "O(1)",

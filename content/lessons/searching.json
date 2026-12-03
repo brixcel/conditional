@@ -17,7 +17,7 @@
     "beginner": [
       "Searching finds whether a target value is inside an array and returns its index. Imagine looking for your paper in an unsorted stack versus finding a word in a dictionary. In an unsorted stack you must check one paper at a time from the top; in a sorted book you can skip huge sections in one step.",
       "Linear Search checks elements from index 0 to n − 1 and stops as soon as it sees the target. It works on any array, sorted or unsorted, because it never assumes anything about the order of values.",
-      "Binary Search requires a sorted array. It always checks the exact middle element of the active range. If the middle value is smaller than the target, the entire left half is ruled out; if larger, the right half is ruled out. Each comparison cuts the remaining range in half.",
+      "Binary Search requires a sorted array. It always checks the middle element mid = ⌊(low + high) / 2⌋; when the range has an even length, this is the lower of the two middle positions. If the middle value is smaller than the target, the left half is ruled out; if larger, the right half is ruled out. Each comparison cuts the remaining range in half.",
       "Interpolation Search also requires a sorted array, but instead of always picking the middle, it estimates where the target should sit based on the smallest and largest values in the range — like opening a dictionary near the back for a word starting with W. On this page, faded bars show eliminated values, and L, M, and H below the bars mark low, mid (or probe), and high."
     ],
     "intermediate": [
