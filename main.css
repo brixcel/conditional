@@ -5854,3 +5854,22 @@ input:disabled, select:disabled {
 .stat-grid > div.gr-hidden {
     display: none;
 }
+
+/* ==========================================================================
+   29. Lesson link on visualizer pages (C29)
+   Quiet secondary link in the page hero pointing to learn.html?topic=<id>.
+   Focus ring comes from the global a:focus-visible rule.
+   ========================================================================== */
+.page-header-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.lesson-link {
+    gap: 8px;
+}
+
+.lesson-link-icon {
+    flex: none;
+}
