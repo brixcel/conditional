@@ -114,8 +114,8 @@
                 <h2 class="card-title">Graph Algorithms</h2>
             </div>
             <p class="concept-body" id="travSummary">
-                Run a traversal (BFS, DFS), a shortest-path algorithm (Dijkstra, Bellman-Ford), a topological
-                sort or a minimum spanning tree (Kruskal, Prim) on the graph above and replay every step below. Ties always go to the smallest vertex ID;
+                Run a traversal (BFS, DFS), a shortest-path algorithm (Dijkstra, Bellman-Ford, or Floyd-Warshall for every
+                pair at once), a topological sort or a minimum spanning tree (Kruskal, Prim) on the graph above and replay every step below. Ties always go to the smallest vertex ID;
                 directed graphs follow out-edges only.
             </p>
             <form class="control-section" id="travForm" novalidate>
@@ -132,6 +132,9 @@
                             <optgroup label="Shortest paths">
                                 <option value="dijkstra">Dijkstra (binary heap)</option>
                                 <option value="bellmanFord">Bellman-Ford</option>
+                            </optgroup>
+                            <optgroup label="All-pairs shortest paths">
+                                <option value="floydWarshall">All-pairs shortest paths (Floyd-Warshall)</option>
                             </optgroup>
                             <optgroup label="Topological sort (directed graphs only)">
                                 <option value="topoKahn">Topological sort (Kahn)</option>
@@ -185,6 +188,7 @@
                 <button type="button" class="btn btn-secondary" id="stepBackBtn" title="Previous step (&larr;)"><span><span aria-hidden="true">&#x25C0;</span> Back</span></button>
                 <button type="button" class="btn" id="playBtn" title="Play / pause (Space)"><span><span aria-hidden="true" id="playIcon">&#x25B6;</span> <span id="playLabel">Play</span></span></button>
                 <button type="button" class="btn btn-secondary" id="stepFwdBtn" title="Next step (&rarr;)"><span>Step <span aria-hidden="true">&#x25B6;</span></span></button>
+                <button type="button" class="btn btn-secondary gr-hidden" id="apspNextPivotBtn" title="Jump to the next pivot k (Floyd-Warshall)"><span>Next pivot <span aria-hidden="true">&#x25B6;</span></span></button>
                 <div class="field field-inline">
                     <label class="field-label" for="speedSelect">Speed</label>
                     <select id="speedSelect">
@@ -280,6 +284,15 @@
                     <span><i class="sw gr-sw-mst-reject"></i> Rejected: would form a cycle (dash-dot line, &ldquo;&#x2717; rejected&rdquo; tag)</span>
                     <span><i class="sw gr-sw-sp-removed"></i> Skipped / earlier rejected (thin dotted, faded)</span>
                 </div>
+                <div class="bar-legend gr-legend gr-hidden" id="apspLegend" aria-hidden="true">
+                    <span><i class="sw gr-sw-trav-current"></i> Pivot k / pair i, j on the graph (double border, &ldquo;k&rdquo; / &ldquo;i&rdquo; / &ldquo;j&rdquo; badge)</span>
+                    <span><i class="sw gr-sw-apsp-pivot"></i> Pivot row and column k in the matrix (shaded, &ldquo;k&rdquo; header tag)</span>
+                    <span><i class="sw gr-sw-apsp-ik"></i> dist[i][k] (solid outline, &ldquo;ik&rdquo; tag)</span>
+                    <span><i class="sw gr-sw-apsp-kj"></i> dist[k][j] (dashed outline, &ldquo;kj&rdquo; tag)</span>
+                    <span><i class="sw gr-sw-apsp-ij"></i> dist[i][j] being decided (double outline, &ldquo;ij&rdquo; tag)</span>
+                    <span><i class="sw gr-sw-apsp-improved"></i> Improved cell (thick outline, &ldquo;old &rarr; new&rdquo; text)</span>
+                    <span><i class="sw gr-sw-trav-tree"></i> Chosen path after the run (thick solid, &ldquo;path #n&rdquo; badge)</span>
+                </div>
             </div>
 
             <div class="grid-2 gr-views-grid">
@@ -334,9 +347,51 @@
                         <tbody id="spTableBody"></tbody>
                     </table>
                 </div>
+                <div class="gr-apsp gr-hidden" id="apspWrap">
+                    <span class="gr-trav-row-label" id="apspDistLabel">Distance matrix dist[i][j] (row i = from, column j = to; &infin; = no path yet)</span>
+                    <div class="scroll-box scroll-box-clean hp-scroll-region gr-apsp-region" id="apspDistRegion"
+                         role="region" aria-labelledby="apspDistLabel" tabindex="0">
+                        <table class="gr-matrix gr-apsp-matrix" id="apspDist">
+                            <caption class="visually-hidden" id="apspDistCaption">Floyd-Warshall distance matrix</caption>
+                            <thead id="apspDistHead"></thead>
+                            <tbody id="apspDistBody"></tbody>
+                        </table>
+                    </div>
+                    <label class="gr-toggle" for="apspShowNext">
+                        <input type="checkbox" id="apspShowNext" aria-controls="apspNextRegion">
+                        <span>Show next-hop matrix</span>
+                    </label>
+                    <div class="gr-hidden" id="apspNextWrap">
+                        <span class="gr-trav-row-label" id="apspNextLabel">Next-hop matrix next[i][j] (first vertex after i on the best path to j; &mdash; = none)</span>
+                        <div class="scroll-box scroll-box-clean hp-scroll-region gr-apsp-region" id="apspNextRegion"
+                             role="region" aria-labelledby="apspNextLabel" tabindex="0">
+                            <table class="gr-matrix gr-apsp-matrix gr-apsp-next" id="apspNext">
+                                <caption class="visually-hidden">Floyd-Warshall next-hop matrix</caption>
+                                <thead id="apspNextHead"></thead>
+                                <tbody id="apspNextBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <form class="gr-apsp-path" id="apspPathForm" novalidate>
+                        <span class="gr-trav-row-label" id="apspPathTitle">Path from u to v</span>
+                        <div class="controls-row">
+                            <div class="field">
+                                <label class="field-label" for="apspFrom">From u</label>
+                                <select id="apspFrom" aria-describedby="apspPathHint"></select>
+                            </div>
+                            <div class="field">
+                                <label class="field-label" for="apspTo">To v</label>
+                                <select id="apspTo" aria-describedby="apspPathHint"></select>
+                            </div>
+                            <button type="submit" class="btn btn-secondary" id="apspPathBtn">Show</button>
+                        </div>
+                        <p class="text-muted gr-mode-hint" id="apspPathHint">Available on the last step, once every distance is final.</p>
+                        <p class="gr-apsp-path-result" id="apspPathResult"></p>
+                    </form>
+                </div>
                 <div class="state-monitor stat-grid">
                     <div><span>Algorithm</span><strong id="travStatAlgo">&mdash;</strong></div>
-                    <div><span>Current</span><strong id="travStatCurrent">&mdash;</strong></div>
+                    <div><span id="travStatCurrentLabel">Current</span><strong id="travStatCurrent">&mdash;</strong></div>
                     <div><span id="travStatVisitedLabel">Visited</span><strong id="travStatVisited">0</strong></div>
                     <div><span id="travStatEdgesLabel">Edges checked</span><strong id="travStatEdges">0</strong></div>
                     <div><span id="travStatComponentLabel">Component</span><strong id="travStatComponent">&mdash;</strong></div>

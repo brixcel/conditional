@@ -5886,3 +5886,166 @@ input:disabled, select:disabled {
 .lesson-link-icon {
     flex: none;
 }
+
+/* ==========================================================================
+   30. All-Pairs Shortest Paths: Floyd-Warshall (C33)
+   Distance / next-hop matrices, path picker and legend swatches on graph.html.
+   Builds on section 17 (.gr-matrix) and sections 21-22 (.gr-trav-*, .gr-sp-*);
+   section 1 tokens only. Prefix gr-apsp- ("fw-" belongs to the Fenwick page).
+   Non-colour cues: pivot row / column = "k" header tag plus shading; ik = solid
+   outline + "ik" tag; kj = dashed inner outline + "kj" tag; ij = double border +
+   "ij" tag; improved cell = thick border plus "old → new" text; next-hop change
+   = "new" tag. Path vertices carry a "path #n" badge on the graph.
+   ========================================================================== */
+.gr-apsp {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* position: relative makes the region the containing block of the cells' absolutely
+   positioned .visually-hidden spans, so they scroll with the table instead of widening the page. */
+.gr-apsp-region {
+    position: relative;
+    min-height: 0;
+    padding: 6px 2px;
+}
+
+.gr-apsp-matrix td,
+.gr-apsp-matrix th {
+    line-height: 1.15;
+}
+
+/* Distances are the main data: full-strength text; ∞ and the diagonal stay muted. */
+.gr-apsp-matrix td {
+    color: var(--text-primary);
+}
+
+.gr-apsp-matrix td.gr-apsp-inf {
+    color: var(--text-muted);
+}
+
+.gr-apsp-matrix td.gr-apsp-pivot {
+    background: var(--primary-subtle);
+    color: var(--text-primary);
+}
+
+.gr-apsp-matrix th.gr-apsp-hdr-pivot {
+    background: var(--primary-subtle);
+    color: var(--text-primary);
+    border-color: var(--bar-compare);
+    border-style: double;
+    border-width: 4px;
+}
+
+.gr-apsp-matrix td.gr-apsp-ik {
+    border-color: var(--bar-select);
+    border-style: solid;
+    border-width: 2px;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.gr-apsp-matrix td.gr-apsp-kj {
+    outline: 2px dashed var(--bar-compare);
+    outline-offset: -5px;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.gr-apsp-matrix td.gr-apsp-ij {
+    border-color: var(--warning);
+    border-style: double;
+    border-width: 4px;
+    background: var(--warning-subtle);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.gr-apsp-matrix td.gr-apsp-improved {
+    border-color: var(--success);
+    border-style: solid;
+    border-width: 3px;
+    background: var(--success-subtle);
+    color: var(--text-primary);
+    font-weight: 800;
+}
+
+.gr-apsp-val,
+.gr-apsp-hdr-id {
+    display: block;
+}
+
+.gr-apsp-tag,
+.gr-apsp-hdr-tag {
+    display: block;
+    font-family: var(--font-main);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+}
+
+.gr-apsp-delta {
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--success-text);
+    white-space: nowrap;
+}
+
+.gr-apsp-path {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.gr-apsp-path-result {
+    min-height: 1.4em;
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.gr-sw-apsp-pivot {
+    background-color: var(--primary-subtle);
+    border: 4px double var(--bar-compare);
+}
+
+.gr-sw-apsp-ik {
+    background-color: var(--bg-card);
+    border: 2px solid var(--bar-select);
+}
+
+.gr-sw-apsp-kj {
+    background-color: var(--bg-card);
+    border: 2px dashed var(--bar-compare);
+}
+
+.gr-sw-apsp-ij {
+    background-color: var(--warning-subtle);
+    border: 4px double var(--warning);
+}
+
+.gr-sw-apsp-improved {
+    background-color: var(--success-subtle);
+    border: 3px solid var(--success);
+}
+
+@media (max-width: 640px) {
+    .gr-apsp-path .field,
+    .gr-apsp-path select {
+        width: 100%;
+    }
+}
+
+/* Kept last so the flex / block rules above never beat the hidden state. */
+.gr-apsp.gr-hidden,
+.gr-apsp-tag.gr-hidden,
+.gr-apsp-hdr-tag.gr-hidden,
+.gr-apsp-delta.gr-hidden {
+    display: none;
+}

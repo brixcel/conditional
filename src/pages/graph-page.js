@@ -8,6 +8,9 @@
  * through the same StepPlayer and views (section 17 classes + section 21 "Graph Traversal").
  * C26: the card became "Graph Algorithms" and also replays Dijkstra, Bellman-Ford and
  * topological sort (Kahn / DFS) from src/algorithms/shortest-paths.js (section 22 classes).
+ * C27b: Kruskal / Prim from src/algorithms/mst.js (section 23 classes, graph-mst-view.js).
+ * C33: Floyd-Warshall from src/algorithms/floyd-warshall.js: V×V distance and next-hop matrices,
+ * "Next pivot" jump and a path picker after the run (section 30 classes, graph-apsp-view.js).
  */
 import { StepPlayer } from "../core/step-player.js";
 import { bindPlayerKeys } from "../core/player-keys.js";
@@ -30,6 +33,14 @@ import {
     primHeapSorted,
     primVertexRows,
 } from "./graph-mst-view.js";
+import { FLOYD_WARSHALL_INFO, floydWarshall } from "../algorithms/floyd-warshall.js";
+import {
+    apspCell,
+    apspNextCell,
+    apspVertexRoles,
+    apspPathSummary,
+    nextPivotIndex,
+} from "./graph-apsp-view.js";
 
 /**
  * Every option of #travAlgo: which module runs it and which registry entry describes it.
@@ -42,6 +53,12 @@ const ALGOS = Object.freeze({
     dfsRecursive: { family: "trav", info: GRAPH_TRAVERSAL_INFO.dfsRecursive },
     dijkstra: { family: "sp", info: SHORTEST_PATHS_INFO.dijkstra },
     bellmanFord: { family: "sp", info: SHORTEST_PATHS_INFO.bellmanFord },
+    floydWarshall: {
+        family: "apsp",
+        label: "All-pairs shortest paths (Floyd-Warshall)",
+        info: FLOYD_WARSHALL_INFO,
+        cx: [FLOYD_WARSHALL_INFO.complexity.timeList, FLOYD_WARSHALL_INFO.complexity.timeMatrix, `${FLOYD_WARSHALL_INFO.complexity.space} (dist + next matrices)`],
+    },
     topoKahn: { family: "topo", method: "kahn", needs: "directed", label: "Topological sort (Kahn)", info: TOPO_INFO.kahn },
     topoDfs: { family: "topo", method: "dfs", needs: "directed", label: "Topological sort (DFS)", info: TOPO_INFO.dfs },
     kruskal: {
@@ -178,6 +195,22 @@ const els = {
     travOrder: $("travOrder"),
     travStatAlgo: $("travStatAlgo"),
     travStatCurrent: $("travStatCurrent"),
+    travStatCurrentLabel: $("travStatCurrentLabel"),
+    apspLegend: $("apspLegend"),
+    apspNextPivotBtn: $("apspNextPivotBtn"),
+    apspWrap: $("apspWrap"),
+    apspDistHead: $("apspDistHead"),
+    apspDistBody: $("apspDistBody"),
+    apspShowNext: $("apspShowNext"),
+    apspNextWrap: $("apspNextWrap"),
+    apspNextHead: $("apspNextHead"),
+    apspNextBody: $("apspNextBody"),
+    apspPathForm: $("apspPathForm"),
+    apspFrom: $("apspFrom"),
+    apspTo: $("apspTo"),
+    apspPathBtn: $("apspPathBtn"),
+    apspPathHint: $("apspPathHint"),
+    apspPathResult: $("apspPathResult"),
     travStatVisited: $("travStatVisited"),
     travStatEdges: $("travStatEdges"),
     travStatComponent: $("travStatComponent"),
@@ -213,6 +246,14 @@ const adjRowPool = [];
 let lastMatrixIdsKey = "";
 let matrixColHeaders = [];
 let matrixBodyGrid = []; // [{ rowHdr, cells: [{ td, vis, sr }] }]
+
+// Floyd-Warshall (C33): result of the loaded run, pooled matrix cells, and the path chosen in
+// the picker. `apspPath.step` pins the overlay to the "done" step it was chosen on.
+let apspRun = null; // { value, steps }
+let apspIdsKey = "";
+let apspDistGrid = null; // { colHdrs, rows: [{ rowHdr, cells: [{ td, val, tag, delta, sr }] }] }
+let apspNextGrid = null;
+let apspPath = null; // { step, path, edges }
 
 const player = new StepPlayer({ onStep: render, baseDelay: 750 });
 player.setSpeed(Number(els.speed.value) || 1);
@@ -459,8 +500,9 @@ function traversalState(step) {
     const frame = {
         kind: step.kind,
         family,
-        current: step.vertex,
-        edge: step.edge,
+        current: step.vertex ?? null,
+        // Floyd-Warshall steps carry no edge; travEdgeState needs null, not undefined.
+        edge: step.edge ?? null,
         relaxed: false,
         edgeKind: null,
         endpoints: new Set(),
@@ -518,6 +560,23 @@ function traversalState(step) {
             note(id, `distance ${step.dist[id] === Infinity ? "infinity" : step.dist[id]}`);
             if (frame.visited.has(id)) note(id, isDijkstra ? "settled" : "reached");
             if (frame.frontier.has(id)) note(id, "in priority queue");
+        }
+    } else if (family === "apsp") {
+        // Pivot k gets the halo; i and j are drawn as endpoints. No edge is "checked": the
+        // comparison is between matrix cells, which may not be single edges at all.
+        frame.current = step.k ?? null;
+        for (const id of [step.i, step.j]) if (id !== null && id !== undefined) frame.endpoints.add(id);
+        for (const [id, label] of apspVertexRoles(step)) {
+            frame.badge.set(id, label);
+            note(id, label.split("=").map((r) => (r === "k" ? "pivot k" : `vertex ${r}`)).join(" and "));
+        }
+        if (apspPath && apspPath.step === step) {
+            for (const [from, to] of apspPath.edges) addEdgeKey(frame.treeKeys, from, to, directed);
+            apspPath.path.forEach((id, n) => {
+                frame.visited.add(id);
+                frame.badge.set(id, `path #${n + 1}`);
+                note(id, `stop ${n + 1} on the chosen path`);
+            });
         }
     } else if (family === "mst") {
         frame.edgeKind = mstEdgeKind(step.type);
@@ -629,7 +688,11 @@ function travEdgeState(trav, u, v, directed) {
 function travEdgeNote(trav, st) {
     let s = "";
     const mst = trav.family === "mst";
-    if (st.isTree) s += trav.family === "sp" ? ", shortest-path tree edge" : mst ? ", MST edge" : ", tree edge";
+    if (st.isTree) {
+        s += trav.family === "sp" ? ", shortest-path tree edge"
+            : trav.family === "apsp" ? ", on the chosen path"
+                : mst ? ", MST edge" : ", tree edge";
+    }
     if (st.isRemoved) s += mst ? ", rejected earlier" : ", removed";
     if (st.isCycle) s += ", on the cycle";
     if (st.isCheck) {
@@ -1491,6 +1554,7 @@ function showLegend(which) {
     els.spLegend.classList.toggle("gr-hidden", which !== "sp");
     els.topoLegend.classList.toggle("gr-hidden", which !== "topo");
     els.mstLegend.classList.toggle("gr-hidden", which !== "mst");
+    els.apspLegend.classList.toggle("gr-hidden", which !== "apsp");
     els.buildLegend.classList.toggle("gr-hidden", which !== "build");
 }
 
@@ -1568,6 +1632,208 @@ function renderMstPanel(step, trav, n) {
     els.travStatExtra.textContent = `${step.pushes} / ${step.pops}`;
 }
 
+/* ---------- Floyd-Warshall panel (C33): distance / next-hop matrices, path picker ---------- */
+
+/**
+ * Builds one V×V table (thead + tbody) once per vertex set and returns the pooled cells.
+ * Every cell: value, role tag and "old → new" spans (aria-hidden; visual only) plus one
+ * visually-hidden sentence for screen readers.
+ */
+function buildApspGrid(headEl, bodyEl, ids, corner) {
+    const span = (cls, hidden = true) => {
+        const el = document.createElement("span");
+        el.className = cls;
+        if (hidden) el.setAttribute("aria-hidden", "true");
+        return el;
+    };
+    const headerCell = (tag, scope, id) => {
+        const th = document.createElement(tag);
+        th.scope = scope;
+        const label = span("gr-apsp-hdr-id", false);
+        label.textContent = String(id);
+        const roleTag = span("gr-apsp-hdr-tag gr-hidden");
+        th.append(label, roleTag);
+        return { th, roleTag };
+    };
+    const headRow = document.createElement("tr");
+    const cornerTh = document.createElement("th");
+    cornerTh.scope = "col";
+    cornerTh.className = "gr-matrix-corner";
+    cornerTh.textContent = corner;
+    const colHdrs = ids.map((id) => headerCell("th", "col", id));
+    headRow.append(cornerTh, ...colHdrs.map((h) => h.th));
+    headEl.replaceChildren(headRow);
+
+    const rows = ids.map((id) => {
+        const tr = document.createElement("tr");
+        const rowHdr = headerCell("th", "row", id);
+        const cells = ids.map(() => {
+            const td = document.createElement("td");
+            const val = span("gr-apsp-val");
+            const tag = span("gr-apsp-tag gr-hidden");
+            const delta = span("gr-apsp-delta gr-hidden");
+            const sr = span("visually-hidden", false);
+            td.append(val, tag, delta, sr);
+            return { td, val, tag, delta, sr };
+        });
+        tr.append(rowHdr.th, ...cells.map((c) => c.td));
+        return { tr, rowHdr, cells };
+    });
+    bodyEl.replaceChildren(...rows.map((r) => r.tr));
+    return { colHdrs, rows };
+}
+
+function ensureApspGrids(ids) {
+    const key = ids.join(",");
+    if (key === apspIdsKey && apspDistGrid) return;
+    apspIdsKey = key;
+    apspDistGrid = buildApspGrid(els.apspDistHead, els.apspDistBody, ids, "i \\ j");
+    apspNextGrid = buildApspGrid(els.apspNextHead, els.apspNextBody, ids, "i \\ j");
+}
+
+/** Header tags: "k" on the pivot row / column, "i" on row i, "j" on column j (text cue). */
+function setApspHeaders(grid, step) {
+    const tagFor = (id, other) => {
+        const parts = [];
+        if (id === other) parts.push(other === step.i ? "i" : "j");
+        if (id === step.k) parts.push("k");
+        return parts.join("=");
+    };
+    step.vertices.forEach((id, x) => {
+        const colTag = tagFor(id, step.j);
+        const rowTag = tagFor(id, step.i);
+        const col = grid.colHdrs[x];
+        col.th.className = id === step.k ? "gr-apsp-hdr-pivot" : "";
+        col.roleTag.textContent = colTag;
+        col.roleTag.className = colTag ? "gr-apsp-hdr-tag" : "gr-apsp-hdr-tag gr-hidden";
+        const row = grid.rows[x].rowHdr;
+        row.th.className = id === step.k ? "gr-apsp-hdr-pivot" : "";
+        row.roleTag.textContent = rowTag;
+        row.roleTag.className = rowTag ? "gr-apsp-hdr-tag" : "gr-apsp-hdr-tag gr-hidden";
+    });
+}
+
+function renderApspMatrices(step) {
+    ensureApspGrids(step.vertices);
+    setApspHeaders(apspDistGrid, step);
+    const n = step.vertices.length;
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            const m = apspCell(step, r, c);
+            const cell = apspDistGrid.rows[r].cells[c];
+            const cls = [];
+            if (m.value === null) cls.push("gr-apsp-inf");
+            if (r === c) cls.push("gr-matrix-diag");
+            if (m.pivot) cls.push("gr-apsp-pivot");
+            for (const role of m.roles) cls.push(`gr-apsp-${role}`);
+            if (m.improved) cls.push("gr-apsp-improved");
+            cell.td.className = cls.join(" ");
+            cell.val.textContent = m.text;
+            cell.tag.textContent = m.tag;
+            cell.tag.className = m.tag ? "gr-apsp-tag" : "gr-apsp-tag gr-hidden";
+            cell.delta.textContent = m.delta;
+            cell.delta.className = m.delta ? "gr-apsp-delta" : "gr-apsp-delta gr-hidden";
+            cell.sr.textContent = m.sr;
+        }
+    }
+    const showNext = els.apspShowNext.checked;
+    els.apspNextWrap.classList.toggle("gr-hidden", !showNext);
+    if (!showNext) return;
+    setApspHeaders(apspNextGrid, step);
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            const m = apspNextCell(step, r, c);
+            const cell = apspNextGrid.rows[r].cells[c];
+            const p = step.vertices.indexOf(step.k);
+            const cls = [];
+            if (r === c) cls.push("gr-matrix-diag");
+            if (p !== -1 && (r === p || c === p)) cls.push("gr-apsp-pivot");
+            if (m.changed) cls.push("gr-apsp-improved");
+            cell.td.className = cls.join(" ");
+            cell.val.textContent = m.text;
+            cell.tag.textContent = m.changed ? "new" : "";
+            cell.tag.className = m.changed ? "gr-apsp-tag" : "gr-apsp-tag gr-hidden";
+            cell.delta.className = "gr-apsp-delta gr-hidden";
+            cell.sr.textContent = m.changed ? `${m.sr}, just changed` : m.sr;
+        }
+    }
+}
+
+function renderApspPanel(step) {
+    renderApspMatrices(step);
+    for (const row of [els.travFrontierRow, els.travCallRow, els.travOrderRow]) row.classList.add("gr-hidden");
+    const isPair = step.i !== null && step.j !== null;
+    els.travStatCurrentLabel.textContent = "Pivot k";
+    els.travStatCurrent.textContent = step.k === null ? "—" : String(step.k);
+    els.travStatVisitedLabel.textContent = "Comparisons";
+    els.travStatVisited.textContent = String(step.comparisons);
+    els.travStatEdgesLabel.textContent = "Updates";
+    els.travStatEdges.textContent = String(step.updates);
+    els.travStatComponentLabel.textContent = "Pair i → j";
+    els.travStatComponent.textContent = isPair ? `${step.i} → ${step.j}` : "—";
+    if (isPair) {
+        els.travStatExtraLabel.textContent = "Via k vs current";
+        const verdict = step.type === "improve" ? "updated" : step.improves ? "shorter" : "keep";
+        els.travStatExtra.textContent = `${step.viaK} vs ${step.oldDist === null ? "∞" : step.oldDist} (${verdict})`;
+    } else {
+        els.travStatExtraLabel.textContent = "Negative cycle";
+        const checked = step.type === "check" || step.type === "done";
+        els.travStatExtra.textContent = !checked
+            ? "not checked yet"
+            : step.negativeCycleVertices.length ? `yes: ${step.negativeCycleVertices.join(", ")}` : "none";
+    }
+
+    // Path picker: only on the final step, when every distance is final.
+    const isDone = step.type === "done";
+    els.apspFrom.disabled = !isDone;
+    els.apspTo.disabled = !isDone;
+    els.apspPathBtn.disabled = !isDone;
+    els.apspPathHint.textContent = isDone
+        ? "Pick two vertices and press Show to draw the shortest path on the graph."
+        : "Available on the last step, once every distance is final.";
+    if (apspPath && apspPath.step !== step) {
+        apspPath = null;
+        els.apspPathResult.textContent = "";
+    }
+}
+
+/** Fill the two path selects with this run's vertices (u = first, v = last by default). */
+function fillApspPathSelects(vertices) {
+    const fill = (select, selected) => {
+        select.replaceChildren(...vertices.map((v) => {
+            const opt = document.createElement("option");
+            opt.value = String(v);
+            opt.textContent = String(v);
+            opt.selected = v === selected;
+            return opt;
+        }));
+    };
+    fill(els.apspFrom, vertices[0]);
+    fill(els.apspTo, vertices[vertices.length - 1]);
+    els.apspPathResult.textContent = "";
+}
+
+/** Redraw the three graph views for the current step (path overlay changed, step did not). */
+function redrawGraphViews(step) {
+    const snap = step.snapshot;
+    renderSvgGraph(step);
+    renderAdjacencyList(step, snapshotToAdjacencyList(snap));
+    renderAdjacencyMatrix(step, snapshotToAdjacencyMatrix(snap));
+}
+
+function handleApspPath(e) {
+    e.preventDefault();
+    const step = player.current;
+    if (!apspRun || !step || step.family !== "apsp" || step.type !== "done") return;
+    const u = Number(els.apspFrom.value);
+    const v = Number(els.apspTo.value);
+    const summary = apspPathSummary(apspRun.value, u, v);
+    apspPath = summary.ok ? { step, path: summary.path, edges: summary.edges } : null;
+    els.apspPathResult.textContent = summary.text;
+    redrawGraphViews(step);
+    window.DSA_UI?.announce?.(summary.text, "polite");
+}
+
 function renderTraversalPanel(step) {
     const isTrav = Boolean(step.traversal);
     els.travPanel.classList.toggle("gr-hidden", !isTrav);
@@ -1581,11 +1847,18 @@ function renderTraversalPanel(step) {
     const trav = traversalState(step);
     const n = step.snapshot.vertices.length;
     els.travPanelTitle.textContent = `Algorithm State: ${info.name}`;
-    els.spTableWrap.classList.toggle("gr-hidden", family === "trav");
+    els.spTableWrap.classList.toggle("gr-hidden", family === "trav" || family === "apsp");
+    els.apspWrap.classList.toggle("gr-hidden", family !== "apsp");
     els.travStatAlgo.textContent = info.short;
+    els.travStatCurrentLabel.textContent = "Current";
     els.travStatCurrent.textContent = trav.current === null ? "—" : String(trav.current);
     els.travStatEdgesLabel.textContent = "Edges checked";
-    els.travStatExtraBox.classList.toggle("gr-hidden", family !== "mst");
+    els.travStatExtraBox.classList.toggle("gr-hidden", family !== "mst" && family !== "apsp");
+
+    if (family === "apsp") {
+        renderApspPanel(step);
+        return;
+    }
 
     if (family === "mst") {
         renderMstPanel(step, trav, n);
@@ -1764,6 +2037,9 @@ function render(step, index, p) {
     els.stepBackBtn.disabled = p.atStart;
     els.resetBtn.disabled = p.atStart;
     els.stepFwdBtn.disabled = p.atEnd;
+    const isApsp = step.family === "apsp";
+    els.apspNextPivotBtn.classList.toggle("gr-hidden", !isApsp);
+    els.apspNextPivotBtn.disabled = !isApsp || nextPivotIndex(p.steps, index) === -1;
 
     window.DSA_UI?.rescueFocus?.(
         prevFocused,
@@ -1796,8 +2072,12 @@ function togglePlayback() {
     else startPlayback({ byUserAction: true });
 }
 
-function loadSteps(steps, { autoPlay = false, landAtEnd = false } = {}) {
+function loadSteps(steps, { autoPlay = false, landAtEnd = false, apsp = null } = {}) {
     if (!steps || steps.length === 0) return;
+    // Any new run (or graph edit) drops the previous Floyd-Warshall result and path overlay.
+    apspRun = apsp;
+    apspPath = null;
+    els.apspPathResult.textContent = "";
     autoPlaying = false;
     userInitiatedPlay = false;
     lastRenderedStep = null;
@@ -2118,7 +2398,7 @@ function syncTraversalInputs() {
     const family = algo.family;
     els.travAll.disabled = family !== "trav";
     if (family !== "trav") els.travAll.checked = false;
-    const startOff = family === "topo" || els.travAlgo.value === "kruskal" || (family === "trav" && els.travAll.checked);
+    const startOff = family === "topo" || family === "apsp" || els.travAlgo.value === "kruskal" || (family === "trav" && els.travAll.checked);
     els.travStart.disabled = startOff;
     if (startOff) {
         els.travStart.setAttribute("aria-invalid", "false");
@@ -2137,6 +2417,10 @@ function syncTraversalInputs() {
         if (els.travAlgo.value === "bellmanFord") {
             notes.push("Negative weights (and negative cycles) cannot be entered here; the detection pass still runs.");
         }
+    } else if (family === "apsp") {
+        notes.push(weighted ? "Edge weights are the costs (1–99)." : "Unweighted graph: every edge costs 1.");
+        notes.push(`Floyd-Warshall finds the shortest path between every pair at once, so the start vertex is not used. ` +
+            `It runs about V³ comparisons (a complete 12-vertex graph gives 1,700+ steps); use “Next pivot” to skip ahead.`);
     } else if (family === "topo") {
         notes.push("Topological sort uses every vertex, so the start vertex is not used.");
     } else if (family === "mst") {
@@ -2158,7 +2442,7 @@ function handleTraverse(e) {
     if (!algo) return;
     const all = algo.family === "trav" && els.travAll.checked;
     let start = null;
-    if (!all && algo.family !== "topo" && kind !== "kruskal") {
+    if (!all && algo.family !== "topo" && algo.family !== "apsp" && kind !== "kruskal") {
         const parsed = algo.family === "mst" ? parseMstStart(els.travStart.value, graph) : parseStartVertex(els.travStart.value, graph);
         if (!parsed.ok) {
             notify(parsed.error, "error");
@@ -2176,6 +2460,7 @@ function handleTraverse(e) {
     if (algo.family === "trav") res = traceTraversal(kind, graph, start, { allComponents: all });
     else if (algo.family === "sp") res = traceShortestPath(kind, graph, start);
     else if (algo.family === "mst") res = traceMst(kind, graph, start);
+    else if (algo.family === "apsp") res = floydWarshall(graph);
     else res = topologicalSort(graph, algo.method);
 
     // A topological sort that finds a cycle is ok:false but still has steps to replay.
@@ -2195,9 +2480,11 @@ function handleTraverse(e) {
         sortedEdges: kind === "kruskal" ? res.value.sortedEdges : null,
         snapshot,
         operation: "traversal",
-        vertexIds: s.vertex === null ? [] : [s.vertex],
+        vertexIds: s.vertex === null || s.vertex === undefined ? [] : [s.vertex],
     }));
-    loadSteps(steps, { autoPlay: false });
+    const apsp = algo.family === "apsp" && res.ok ? { value: res.value } : null;
+    if (apsp) fillApspPathSelects(res.value.vertices);
+    loadSteps(steps, { autoPlay: false, apsp });
 
     const { info } = algo;
     const n = snapshot.vertices.length;
@@ -2215,6 +2502,10 @@ function handleTraverse(e) {
     } else if (algo.family === "sp") {
         const dists = snapshot.vertices.map((v) => `${v}: ${fmtDist(value.dist[v])}`).join(", ");
         summary = `${info.short} from ${start}: distances ${dists}.`;
+    } else if (algo.family === "apsp") {
+        summary = `${info.short}: all-pairs distances for ${n} ${n === 1 ? "vertex" : "vertices"} after ` +
+            `${value.comparisons} comparisons and ${value.updates} updates` +
+            (value.negativeCycle ? `; negative cycle through ${value.negativeCycleVertices.join(", ")}.` : ".");
     } else if (algo.family === "mst") {
         summary = `${info.short}: ${value.edgeCount} ${value.edgeCount === 1 ? "edge" : "edges"}, total weight ${value.totalWeight}` +
             (value.isSpanningTree
@@ -2270,12 +2561,26 @@ const playerControls = {
         autoPlaying = false;
         player.reset();
     }),
+    // Floyd-Warshall only: jump to the next "pivot" step (or the final check after the last one).
+    nextPivot: byUser(() => {
+        if (sidebarOpen()) return;
+        const target = nextPivotIndex(player.steps, player.index);
+        if (target === -1) return;
+        pausePlayback();
+        player.goTo(target);
+    }),
 };
 
 els.playBtn.addEventListener("click", playerControls.toggle);
 els.stepFwdBtn.addEventListener("click", playerControls.next);
 els.stepBackBtn.addEventListener("click", playerControls.prev);
 els.resetBtn.addEventListener("click", playerControls.reset);
+els.apspNextPivotBtn.addEventListener("click", playerControls.nextPivot);
+els.apspShowNext.addEventListener("change", () => {
+    if (player.current && player.current.family === "apsp") renderApspMatrices(player.current);
+    else els.apspNextWrap.classList.toggle("gr-hidden", !els.apspShowNext.checked);
+});
+els.apspPathForm.addEventListener("submit", handleApspPath);
 els.speed.addEventListener("change", () => player.setSpeed(Number(els.speed.value)));
 els.progress.addEventListener("input", byUser(() => {
     const target = Number(els.progress.value);
