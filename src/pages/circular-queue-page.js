@@ -5,7 +5,7 @@
  * Kept from the original inline script: capacity 2–100, values 1–1000, dequeue by
  * typing the front value, ring visual with Front/Rear labels, and status banner + output box.
  * Fixed: when front === rear the two labels were drawn on top of each other; now one
- * "Front & Rear" label. Messages explain the modulo arithmetic (from the module's steps).
+ * "F & R" label. Messages explain the modulo arithmetic (from the module's steps).
  * C20: every operation loads its recorded steps (full check, front/rear pointer moves with
  * wrap-around, store, clear slot) into the step player with the pseudocode line highlighted.
  * The ring is now an SVG built once per capacity and updated per step (no inline styles,
@@ -17,8 +17,9 @@ import { StepPlayer } from "../core/step-player.js";
 import { bindPlayerKeys } from "../core/player-keys.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const SLOT_R = 20;
-const LABEL_MARGIN = 64; // room for "Front & Rear" (about 70 units wide) centred just outside the ring
+const SLOT_R = 24;
+const DENSE_MIN = 11; // above 10 slots the ring is too small for readable labels: drop them and use the readout
+const LABEL_MARGIN = 52; // room for "F & R" (about 55 units wide) centred just outside the ring
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -26,6 +27,7 @@ const els = {
     enqValue: $("enqueueValue"), enqueue: $("cqEnqueueBtn"), deqValue: $("dequeueValue"), dequeue: $("cqDequeueBtn"),
     peek: $("cqPeekBtn"), rear: $("cqRearBtn"), sizeBtn: $("cqSizeBtn"), isEmpty: $("cqIsEmptyBtn"), isFull: $("cqIsFullBtn"),
     status: $("status"), output: $("output"), ring: $("queueContainer"),
+    readout: $("cqReadout"), readoutList: $("cqReadoutList"),
     resetBtn: $("resetBtn"), prevBtn: $("prevBtn"), playBtn: $("playBtn"), nextBtn: $("nextBtn"),
     speed: $("speedSelect"), progress: $("progress"), counter: $("stepCounter"),
     stepMessage: $("stepMessage"), codeHeading: $("codeHeading"), code: $("pseudocode"),
@@ -81,6 +83,7 @@ function unloadPlayer() {
     loaded = false;
     ring = null;
     els.ring.replaceChildren();
+    els.readout.hidden = true;
     els.ring.setAttribute("aria-label", "Circular queue ring (not allocated)");
     els.counter.textContent = "Step 0 / 0";
     els.progress.max = 0;
@@ -152,17 +155,41 @@ function mountRing(n) {
         root.append(g);
         return { g, t };
     };
-    ring = { n, pts, slots, front: pointer(), rear: pointer(), outer: radius + SLOT_R + 22, center };
+    const dense = n >= DENSE_MIN;
+    if (dense) root.classList.add("cq-dense");
+    ring = { n, pts, slots, dense, front: pointer(), rear: pointer(), outer: radius + SLOT_R + 22, center };
     els.ring.replaceChildren(root);
+    els.readout.hidden = !dense;
 }
 
 function placePointer(ptr, idx, text) {
-    if (idx < 0) { ptr.g.setAttribute("display", "none"); return; }
+    if (idx < 0 || ring.dense) { ptr.g.setAttribute("display", "none"); return; }
     const a = ring.pts[idx].angle;
     ptr.g.removeAttribute("display");
     ptr.t.setAttribute("x", String(ring.center + ring.outer * Math.cos(a)));
     ptr.t.setAttribute("y", String(ring.center + ring.outer * Math.sin(a) + 4));
     ptr.t.textContent = text;
+}
+
+/** Dense rings: a plain-text list of the filled slots, in queue order, at normal text size. */
+function renderReadout(slots, front, rear) {
+    const items = [];
+    const n = slots.length;
+    if (front >= 0) {
+        for (let k = 0, i = front; k < n; k++, i = (i + 1) % n) {
+            if (slots[i] === null) break;
+            const role = i === front && i === rear ? " Front & Rear" : i === front ? " Front" : i === rear ? " Rear" : "";
+            const li = document.createElement("li");
+            li.textContent = `[${i}] ${slots[i]}${role}`;
+            items.push(li);
+        }
+    }
+    if (!items.length) {
+        const li = document.createElement("li");
+        li.textContent = "Empty: front = rear = −1";
+        items.push(li);
+    }
+    els.readoutList.replaceChildren(...items);
 }
 
 function toneFor(type) {
@@ -184,15 +211,18 @@ function render(step, index, p) {
         if (s.value.textContent !== text) s.value.textContent = text;
         s.g.classList.toggle("cq-slot-filled", v !== null);
         s.g.classList.toggle("cq-slot-empty", v === null);
+        s.g.classList.toggle("cq-slot-front", front === i);
+        s.g.classList.toggle("cq-slot-rear", rear === i);
         TONES.forEach(t => s.g.classList.toggle(t, t === tone && active.has(i)));
     });
     if (front >= 0 && front === rear) {
-        placePointer(ring.front, front, "Front & Rear");
+        placePointer(ring.front, front, "F & R");
         placePointer(ring.rear, -1, "");
     } else {
-        placePointer(ring.front, front, "Front (F)");
-        placePointer(ring.rear, rear, "Rear (R)");
+        placePointer(ring.front, front, "F");
+        placePointer(ring.rear, rear, "R");
     }
+    if (ring.dense) renderReadout(slots, front, rear);
     // role="img" on the container: its name lists every slot.
     const slotText = slots.map((v, i) => `[${i}] ${v === null ? "empty" : v}`).join(", ");
     els.ring.setAttribute("aria-label", front === -1

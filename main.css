@@ -2904,6 +2904,50 @@ input:disabled, select:disabled {
     height: auto;
 }
 
+/* Labels are sized in SVG units so they stay at or above 12px once the viewBox scales to the stage
+   (ring side is 372 units for 10 slots or fewer, about 0.76 scale at 375px). Larger rings hide
+   them; see .cq-readout. */
+.cq-ring-svg .hp-node-value,
+.cq-ring-svg .hp-node-index { font-size: 17px; }
+.cq-ring-svg.cq-dense .hp-node-value,
+.cq-ring-svg.cq-dense .hp-node-index { display: none; }
+.cq-ring-svg.cq-dense .cq-slot-front .hp-node-circle { stroke-width: 6; }
+.cq-ring-svg.cq-dense .cq-slot-rear .hp-node-circle { stroke-width: 6; stroke-dasharray: 8 4; }
+
+.cq-key {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.cq-readout {
+    margin: 4px 0 12px;
+    font-size: 14px;
+}
+.cq-readout[hidden] { display: none; }
+.cq-readout-title {
+    display: block;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.cq-readout-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    max-height: 168px;
+    overflow: auto;
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    background: var(--bg-stage);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
 .cq-track {
     fill: none;
     stroke: var(--border-strong);
