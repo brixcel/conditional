@@ -5052,6 +5052,536 @@ input:disabled, select:disabled {
 }
 
 /* --------------------------------------------------------------------------
+   22. Shortest Paths & Topological Sort (C26)
+   Dijkstra / Bellman-Ford / Kahn / DFS topo replay on graph.html. Reuses the
+   section 21 .gr-trav-* states; adds removed edges (Kahn), cycle edges and the
+   per-vertex distance / in-degree table. Tokens only; every state has a
+   non-colour cue: removed = thin dotted + faded, cycle = thick dotted + "cycle"
+   badge, stale heap entry = struck through + faded, current table row = double
+   border + "current" text, changed row = bold + dashed border + arrow text.
+   -------------------------------------------------------------------------- */
+.gr-edge.gr-sp-removed {
+    stroke: var(--border-strong);
+    stroke-width: 1.6;
+    stroke-dasharray: 2 4;
+    opacity: 0.55;
+}
+
+.gr-edge.gr-sp-cycle {
+    stroke: var(--danger);
+    stroke-width: 4.6;
+    stroke-dasharray: 1.5 5;
+    stroke-linecap: round;
+}
+
+.gr-node.gr-sp-cycle-vertex .gr-node-circle {
+    stroke: var(--danger);
+    stroke-width: 3.6;
+    stroke-dasharray: 2 3;
+}
+
+.gr-adj-chip.gr-sp-chip-removed {
+    border-style: dotted;
+    opacity: 0.6;
+}
+
+.gr-adj-chip.gr-sp-chip-cycle {
+    border-color: var(--danger);
+    border-style: dotted;
+    border-width: 3px;
+    font-weight: 700;
+}
+
+.gr-adj-chip.gr-sp-chip-stale {
+    text-decoration: line-through;
+    border-style: dotted;
+    opacity: 0.6;
+}
+
+.gr-matrix td.gr-sp-cell-removed {
+    border-style: dotted;
+    opacity: 0.6;
+}
+
+.gr-matrix td.gr-sp-cell-cycle {
+    background: var(--danger-subtle);
+    color: var(--text-primary);
+    border-color: var(--danger);
+    border-style: dotted;
+    border-width: 3px;
+    font-weight: 700;
+}
+
+.gr-sw-sp-removed {
+    height: 0;
+    border-radius: 0;
+    border-top: 2px dotted var(--border-strong);
+    opacity: 0.7;
+}
+
+.gr-sw-sp-cycle {
+    height: 0;
+    border-radius: 0;
+    border-top: 4px dotted var(--danger);
+}
+
+.gr-sp-table-wrap {
+    margin-top: 0;
+}
+
+.gr-sp-caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.gr-sp-table th[scope="row"] {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.gr-sp-table tr.gr-sp-row-current th,
+.gr-sp-table tr.gr-sp-row-current td {
+    background: var(--primary-subtle);
+    border-top: 3px double var(--bar-compare);
+    border-bottom: 3px double var(--bar-compare);
+}
+
+.gr-sp-table tr.gr-sp-row-changed th,
+.gr-sp-table tr.gr-sp-row-changed td {
+    background: var(--success-subtle);
+    border-bottom: 2px dashed var(--bar-sorted);
+    border-style: dashed;
+    font-weight: 700;
+}
+
+.gr-sp-table-wrap.gr-hidden {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   28. Algorithm Techniques (C25)
+   techniques.html: recursion, dynamic programming, greedy and backtracking demos.
+   Reuses sections 12/14/15 (.bar-legend .sw-*, .hp-node .hp-edge, .hp-scroll-region,
+   .cx-table, .pseudocode, .stat-grid); section 1 tokens only. Every state has a
+   non-colour cue (dash/dot pattern, glyph or text) that the legends name.
+   Classes: .tq-page .tq-hidden .tq-limit .tq-hint .tq-panel .tq-stage-left
+            .tq-stack .tq-frame .tq-frame-top .tq-frame-tag .tq-frame-label .tq-frame-depth .tq-frame-empty
+            .tq-tree-svg .tq-n-active .tq-n-wait .tq-n-done .tq-n-just .tq-n-repeat .tq-n-found
+            .tq-n-pruned .tq-n-dead .tq-n-failed .tq-edge .tq-edge-path .tq-edge-label .tq-node-sub .tq-badge
+            .tq-counts .tq-row-repeat .tq-svg-fluid .tq-hanoi .tq-peg .tq-peg-base .tq-peg-label
+            .tq-disc .tq-disc-rect .tq-disc-text .tq-disc-marker .tq-disc-moved .tq-readout
+            .tq-table-wrap .tq-grid .tq-caption .tq-corner .tq-row-head .tq-cell .tq-cell-value .tq-mark
+            .tq-cell-empty .tq-cell-current .tq-cell-source .tq-cell-path .tq-items .tq-item .tq-item-taken
+            .tq-chips .tq-chip .tq-chip-value .tq-chip-tag .tq-chip-current .tq-chip-used .tq-chip-untried
+            .tq-chip-none .tq-subhead .tq-verdict .tq-compare
+            .tq-act-svg .tq-act .tq-act-bar .tq-act-label .tq-act-status .tq-act-pending .tq-act-current
+            .tq-act-selected .tq-act-rejected .tq-axis .tq-grid-line .tq-axis-label .tq-lastend .tq-lastend-label
+            .tq-board .tq-sq .tq-sq-glyph .tq-sq-light .tq-sq-dark .tq-sq-queen .tq-sq-solved .tq-sq-placed
+            .tq-sq-conflict .tq-sq-attacker .tq-sq-line .tq-sq-removed .tq-row-current
+            .tq-cx-tech .tq-cx-note .tq-sw-repeat .tq-sw-disc .tq-sw-empty .tq-sw-line
+   -------------------------------------------------------------------------- */
+
+/* [hidden] must win over the flex/grid display rules of reused classes. */
+.tq-page [hidden],
+.tq-hidden { display: none !important; }
+
+.tq-limit { font-weight: 400; color: var(--text-muted); }
+.tq-hint { margin-top: 8px; font-size: 0.9rem; }
+
+.tq-panel { padding-top: 14px; }
+/* In-flow stage label: long labels wrap at 375px instead of overlapping the content. */
+.tq-panel > .viz-stage-label {
+    position: static;
+    align-self: flex-start;
+    margin-bottom: 10px;
+}
+.tq-stage-left { align-items: stretch; }
+
+/* Call stack column: top frame first. */
+.tq-stack {
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-height: 280px;
+    overflow-y: auto;
+}
+.tq-frame {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 6px 10px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+.tq-frame-top {
+    border: 2.5px dashed var(--bar-compare);
+    background: var(--warning-subtle);
+    font-weight: 700;
+}
+.tq-frame-tag {
+    min-width: 5.5em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+.tq-frame-top .tq-frame-tag { color: var(--warning-text); }
+.tq-frame-depth { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); }
+.tq-frame-empty { padding: 6px 10px; }
+
+/* Call tree and subset tree (SVG). */
+.tq-tree-svg .hp-node.tq-n-active .hp-node-circle {
+    fill: var(--warning-subtle);
+    stroke: var(--bar-compare);
+    stroke-width: 3;
+    stroke-dasharray: 5 3;
+}
+.tq-tree-svg .hp-node.tq-n-wait .hp-node-circle {
+    fill: var(--primary-subtle);
+    stroke: var(--bar-select);
+    stroke-width: 3;
+    stroke-dasharray: 1.5 3;
+    stroke-linecap: round;
+}
+.tq-tree-svg .hp-node.tq-n-done .hp-node-circle {
+    fill: var(--success-subtle);
+    stroke: var(--bar-sorted);
+    stroke-width: 2.5;
+}
+.tq-tree-svg .hp-node.tq-n-just .hp-node-circle,
+.tq-tree-svg .hp-node.tq-n-found .hp-node-circle { stroke-width: 4.5; }
+.tq-tree-svg .hp-node.tq-n-pruned .hp-node-circle {
+    fill: var(--danger-subtle);
+    stroke: var(--bar-swap);
+    stroke-width: 3;
+    stroke-dasharray: 6 2 2 2;
+}
+.tq-tree-svg .hp-node.tq-n-dead .hp-node-circle,
+.tq-tree-svg .hp-node.tq-n-failed .hp-node-circle {
+    fill: var(--bg-subtle);
+    stroke: var(--text-muted);
+    stroke-width: 2;
+    stroke-dasharray: 2 2;
+}
+.tq-tree-svg .hp-node.tq-n-failed { opacity: 0.75; }
+.tq-tree-svg .hp-node.tq-n-active.tq-n-pruned .hp-node-circle,
+.tq-tree-svg .hp-node.tq-n-active.tq-n-dead .hp-node-circle,
+.tq-tree-svg .hp-node.tq-n-active.tq-n-found .hp-node-circle { stroke-width: 4.5; }
+.tq-tree-svg .tq-edge-path .hp-edge {
+    stroke: var(--bar-select);
+    stroke-width: 3;
+    stroke-dasharray: 5 3;
+}
+.tq-edge-label { font-size: 11px; font-weight: 700; fill: var(--text-secondary); }
+.tq-node-sub { font-size: 10.5px; }
+.tq-badge { fill: var(--danger-text); font-size: 11px; font-weight: 700; }
+.tq-tree-svg .hp-node.tq-n-repeat .hp-node-value { fill: var(--danger-text); }
+
+.tq-counts .tq-row-repeat th,
+.tq-counts .tq-row-repeat td { font-weight: 700; color: var(--danger-text); }
+
+/* Tower of Hanoi. */
+.tq-svg-fluid {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    margin: 0 auto;
+}
+.tq-peg { fill: var(--border-strong); }
+.tq-peg-base { fill: var(--text-muted); }
+.tq-peg-label {
+    fill: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+.tq-disc-rect {
+    fill: var(--primary-subtle);
+    stroke: var(--primary-light);
+    stroke-width: 2;
+}
+.tq-disc-text {
+    fill: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+.tq-disc-marker {
+    display: none;
+    fill: var(--primary-text);
+    font-size: 12px;
+    text-anchor: middle;
+}
+.tq-disc-moved .tq-disc-rect {
+    fill: var(--warning-subtle);
+    stroke: var(--bar-select);
+    stroke-width: 3;
+    stroke-dasharray: 1.5 3;
+    stroke-linecap: round;
+}
+.tq-disc-moved .tq-disc-marker { display: inline; }
+.tq-readout {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+/* DP tables (1-D strip and 2-D grid). */
+.tq-table-wrap { width: 100%; margin-top: 0; }
+.tq-grid {
+    border-collapse: collapse;
+    margin: 0 auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+.tq-grid th,
+.tq-grid td {
+    min-width: 2.4em;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+}
+.tq-grid th {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.tq-grid td { background: var(--bg-card); color: var(--text-primary); }
+.tq-grid .tq-row-head { text-align: left; }
+.tq-corner { font-size: 0.68rem; }
+.tq-caption {
+    caption-side: top;
+    padding: 0 0 6px;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-align: left;
+}
+.tq-cell-value { display: block; }
+.tq-mark {
+    display: block;
+    min-height: 0.8rem;
+    font-size: 0.68rem;
+    line-height: 1.1;
+    color: var(--text-secondary);
+}
+.tq-grid .tq-cell-empty { color: var(--text-muted); }
+.tq-grid .tq-cell-path {
+    background: var(--success-subtle);
+    box-shadow: inset 0 0 0 3px var(--bar-sorted);
+    font-weight: 700;
+}
+.tq-grid .tq-cell-source {
+    background: var(--primary-subtle);
+    outline: 2px dotted var(--bar-select);
+    outline-offset: -3px;
+}
+.tq-grid .tq-cell-current {
+    background: var(--warning-subtle);
+    outline: 3px dashed var(--bar-compare);
+    outline-offset: -3px;
+    font-weight: 700;
+}
+.tq-items {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 16px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+.tq-item-taken { color: var(--success-text); font-weight: 700; }
+
+/* Greedy coins. */
+.tq-chips {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+.tq-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    min-height: 52px;
+    padding: 4px 8px;
+    border: 2px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+.tq-chip-value { font-size: 1rem; }
+.tq-chip-tag { font-size: 0.68rem; font-weight: 600; color: var(--text-secondary); }
+.tq-chip-used { border-color: var(--bar-sorted); background: var(--success-subtle); }
+.tq-chip-current { border: 3px dashed var(--bar-compare); background: var(--warning-subtle); }
+.tq-chip-untried { opacity: 0.6; border-style: dotted; }
+.tq-chip-none { padding: 4px 0; font-size: 0.85rem; }
+.tq-subhead {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+}
+.tq-verdict { margin-top: 14px; text-align: center; font-weight: 700; }
+.tq-compare { width: 100%; margin-top: 6px; }
+
+/* Activity selection timeline (SVG, scrolls below 540px). */
+.tq-act-svg {
+    display: block;
+    width: 100%;
+    min-width: 540px;
+    height: auto;
+}
+.tq-act-label,
+.tq-act-status {
+    font-size: 12px;
+    dominant-baseline: central;
+}
+.tq-act-label { fill: var(--text-primary); font-family: var(--font-mono); }
+.tq-act-status { fill: var(--text-secondary); font-weight: 600; }
+.tq-act-bar { fill: var(--bar-default); stroke: var(--border-strong); stroke-width: 1.5; }
+.tq-act-pending .tq-act-bar { opacity: 0.55; }
+.tq-act-current .tq-act-bar {
+    fill: var(--bar-compare);
+    stroke: var(--text-primary);
+    stroke-width: 2.5;
+    stroke-dasharray: 5 3;
+}
+.tq-act-selected .tq-act-bar { fill: var(--bar-sorted); stroke: var(--success-text); stroke-width: 2; }
+.tq-act-rejected .tq-act-bar {
+    fill: var(--bar-swap);
+    stroke: var(--danger-text);
+    stroke-dasharray: 6 2 2 2;
+    opacity: 0.45;
+}
+.tq-act-current .tq-act-status { fill: var(--warning-text); }
+.tq-act-selected .tq-act-status { fill: var(--success-text); }
+.tq-act-rejected .tq-act-status { fill: var(--danger-text); }
+.tq-axis { stroke: var(--text-muted); stroke-width: 1.5; }
+.tq-grid-line { stroke: var(--border); stroke-width: 1; }
+.tq-axis-label {
+    fill: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-anchor: middle;
+}
+.tq-lastend { stroke: var(--primary-text); stroke-width: 2; stroke-dasharray: 4 3; }
+.tq-lastend-label {
+    fill: var(--primary-text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+/* N-Queens board. */
+.tq-board { border-collapse: collapse; margin: 0 auto; font-family: var(--font-mono); }
+.tq-board th { padding: 4px 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
+.tq-sq {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-size: 1.45rem;
+    line-height: 1;
+    text-align: center;
+    vertical-align: middle;
+}
+.tq-sq-light { background: var(--bg-card); }
+.tq-sq-dark { background: var(--bg-subtle); }
+.tq-board .tq-sq-queen { background: var(--success-subtle); }
+.tq-board .tq-sq-solved { box-shadow: inset 0 0 0 3px var(--bar-sorted); }
+.tq-board .tq-sq-placed {
+    background: var(--primary-subtle);
+    outline: 3px dotted var(--bar-select);
+    outline-offset: -4px;
+}
+.tq-board .tq-sq-conflict {
+    background-color: var(--danger-subtle);
+    background-image: repeating-linear-gradient(180deg, transparent 0 5px, var(--danger-border) 5px 7px);
+    color: var(--danger-text);
+    font-weight: 700;
+}
+.tq-board .tq-sq-attacker {
+    background: var(--warning-subtle);
+    outline: 3px dashed var(--bar-compare);
+    outline-offset: -4px;
+    color: var(--warning-text);
+    font-size: 1.15rem;
+}
+.tq-board .tq-sq-line { background: var(--warning-subtle); color: var(--warning-text); }
+.tq-board .tq-sq-removed {
+    color: var(--text-muted);
+    outline: 2px dotted var(--border-strong);
+    outline-offset: -4px;
+}
+.tq-board .tq-row-current { color: var(--primary-text); font-weight: 700; }
+
+/* Complexity table: the notes column wraps. */
+.tq-cx-tech { font-family: var(--font-main); color: var(--text-secondary); }
+.cx-table .tq-cx-note { min-width: 220px; white-space: normal; font-family: var(--font-main); }
+
+/* Legend swatches unique to this page. */
+.tq-sw-repeat { background-color: var(--bg-card); border: 2px solid var(--danger-text); }
+.tq-sw-repeat::after {
+    content: "\21BB";
+    position: absolute;
+    inset: 0;
+    font-size: 0.7rem;
+    line-height: 12px;
+    text-align: center;
+    color: var(--danger-text);
+}
+.tq-sw-disc { background-color: var(--primary-subtle); border: 2px solid var(--primary-light); }
+.tq-sw-empty { background-color: var(--bg-card); border: 2px dotted var(--border-strong); }
+.tq-sw-line { background-color: transparent; border-left: 3px dashed var(--primary-text); border-radius: 0; }
+
+@media (max-width: 640px) {
+    .tq-panel { padding-left: 12px; padding-right: 12px; }
+    .tq-sq { width: 40px; height: 40px; font-size: 1.2rem; }
+    .tq-grid th,
+    .tq-grid td { min-width: 2em; padding: 3px 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tq-tree-svg .hp-node-circle { transition: none; }
+}
+
+/* --------------------------------------------------------------------------
    27. Learn & Quiz (C28)
    learn.html: topic index, lesson view (level tabs, pseudocode, complexity) and
    the quiz runner. Tokens only, no inline styles. Every state has a text cue as

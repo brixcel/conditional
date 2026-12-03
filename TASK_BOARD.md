@@ -16,6 +16,8 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 | G14 | Lessons: regular/circular/priority queue, heap, hash table, searching | Gemini | `content/lessons/*` (new files) | GEMINI_HANDOFF.md#g14 |
 | G15 | Quiz banks for the same six pages | Gemini | `content/quizzes/*` (new), `tests/quiz-banks-g15.test.js` | GEMINI_HANDOFF.md#g15 (after G14) |
 | G16 | Lessons + quiz banks: BST, AVL, Trie, Red-Black | Gemini | new content files, `tests/quiz-banks-g16.test.js` | GEMINI_HANDOFF.md#g16 (after G15) |
+| G17 | Lessons + quiz banks: singly, doubly, circular linked list | Gemini | new content files, `tests/quiz-banks-g17.test.js` | GEMINI_HANDOFF.md#g17 (after G16) |
+| G18 | Lessons + quiz banks: graph, DSU, Fenwick, Segment Tree | Gemini | new content files, `tests/quiz-banks-g18.test.js` | GEMINI_HANDOFF.md#g18 (after G17) |
 
 **File conflicts to respect:** Gemini adds new files and appends one new section at the end of `main.css`; Claude edits shared files (`shared.js`, `index.html`, `src/core/*`) and merges one `main.css` append at a time.
 
@@ -27,6 +29,9 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C25 | Algorithm Techniques: recursion, DP, greedy, backtracking modules (11 demos, 300 inputs each vs brute force) + techniques.html; main.css section 28 | Claude (algorithms + visualization-engineer agents) | 2026-11-27 02:36 (merged to `main`) |
+| C26 | Dijkstra (binary heap), Bellman-Ford (early exit, negative-cycle detection on raw edge lists), topological sort (Kahn + DFS) in `src/algorithms/shortest-paths.js`; 1,200 graphs vs Floyd-Warshall/reference; Graph Algorithms card on graph.html; main.css section 22 | Claude (algorithms agent) | 2026-11-27 02:33 (merged to `main`) |
+| C27 | Kruskal (reuses Gemini's DSU) and Prim (binary heap) module `src/algorithms/mst.js` with traced steps; 300 graphs vs brute force. Page panel follows after C26 | Claude (algorithms agent) | 2026-11-27 02:29 (merged to `main`, module only) |
 | C24 | Singly, doubly and circular linked-list pages on the step player (pointer walks, every re-pointed link old → new, head/tail changes, ring wrap); shared `src/core/list-renderer.js`; main.css section 20. Every page now has play/step/keyboard controls | Claude (visualization-engineer agent) | 2026-11-27 02:26 (merged to `main`) |
 | G13 | Segment Tree module + page; Claude renumbered its CSS section (26) at merge | Gemini (reviewed by qa-engineer + Claude) | 2026-11-27 02:22 (merged to `main`) |
 | G12 | Fenwick Tree (BIT) module + page; Claude renumbered its CSS section (25) at merge | Gemini (reviewed by qa-engineer + Claude) | 2026-11-27 02:22 (merged to `main`) |
