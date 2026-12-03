@@ -533,6 +533,13 @@ messages the modules produce. Trace every tryIt on the real page, including the 
 **Done when:** as G14 and G15.
 
 ---
+> **Review notes from G14–G16 (apply to G17, G18 and G19):**
+> 1. Pseudocode blocks must be copied *exactly* from the module's `*_INFO.pseudocode` registry, with the `registry` key set. Never paraphrase or merge lines: the page highlights steps by line number, so a reworded block points students at the wrong line. (The validator now exempts registry-backed blocks from the 12-line / 80-character limits.) If something still doesn't fit, say so in your report.
+> 2. Quote dropdown options with their full visible text, even when it is long.
+> 3. Don't invent reasons for page limits ("minimum 2 because…"); state the limit plainly.
+> 4. Real-world examples must be current and accurate; when unsure, pick a well-known textbook use.
+> 5. In quiz tests, derive every answer from the real module; avoid comparing a stored string with a copy of itself.
+
 ## G17: Lessons + quiz banks for the linked-list pages <a id="g17"></a>
 **Status: ready after you report G16.** Start from fresh `main` on branch `gemini/g17-list-learning`.
 **Files you own:** new `content/lessons/singly-linked-list.json`, `doubly-linked-list.json`, `circular-linked-list.json`,
