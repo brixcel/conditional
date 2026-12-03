@@ -29,6 +29,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C27b | Kruskal + Prim panels on the Graph Algorithms card (sorted edges, union-find table, heap, accept/reject cues); main.css section 23 | Claude (algorithms + visualization-engineer agents) | 2026-12-03 13:57 PHT (merged to `main`) |
 | C28 | Learn & Quiz page (learn.html, content/topics.json): topic index, lessons, quizzes, progress in one localStorage key; nav entry + homepage card; main.css section 27 | Claude (quiz-challenges + learning-content agents) | 2026-12-03 13:56 PHT (merged to `main`) |
 | C25 | Algorithm Techniques: recursion, DP, greedy, backtracking modules (11 demos, 300 inputs each vs brute force) + techniques.html; main.css section 28 | Claude (algorithms + visualization-engineer agents) | 2026-11-27 02:36 (merged to `main`) |
 | C26 | Dijkstra (binary heap), Bellman-Ford (early exit, negative-cycle detection on raw edge lists), topological sort (Kahn + DFS) in `src/algorithms/shortest-paths.js`; 1,200 graphs vs Floyd-Warshall/reference; Graph Algorithms card on graph.html; main.css section 22 | Claude (algorithms agent) | 2026-11-27 02:33 (merged to `main`) |
