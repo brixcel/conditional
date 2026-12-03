@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lessons &amp; Quizzes - DSA Visualizer</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div class="page-container">
+        <header class="page-header">
+            <div class="badge" id="learnBadge">Lessons &amp; Quizzes</div>
+            <h1 class="page-title" id="learnTitle">Lessons &amp; Quizzes</h1>
+            <p class="page-desc" id="learnDesc">
+                Read a short lesson for each module, then check yourself with a quiz.
+                Your scores are kept in this browser only. There are no accounts.
+            </p>
+        </header>
+
+        <p class="learn-back" id="learnBack" hidden><a href="learn.html">&larr; All topics</a></p>
+
+        <div id="storageNotice" class="alert-banner alert-warning alert-live" hidden></div>
+        <div id="loadError" class="alert-banner alert-error alert-live" hidden></div>
+
+        <p class="learn-loading text-muted" id="learnLoading">Loading&hellip;</p>
+        <noscript><p class="alert-banner alert-warning learn-noscript">This page needs JavaScript to show lessons and quizzes.</p></noscript>
+
+        <!-- Topic index (no ?topic=) -->
+        <div id="indexView" hidden></div>
+
+        <!-- One topic (?topic=<id>) -->
+        <section class="card" id="lessonView" aria-labelledby="lessonHeading" hidden>
+            <div class="card-header">
+                <h2 class="card-title" id="lessonHeading">Lesson</h2>
+                <a class="btn btn-secondary" id="lessonPageLink" href="index.html" hidden>Open the visualizer</a>
+            </div>
+            <div id="lessonBody"></div>
+        </section>
+
+        <section class="card" id="quizView" aria-labelledby="quizHeading" hidden>
+            <div class="card-header">
+                <h2 class="card-title" id="quizHeading">Quiz</h2>
+            </div>
+            <div id="quizBody"></div>
+        </section>
+    </div>
+
+    <script src="shared.js"></script>
+    <script type="module" src="src/pages/learn-page.js"></script>
+</body>
+</html>

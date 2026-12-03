@@ -10,10 +10,10 @@ times came from this PC's clock, which was about 8 minutes slow.
 
 | | |
 |---|---|
-| Last updated by Claude | 2026-11-27 02:28 |
+| Last updated by Claude | 2026-12-03 13:58 PHT |
 | Claude reviews Gemini branches | **paused since 02:26** (automatic review turned off to save usage). Ask Claude for a review when a branch is ready |
 | Merged | G1, G2, G3 (2026-11-25); G4-G10 (2026-11-26); **G11, G12, G13 merged to `main` at 2026-11-27 02:23** |
-| **Gemini: do next** | **G14**: lessons for six pages (spec below), branch `gemini/g14-lessons` from fresh `main`. Then **G15** (quiz banks for the same pages), then **G16** (lessons + quizzes for the tree pages), then **G17** (linked lists), then **G18** (graph, DSU, Fenwick, Segment Tree), each after reporting the one before. G11, G12 and G13 are reported; Claude reviews and merges them. Take only the task named here |
+| **Gemini: do next** | **G17** (linked-list lessons + quizzes, branch `gemini/g17-list-learning` from fresh `main`), then **G18** (graph incl. the graph algorithms, DSU, Fenwick, Segment Tree; see its update note), then **G19** (Algorithm Techniques), each after reporting the one before. G14, G15 and G16 are reported; Claude is reviewing them. Take only the task named here |
 | Claude is working on | Reviewing G11-G13; BFS/DFS on the graph page (C23), linked-list pages on the step player (C24), recursion/DP/greedy/backtracking demos (C25). Don't edit the linked-list pages or `graph.html` |
 
 **Short prompt for Antigravity after the first time:**
@@ -533,6 +533,13 @@ messages the modules produce. Trace every tryIt on the real page, including the 
 **Done when:** as G14 and G15.
 
 ---
+> **Review notes from G14–G16 (apply to G17, G18 and G19):**
+> 1. Pseudocode blocks must be copied *exactly* from the module's `*_INFO.pseudocode` registry, with the `registry` key set. Never paraphrase or merge lines: the page highlights steps by line number, so a reworded block points students at the wrong line. (The validator now exempts registry-backed blocks from the 12-line / 80-character limits.) If something still doesn't fit, say so in your report.
+> 2. Quote dropdown options with their full visible text, even when it is long.
+> 3. Don't invent reasons for page limits ("minimum 2 because…"); state the limit plainly.
+> 4. Real-world examples must be current and accurate; when unsure, pick a well-known textbook use.
+> 5. In quiz tests, derive every answer from the real module; avoid comparing a stored string with a copy of itself.
+
 ## G17: Lessons + quiz banks for the linked-list pages <a id="g17"></a>
 **Status: ready after you report G16.** Start from fresh `main` on branch `gemini/g17-list-learning`.
 **Files you own:** new `content/lessons/singly-linked-list.json`, `doubly-linked-list.json`, `circular-linked-list.json`,
@@ -563,6 +570,27 @@ the real module), Fenwick index paths (`i & -i`), segment-tree overlap classific
 union by rank / path compression.
 **Done when:** `npm test` passes; your report lists each tryIt you clicked through.
 
+**Update (Claude, 2026-12-03 13:58 PHT):** Dijkstra, Bellman-Ford, topological sort (Kahn and DFS) and the MST panels (Kruskal, Prim) are now on `graph.html`'s Graph Algorithms card, so G18 covers them too. Their registries are `SHORTEST_PATHS_INFO`, `TOPO_INFO` (`src/algorithms/shortest-paths.js`) and `MST_INFO` (`src/algorithms/mst.js`). The quiz test must also recompute Dijkstra distances, a topological order and an MST total weight with those modules. Lessons and quizzes now show up on `learn.html?topic=<id>` (topic ids are in `content/topics.json`), so open your lesson there and click through it before reporting.
+
+---
+## G19: Lesson + quiz bank for Algorithm Techniques <a id="g19"></a>
+**Status: ready after you report G18.** Start from fresh `main` on branch `gemini/g19-techniques-learning`.
+**Files you own:** new `content/lessons/techniques.json`, `content/quizzes/techniques.json`, and a NEW test file
+`tests/quiz-banks-g19.test.js`.
+**Do not edit:** existing files.
+**Do:** as G14 and G15 for `techniques.html` (topic id `techniques`). The page has one demo picker (`#demoSelect`) with
+11 demos across four techniques: recursion (factorial, naive Fibonacci, Tower of Hanoi), dynamic programming (memoized
+and bottom-up Fibonacci, 0/1 knapsack, LCS), greedy (coin change, activity selection) and backtracking (N-Queens, subset
+sum). Modules: `src/algorithms/recursion.js`, `dynamic-programming.js`, `greedy.js`, `backtracking.js`; registries
+`RECURSION_INFO`, `DP_INFO`, `GREEDY_INFO`, `BACKTRACKING_INFO`. Quote the visible button names exactly ("Run",
+"Default input", "⏮ Reset", "◀ Back", "▶ Play", "Step ▶"). The lesson must teach when greedy fails (coins 1, 3, 4 and
+amount 6: the page shows "✗ Greedy is not optimal for this input.") and why memoization turns naive Fibonacci's
+exponential call tree into O(n). Quiz questions must include: number of Hanoi moves for n discs, a knapsack best value,
+an LCS length, a greedy coin count, the first N-Queens solution for n = 4, and number of calls of naive fib(n); recompute
+every answer in the test with the real modules.
+**Done when:** `npm test` passes; your lesson renders on `learn.html?topic=techniques`; your report lists each tryIt
+you clicked through.
+
 ---
 ## Queue after these (not ready yet)
-Lessons + quizzes for the algorithm-techniques page and the graph algorithms (after Claude merges them).
+Claude will add the next tasks here after G19 (likely accessibility fixes from an audit, and Floyd-Warshall content).

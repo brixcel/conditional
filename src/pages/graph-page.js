@@ -21,16 +21,43 @@ import {
     traceShortestPath,
     topologicalSort,
 } from "../algorithms/shortest-paths.js";
+import { MST_INFO, traceMst, parseMstStart } from "../algorithms/mst.js";
+import {
+    mstEdgeText,
+    mstEdgeKind,
+    dsuComponents,
+    kruskalEdgeRows,
+    primHeapSorted,
+    primVertexRows,
+} from "./graph-mst-view.js";
 
-/** Every option of #travAlgo: which module runs it and which registry entry describes it. */
+/**
+ * Every option of #travAlgo: which module runs it and which registry entry describes it.
+ * `needs`: graph mode the option requires (null = any). `cx`: complexity-table cells
+ * [adjacency list, adjacency matrix, extra space] when the registry has no timeList/timeMatrix.
+ */
 const ALGOS = Object.freeze({
     bfs: { family: "trav", info: GRAPH_TRAVERSAL_INFO.bfs },
     dfsIterative: { family: "trav", info: GRAPH_TRAVERSAL_INFO.dfsIterative },
     dfsRecursive: { family: "trav", info: GRAPH_TRAVERSAL_INFO.dfsRecursive },
     dijkstra: { family: "sp", info: SHORTEST_PATHS_INFO.dijkstra },
     bellmanFord: { family: "sp", info: SHORTEST_PATHS_INFO.bellmanFord },
-    topoKahn: { family: "topo", method: "kahn", info: TOPO_INFO.kahn },
-    topoDfs: { family: "topo", method: "dfs", info: TOPO_INFO.dfs },
+    topoKahn: { family: "topo", method: "kahn", needs: "directed", label: "Topological sort (Kahn)", info: TOPO_INFO.kahn },
+    topoDfs: { family: "topo", method: "dfs", needs: "directed", label: "Topological sort (DFS)", info: TOPO_INFO.dfs },
+    kruskal: {
+        family: "mst",
+        needs: "undirected",
+        label: "Minimum spanning tree (Kruskal)",
+        info: MST_INFO.kruskal,
+        cx: [MST_INFO.kruskal.complexity.sort, "O(V² + E log E) (scan matrix, then sort)", MST_INFO.kruskal.complexity.space],
+    },
+    prim: {
+        family: "mst",
+        needs: "undirected",
+        label: "Minimum spanning tree (Prim)",
+        info: MST_INFO.prim,
+        cx: [MST_INFO.prim.complexity.heap, "O(V²) with a key array instead of a heap", MST_INFO.prim.complexity.space],
+    },
 });
 const fmtDist = (d) => (d === Infinity ? "∞" : String(d));
 
@@ -124,6 +151,11 @@ const els = {
     travLegend: $("travLegend"),
     spLegend: $("spLegend"),
     topoLegend: $("topoLegend"),
+    mstLegend: $("mstLegend"),
+    travStatEdgesLabel: $("travStatEdgesLabel"),
+    travStatExtraBox: $("travStatExtraBox"),
+    travStatExtraLabel: $("travStatExtraLabel"),
+    travStatExtra: $("travStatExtra"),
     travHint: $("travHint"),
     travAlgoHint: $("travAlgoHint"),
     travSummary: $("travSummary"),
@@ -430,6 +462,8 @@ function traversalState(step) {
         current: step.vertex,
         edge: step.edge,
         relaxed: false,
+        edgeKind: null,
+        endpoints: new Set(),
         frontier: new Set(),
         visited: new Set(),
         orderIndex: new Map(),
@@ -485,6 +519,41 @@ function traversalState(step) {
             if (frame.visited.has(id)) note(id, isDijkstra ? "settled" : "reached");
             if (frame.frontier.has(id)) note(id, "in priority queue");
         }
+    } else if (family === "mst") {
+        frame.edgeKind = mstEdgeKind(step.type);
+        frame.current = step.edge ? null : step.vertex;
+        if (step.edge && frame.edgeKind) {
+            frame.endpoints.add(step.edge.from);
+            frame.endpoints.add(step.edge.to);
+        }
+        if (step.kind === "kruskal") {
+            // Edges already rejected earlier stay drawn thin dotted (skipped for good).
+            for (const r of kruskalEdgeRows(step, step.sortedEdges)) {
+                if (r.status === "rejected" && !r.current) addEdgeKey(frame.removedKeys, r.edge.from, r.edge.to, false);
+            }
+            const { label } = dsuComponents(step.dsu.parent, step.snapshot.vertices);
+            for (const id of step.snapshot.vertices) {
+                frame.badge.set(id, `set ${label[id]}`);
+                note(id, `in the set of ${label[id]}`);
+                if (step.roots && (id === step.roots.u || id === step.roots.v)) note(id, "root found by find");
+            }
+        } else {
+            frame.visited = new Set(step.visited);
+            frame.frontier = new Set(Object.keys(step.key).map(Number));
+            for (const id of step.snapshot.vertices) {
+                if (frame.visited.has(id)) {
+                    frame.badge.set(id, "tree");
+                    note(id, "in the tree");
+                } else if (frame.frontier.has(id)) {
+                    frame.badge.set(id, `key=${step.key[id]}`);
+                    note(id, `waiting, key ${step.key[id]}`);
+                } else {
+                    frame.badge.set(id, "key=∞");
+                    note(id, "not reached, key infinity");
+                }
+            }
+        }
+        for (const id of frame.endpoints) note(id, "end of the current edge");
     } else {
         frame.current = step.edge ? step.edge.from : step.vertex;
         frame.orderIndex = new Map(step.order.map((v, i) => [v, i + 1]));
@@ -534,7 +603,7 @@ function travVertexState(trav, id) {
     const classes = [];
     if (trav.visited.has(id)) classes.push("gr-trav-visited");
     if (trav.frontier.has(id)) classes.push("gr-trav-frontier");
-    if (id === trav.current) classes.push("gr-trav-current");
+    if (id === trav.current || trav.endpoints.has(id)) classes.push("gr-trav-current");
     if (trav.cycleVertices.has(id)) classes.push("gr-sp-cycle-vertex");
     const notes = trav.notes.get(id) ?? [];
     return { classes, note: notes.length ? ` (${notes.join(", ")})` : "" };
@@ -548,7 +617,9 @@ function travEdgeState(trav, u, v, directed) {
     return {
         isTree,
         isCheck,
-        isRelax: isCheck && trav.relaxed,
+        isRelax: isCheck && (trav.relaxed || trav.edgeKind === "accept"),
+        isReject: isCheck && trav.edgeKind === "reject",
+        isSkip: isCheck && trav.edgeKind === "skip",
         isRemoved: trav.removedKeys.has(key),
         isCycle: trav.cycleKeys.has(key),
     };
@@ -557,10 +628,16 @@ function travEdgeState(trav, u, v, directed) {
 /** Spoken suffix for an edge in the list / matrix views. */
 function travEdgeNote(trav, st) {
     let s = "";
-    if (st.isTree) s += trav.family === "sp" ? ", shortest-path tree edge" : ", tree edge";
-    if (st.isRemoved) s += ", removed";
+    const mst = trav.family === "mst";
+    if (st.isTree) s += trav.family === "sp" ? ", shortest-path tree edge" : mst ? ", MST edge" : ", tree edge";
+    if (st.isRemoved) s += mst ? ", rejected earlier" : ", removed";
     if (st.isCycle) s += ", on the cycle";
-    if (st.isCheck) s += st.isRelax ? ", just relaxed" : ", being checked";
+    if (st.isCheck) {
+        if (st.isReject) s += ", rejected: would form a cycle";
+        else if (st.isSkip) s += ", skipped: both ends already in the tree";
+        else if (st.isRelax) s += mst ? ", just accepted" : ", just relaxed";
+        else s += mst ? ", being considered" : ", being checked";
+    }
     return s;
 }
 
@@ -724,7 +801,7 @@ function renderSvgGraph(step) {
         let edgeClass = isAdded ? "hp-edge gr-edge gr-state-add" : "hp-edge gr-edge";
         let marker = isAdded ? "url(#gr-arrow-add)" : "url(#gr-arrow-default)";
         if (trav) {
-            const { isTree, isCheck, isRemoved, isCycle } = travEdgeState(trav, edge.from, edge.to, snap.directed);
+            const { isTree, isCheck, isRemoved, isCycle, isReject, isSkip } = travEdgeState(trav, edge.from, edge.to, snap.directed);
             edgeClass = "hp-edge gr-edge";
             if (isTree) {
                 edgeClass += " gr-trav-tree";
@@ -735,7 +812,11 @@ function renderSvgGraph(step) {
                 edgeClass += " gr-sp-cycle";
                 marker = "url(#gr-arrow-remove)";
             }
-            if (isCheck) {
+            if (isReject) {
+                edgeClass += " gr-mst-reject";
+            } else if (isSkip) {
+                edgeClass += " gr-mst-skip";
+            } else if (isCheck) {
                 edgeClass += isTree ? " gr-trav-active" : " gr-trav-check";
                 if (!isTree) marker = "url(#gr-arrow-compare)";
             }
@@ -1000,7 +1081,9 @@ function renderAdjacencyList(step, adjList) {
                     if (es.isTree) chipClass += " gr-trav-chip-tree";
                     if (es.isRemoved && !es.isCheck) chipClass += " gr-sp-chip-removed";
                     if (es.isCycle) chipClass += " gr-sp-chip-cycle";
-                    if (es.isCheck) chipClass += " gr-trav-chip-check";
+                    if (es.isReject) chipClass += " gr-mst-chip-reject";
+                    else if (es.isSkip) chipClass += " gr-sp-chip-removed";
+                    else if (es.isCheck) chipClass += " gr-trav-chip-check";
                     travNote = travEdgeNote(trav, es);
                 }
                 slot.chip.className = chipClass;
@@ -1163,7 +1246,9 @@ function renderAdjacencyMatrix(step, { ids, matrix }) {
             let travNote = "";
             if (trav && val !== null) {
                 const es = travEdgeState(trav, u, v, snap.directed);
-                if (es.isCheck) cls = "gr-trav-cell-check";
+                if (es.isReject) cls = "gr-mst-cell-reject";
+                else if (es.isSkip) cls = "gr-sp-cell-removed";
+                else if (es.isCheck) cls = "gr-trav-cell-check";
                 else if (es.isCycle) cls = "gr-sp-cell-cycle";
                 else if (es.isTree) cls = "gr-trav-cell-tree";
                 else if (es.isRemoved) cls = "gr-sp-cell-removed";
@@ -1241,7 +1326,7 @@ function updateBuildPseudocode(step) {
 
 /* ---------- Traversal state panel (queue / stack, call stack, visit order) ---------- */
 
-function chipList(listEl, values, emptyText, srLabel, extraClass = () => "") {
+function chipList(listEl, values, emptyText, srLabel, extraClass = () => "", markFirst = true) {
     if (values.length === 0) {
         const li = document.createElement("li");
         li.className = "gr-adj-empty-item";
@@ -1253,7 +1338,7 @@ function chipList(listEl, values, emptyText, srLabel, extraClass = () => "") {
         ...values.map((text, i) => {
             const li = document.createElement("li");
             const extra = extraClass(i);
-            li.className = (i === 0 ? "gr-adj-chip mono gr-trav-chip-first" : "gr-adj-chip mono") + (extra ? ` ${extra}` : "");
+            li.className = (markFirst && i === 0 ? "gr-adj-chip mono gr-trav-chip-first" : "gr-adj-chip mono") + (extra ? ` ${extra}` : "");
             const vis = document.createElement("span");
             vis.setAttribute("aria-hidden", "true");
             vis.textContent = text;
@@ -1272,7 +1357,38 @@ function renderVertexTable(step, trav) {
     const target = step.edge ? step.edge.to : null;
     let headers;
     let rowFor;
-    if (step.family === "sp") {
+    if (step.family === "mst" && step.kind === "kruskal") {
+        const { label } = dsuComponents(step.dsu.parent, ids);
+        els.spTableCaption.textContent = "Union-find table (parent / rank; a root is its own parent)";
+        headers = ["Vertex", "parent", "rank", "Set (smallest member)", "Note"];
+        rowFor = (v) => {
+            const notes = [];
+            if (step.dsu.parent[v] === v) notes.push("root");
+            const isRootU = step.roots !== null && v === step.roots.u;
+            const isRootV = step.roots !== null && v === step.roots.v;
+            if (isRootU && isRootV) notes.push(`← find(${step.edge.from}) = find(${step.edge.to})`);
+            else if (isRootU) notes.push(`← find(${step.edge.from})`);
+            else if (isRootV) notes.push(`← find(${step.edge.to})`);
+            return {
+                cells: [String(step.dsu.parent[v]), String(step.dsu.rank[v]), String(label[v]), notes.join(" ") || "—"],
+                changed: false,
+                current: isRootU || isRootV,
+            };
+        };
+    } else if (step.family === "mst") {
+        const rows = new Map(primVertexRows(step, ids).map((r) => [r.vertex, r]));
+        els.spTableCaption.textContent = "Prim keys (cheapest known edge from the tree to each waiting vertex)";
+        headers = ["Vertex", "Status", "key", "via (tree end)"];
+        rowFor = (v) => {
+            const r = rows.get(v);
+            const isEnd = trav.endpoints.has(v) || v === trav.current;
+            return {
+                cells: [r.status + (isEnd ? " ← current" : ""), r.key, r.via],
+                changed: (step.type === "push" || step.type === "update") && v === step.vertex,
+                current: isEnd,
+            };
+        };
+    } else if (step.family === "sp") {
         const isDijkstra = step.kind === "dijkstra";
         const settledIndex = new Map(step.settled.map((v, i) => [v, i + 1]));
         els.spTableCaption.textContent = `Distance table from source ${step.source} (∞ = not reached yet)`;
@@ -1374,12 +1490,82 @@ function showLegend(which) {
     els.travLegend.classList.toggle("gr-hidden", which !== "trav");
     els.spLegend.classList.toggle("gr-hidden", which !== "sp");
     els.topoLegend.classList.toggle("gr-hidden", which !== "topo");
+    els.mstLegend.classList.toggle("gr-hidden", which !== "mst");
     els.buildLegend.classList.toggle("gr-hidden", which !== "build");
 }
 
 function bellmanPassText(step, n) {
     if (step.pass !== null) return `${step.pass} / ${Math.max(0, n - 1)}`;
     return step.type === "start" || step.type === "init" ? "—" : "check";
+}
+
+/** Kruskal: sorted edges, components, MST edges. Prim: heap, keys, MST edges. */
+function renderMstPanel(step, trav, n) {
+    renderVertexTable(step, trav);
+    const edgeChips = (edges) => edges.map(mstEdgeText);
+    els.travFrontierRow.classList.remove("gr-hidden");
+    els.travCallRow.classList.remove("gr-hidden");
+    els.travOrderRow.classList.remove("gr-hidden");
+    els.travOrderLabel.textContent = `MST edges (total weight ${step.totalWeight})`;
+    chipList(els.travOrder, edgeChips(step.treeEdges), "none yet", (t, i) => `MST edge ${i + 1}: ${t}`, () => "gr-trav-chip-tree", false);
+    if (step.edge) {
+        els.travStatCurrent.textContent = mstEdgeText(step.edge);
+    }
+    els.travStatComponentLabel.textContent = "Total weight";
+    els.travStatComponent.textContent = String(step.totalWeight);
+
+    if (step.kind === "kruskal") {
+        const rows = kruskalEdgeRows(step, step.sortedEdges);
+        els.travFrontierLabel.textContent = "Sorted edges (▶ = current position)";
+        chipList(
+            els.travFrontier,
+            rows.map((r) => `${r.current ? "▶ " : ""}${mstEdgeText(r.edge)} ${r.status === "waiting" ? "" : r.tag.replace(/^▶ /, "")}`.trim()),
+            "no edges",
+            (t, i) => `edge ${i + 1}: ${mstEdgeText(rows[i].edge)}, ${rows[i].status}${rows[i].current ? ", current position" : ""}`,
+            (i) => {
+                const r = rows[i];
+                const cls = [];
+                if (r.current) cls.push("gr-mst-chip-current");
+                if (r.status === "accepted") cls.push("gr-trav-chip-tree");
+                if (r.status === "rejected") cls.push("gr-mst-chip-reject");
+                if (r.status === "not needed") cls.push("gr-sp-chip-removed");
+                return cls.join(" ");
+            },
+            false,
+        );
+        const { groups } = dsuComponents(step.dsu.parent, step.snapshot.vertices);
+        els.travCallLabel.textContent = `Components (${groups.length})`;
+        chipList(els.travCallStack, groups.map((g) => `{${g.join(", ")}}`), "none",
+            (t, i) => `component ${i + 1}: vertices ${groups[i].join(", ")}`, () => "", false);
+        els.travStatVisitedLabel.textContent = "Components";
+        els.travStatVisited.textContent = String(step.components);
+        els.travStatEdgesLabel.textContent = "Edges considered";
+        els.travStatEdges.textContent = `${step.considered} / ${step.sortedEdges.length}`;
+        els.travStatExtraLabel.textContent = "Accepted / rejected";
+        els.travStatExtra.textContent = `${step.accepted} / ${step.rejected}`;
+        return;
+    }
+
+    const heap = primHeapSorted(step.heap);
+    els.travFrontierLabel.textContent = "Heap (weight, vertex), min first";
+    chipList(
+        els.travFrontier,
+        heap.map((h) => `(${h.weight}, ${h.vertex}) via ${h.from}${h.stale ? " stale" : ""}`),
+        "empty",
+        (t, i) => `${i === 0 ? "minimum: " : ""}vertex ${heap[i].vertex} by edge ${heap[i].from}–${heap[i].vertex} weight ${heap[i].weight}` +
+            (heap[i].stale ? ", stale entry that will be skipped" : ""),
+        (i) => (heap[i].stale ? "gr-sp-chip-stale" : ""),
+    );
+    const keyIds = Object.keys(step.key).map(Number).sort((a, b) => step.key[a] - step.key[b] || a - b);
+    els.travCallLabel.textContent = "Keys of waiting vertices";
+    chipList(els.travCallStack, keyIds.map((v) => `${v}: ${step.key[v]}`), "none waiting",
+        (t, i) => `vertex ${keyIds[i]} key ${step.key[keyIds[i]]}`, () => "", false);
+    els.travStatVisitedLabel.textContent = "In tree";
+    els.travStatVisited.textContent = `${step.visited.length} / ${n}`;
+    els.travStatEdgesLabel.textContent = "Edges examined";
+    els.travStatEdges.textContent = String(step.edgesExamined);
+    els.travStatExtraLabel.textContent = "Heap pushes / pops";
+    els.travStatExtra.textContent = `${step.pushes} / ${step.pops}`;
 }
 
 function renderTraversalPanel(step) {
@@ -1398,6 +1584,13 @@ function renderTraversalPanel(step) {
     els.spTableWrap.classList.toggle("gr-hidden", family === "trav");
     els.travStatAlgo.textContent = info.short;
     els.travStatCurrent.textContent = trav.current === null ? "—" : String(trav.current);
+    els.travStatEdgesLabel.textContent = "Edges checked";
+    els.travStatExtraBox.classList.toggle("gr-hidden", family !== "mst");
+
+    if (family === "mst") {
+        renderMstPanel(step, trav, n);
+        return;
+    }
 
     if (family === "trav") {
         els.travFrontierRow.classList.remove("gr-hidden");
@@ -1901,32 +2094,31 @@ function handleClear() {
     notify(res.steps[0].message, "info");
 }
 
-const TOPO_OPTION_LABELS = { topoKahn: "Topological sort (Kahn)", topoDfs: "Topological sort (DFS)" };
-
 /**
  * Enable only the algorithms that apply to the current graph mode and explain why inline.
- * Topological sort needs a directed graph; "All components" and the start vertex only
- * apply to some algorithms.
+ * Topological sort needs a directed graph; minimum spanning trees need an undirected one.
  */
 function syncTraversalInputs() {
     const directed = els.directedToggle.checked;
     const weighted = els.weightedToggle.checked;
+    const mode = directed ? "directed" : "undirected";
     let switched = false;
     for (const opt of els.travAlgo.options) {
-        if (!Object.hasOwn(TOPO_OPTION_LABELS, opt.value)) continue;
-        opt.disabled = !directed;
-        opt.textContent = directed ? TOPO_OPTION_LABELS[opt.value] : `${TOPO_OPTION_LABELS[opt.value]}: needs a directed graph`;
-        if (!directed && opt.selected) {
-            switched = true;
-        }
+        const a = ALGOS[opt.value];
+        if (!a || !a.needs) continue;
+        const ok = a.needs === mode;
+        opt.disabled = !ok;
+        opt.textContent = ok ? a.label : `${a.label}: needs ${a.needs === "directed" ? "a directed" : "an undirected"} graph`;
+        if (!ok && opt.selected) switched = true;
     }
+    const was = switched ? ALGOS[els.travAlgo.value].label : null;
     if (switched) els.travAlgo.value = "bfs";
 
     const algo = ALGOS[els.travAlgo.value];
     const family = algo.family;
     els.travAll.disabled = family !== "trav";
     if (family !== "trav") els.travAll.checked = false;
-    const startOff = family === "topo" || (family === "trav" && els.travAll.checked);
+    const startOff = family === "topo" || els.travAlgo.value === "kruskal" || (family === "trav" && els.travAll.checked);
     els.travStart.disabled = startOff;
     if (startOff) {
         els.travStart.setAttribute("aria-invalid", "false");
@@ -1934,9 +2126,11 @@ function syncTraversalInputs() {
     }
 
     const notes = [];
-    if (switched) notes.push("Switched to BFS because topological sort needs a directed graph.");
+    if (switched) notes.push(`Switched to BFS because ${was} does not apply to a ${mode} graph.`);
     if (!directed) {
         notes.push("Topological sort is off: an undirected edge points both ways, so neither endpoint can come first. Turn on Directed to use it.");
+    } else {
+        notes.push("Minimum spanning tree is off: Kruskal and Prim need an undirected graph (the directed version is a different problem, the minimum arborescence). Turn off Directed to use them.");
     }
     if (family === "sp") {
         notes.push(weighted ? "Edge weights are the costs (1–99, never negative)." : "Unweighted graph: every edge costs 1.");
@@ -1945,6 +2139,11 @@ function syncTraversalInputs() {
         }
     } else if (family === "topo") {
         notes.push("Topological sort uses every vertex, so the start vertex is not used.");
+    } else if (family === "mst") {
+        if (!weighted) notes.push("Unweighted graph: every edge counts as weight 1.");
+        notes.push(els.travAlgo.value === "kruskal"
+            ? "Kruskal works on the whole edge list, so the start vertex is not used; a disconnected graph gives a spanning forest."
+            : "Prim grows one tree from the start vertex; on a disconnected graph it covers only that component.");
     }
     if (family !== "trav") notes.push("“All components” only applies to BFS / DFS.");
     els.travAlgoHint.textContent = notes.join(" ");
@@ -1959,8 +2158,8 @@ function handleTraverse(e) {
     if (!algo) return;
     const all = algo.family === "trav" && els.travAll.checked;
     let start = null;
-    if (!all && algo.family !== "topo") {
-        const parsed = parseStartVertex(els.travStart.value, graph);
+    if (!all && algo.family !== "topo" && kind !== "kruskal") {
+        const parsed = algo.family === "mst" ? parseMstStart(els.travStart.value, graph) : parseStartVertex(els.travStart.value, graph);
         if (!parsed.ok) {
             notify(parsed.error, "error");
             els.travStart.setAttribute("aria-invalid", "true");
@@ -1976,6 +2175,7 @@ function handleTraverse(e) {
     let res;
     if (algo.family === "trav") res = traceTraversal(kind, graph, start, { allComponents: all });
     else if (algo.family === "sp") res = traceShortestPath(kind, graph, start);
+    else if (algo.family === "mst") res = traceMst(kind, graph, start);
     else res = topologicalSort(graph, algo.method);
 
     // A topological sort that finds a cycle is ok:false but still has steps to replay.
@@ -1992,6 +2192,7 @@ function handleTraverse(e) {
         kind,
         mode: algo.family === "trav" ? res.value.mode : "single",
         source: start,
+        sortedEdges: kind === "kruskal" ? res.value.sortedEdges : null,
         snapshot,
         operation: "traversal",
         vertexIds: s.vertex === null ? [] : [s.vertex],
@@ -2014,6 +2215,13 @@ function handleTraverse(e) {
     } else if (algo.family === "sp") {
         const dists = snapshot.vertices.map((v) => `${v}: ${fmtDist(value.dist[v])}`).join(", ");
         summary = `${info.short} from ${start}: distances ${dists}.`;
+    } else if (algo.family === "mst") {
+        summary = `${info.short}: ${value.edgeCount} ${value.edgeCount === 1 ? "edge" : "edges"}, total weight ${value.totalWeight}` +
+            (value.isSpanningTree
+                ? "."
+                : kind === "kruskal"
+                    ? ` (spanning forest of ${value.componentCount} components).`
+                    : ` (covers only ${value.covered.join(", ")}; not reached: ${value.uncovered.join(", ")}).`);
     } else {
         summary = `${info.short}: order ${value.order.join(", ")}.`;
     }
@@ -2124,13 +2332,13 @@ cxBody.replaceChildren(
 
 const travCxBody = $("travCxTable");
 travCxBody.replaceChildren(
-    ...Object.values(ALGOS).map(({ family, info }) => {
+    ...Object.values(ALGOS).map(({ family, info, cx }) => {
         const tr = document.createElement("tr");
         const th = document.createElement("th");
         th.scope = "row";
         th.textContent = info.name;
         const space = family === "trav" ? `${info.complexity.space} (${info.frontierName} + visited)` : info.complexity.space;
-        const cells = [info.complexity.timeList, info.complexity.timeMatrix, space].map((text) => {
+        const cells = (cx ?? [info.complexity.timeList, info.complexity.timeMatrix, space]).map((text) => {
             const td = document.createElement("td");
             td.textContent = text;
             return td;
