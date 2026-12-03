@@ -108,8 +108,8 @@
                 <h2 class="card-title">Graph Algorithms</h2>
             </div>
             <p class="concept-body" id="travSummary">
-                Run a traversal (BFS, DFS), a shortest-path algorithm (Dijkstra, Bellman-Ford) or a topological
-                sort on the graph above and replay every step below. Ties always go to the smallest vertex ID;
+                Run a traversal (BFS, DFS), a shortest-path algorithm (Dijkstra, Bellman-Ford), a topological
+                sort or a minimum spanning tree (Kruskal, Prim) on the graph above and replay every step below. Ties always go to the smallest vertex ID;
                 directed graphs follow out-edges only.
             </p>
             <form class="control-section" id="travForm" novalidate>
@@ -130,6 +130,10 @@
                             <optgroup label="Topological sort (directed graphs only)">
                                 <option value="topoKahn">Topological sort (Kahn)</option>
                                 <option value="topoDfs">Topological sort (DFS)</option>
+                            </optgroup>
+                            <optgroup label="Minimum spanning tree (undirected graphs only)">
+                                <option value="kruskal">Minimum spanning tree (Kruskal)</option>
+                                <option value="prim">Minimum spanning tree (Prim)</option>
                             </optgroup>
                         </select>
                     </div>
@@ -261,6 +265,15 @@
                     <span><i class="sw gr-sw-sp-removed"></i> Edge already removed by Kahn (thin dotted, faded)</span>
                     <span><i class="sw gr-sw-sp-cycle"></i> Cycle edge (thick dotted line, &ldquo;cycle&rdquo; badge)</span>
                 </div>
+                <div class="bar-legend gr-legend gr-hidden" id="mstLegend" aria-hidden="true">
+                    <span><i class="sw gr-sw-trav-current"></i> Ends of the current edge (extra outer ring / double border)</span>
+                    <span><i class="sw gr-sw-trav-visited"></i> In the tree (Prim) (thick solid ring)</span>
+                    <span><i class="sw gr-sw-trav-frontier"></i> Waiting with a key (Prim) (dashed ring, key=w badge)</span>
+                    <span><i class="sw gr-sw-trav-tree"></i> MST edge (thick solid; extra thick when just accepted)</span>
+                    <span><i class="sw gr-sw-trav-check"></i> Edge being considered (dashed line)</span>
+                    <span><i class="sw gr-sw-mst-reject"></i> Rejected: would form a cycle (dash-dot line, &ldquo;&#x2717; rejected&rdquo; tag)</span>
+                    <span><i class="sw gr-sw-sp-removed"></i> Skipped / earlier rejected (thin dotted, faded)</span>
+                </div>
             </div>
 
             <div class="grid-2 gr-views-grid">
@@ -319,8 +332,9 @@
                     <div><span>Algorithm</span><strong id="travStatAlgo">&mdash;</strong></div>
                     <div><span>Current</span><strong id="travStatCurrent">&mdash;</strong></div>
                     <div><span id="travStatVisitedLabel">Visited</span><strong id="travStatVisited">0</strong></div>
-                    <div><span>Edges checked</span><strong id="travStatEdges">0</strong></div>
+                    <div><span id="travStatEdgesLabel">Edges checked</span><strong id="travStatEdges">0</strong></div>
                     <div><span id="travStatComponentLabel">Component</span><strong id="travStatComponent">&mdash;</strong></div>
+                    <div class="gr-hidden" id="travStatExtraBox"><span id="travStatExtraLabel">Extra</span><strong id="travStatExtra">&mdash;</strong></div>
                 </div>
             </div>
 

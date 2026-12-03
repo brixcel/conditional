@@ -5161,3 +5161,58 @@ input:disabled, select:disabled {
 .gr-sp-table-wrap.gr-hidden {
     display: none;
 }
+
+/* --------------------------------------------------------------------------
+   23. Minimum Spanning Tree (C27b)
+   Kruskal / Prim replay on graph.html. Reuses section 21/22 states (MST edges =
+   .gr-trav-tree, considered = .gr-trav-check, skipped = .gr-sp-removed-style,
+   stale heap entries = .gr-sp-chip-stale). Adds the rejected edge and the
+   current sorted-edge position. Non-colour cues: rejected = dash-dot line plus
+   the text tag "rejected (cycle)", skipped = thin dotted + faded, current
+   position = double border plus a "▶" glyph in the chip text.
+   -------------------------------------------------------------------------- */
+.gr-edge.gr-mst-reject {
+    stroke: var(--danger);
+    stroke-width: 3.6;
+    stroke-dasharray: 9 3 2 3;
+}
+
+.gr-edge.gr-mst-skip {
+    stroke: var(--border-strong);
+    stroke-width: 2;
+    stroke-dasharray: 2 4;
+    opacity: 0.7;
+}
+
+.gr-adj-chip.gr-mst-chip-reject {
+    border-color: var(--danger);
+    border-style: dashed;
+    border-width: 2px;
+    opacity: 0.8;
+}
+
+.gr-adj-chip.gr-mst-chip-current {
+    border-color: var(--bar-compare);
+    border-style: double;
+    border-width: 4px;
+    font-weight: 700;
+}
+
+.gr-matrix td.gr-mst-cell-reject {
+    background: var(--danger-subtle);
+    color: var(--text-primary);
+    border-color: var(--danger);
+    border-style: dashed;
+    border-width: 2px;
+    font-weight: 700;
+}
+
+.gr-sw-mst-reject {
+    height: 0;
+    border-radius: 0;
+    border-top: 3px dashed var(--danger);
+}
+
+.stat-grid > div.gr-hidden {
+    display: none;
+}
