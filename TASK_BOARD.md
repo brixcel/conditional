@@ -25,6 +25,7 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Done
 | ID | Task | Owner | Date |
 |---|---|---|---|
+| C31 | Final regression sweep (22 pages × 1280/375 × light/dark, main action replayed to the end, quizzes run to the score screen: no bugs) + PROJECT_CONTEXT, CHANGELOG, roadmap refreshed | Claude (qa-engineer agent, Sonnet) | 2026-12-03 14:56 PHT (merged to `main`) |
 | G18 | Lessons + quiz banks: graph (incl. BFS/DFS, Dijkstra, Bellman-Ford, topo sort, Kruskal/Prim), DSU, Fenwick, Segment Tree; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |
 | G17 | Lessons + quiz banks: singly, doubly, circular linked list; review fixes applied by Claude at merge | Gemini (reviewed by qa-engineer + learning-content + Claude) | 2026-12-03 14:44 PHT (merged to `main`) |
 | C30 | Accessibility audit (22 pages, light/dark, 375px, reduced motion, autoplay) + fixes: discarded-bar text contrast, `--control-border` 3:1 for inputs/selects/secondary buttons, `DSA_UI.markInvalid` on the 7 linear/list pages, 44px Modules button and slider hit area (`tests/a11y-c30.test.js`) | Claude (accessibility-performance agent, Sonnet) | 2026-12-03 14:33 PHT (merged to `main`) |
