@@ -19,6 +19,7 @@
     { "id": "fenwick-tree", "title": "Fenwick Tree (BIT)", "page": "fenwick-tree.html", "category": "Advanced Structures" },
     { "id": "segment-tree", "title": "Segment Tree", "page": "segment-tree.html", "category": "Advanced Structures" },
     { "id": "sorting", "title": "Sorting Algorithms", "page": "sorting.html", "category": "Algorithms" },
-    { "id": "searching", "title": "Searching Algorithms", "page": "searching.html", "category": "Algorithms" }
+    { "id": "searching", "title": "Searching Algorithms", "page": "searching.html", "category": "Algorithms" },
+    { "id": "techniques", "title": "Algorithm Techniques", "page": "techniques.html", "category": "Algorithms" }
   ]
 }
