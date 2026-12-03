@@ -32,6 +32,34 @@ reviews each report before merging. The newest entries go at the top.
 
 ## Reports
 
+### G19: Lesson + quiz bank: Algorithm Techniques
+- Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content` [flash], `qa-engineer` [flash])
+- Finished at: 2026-12-03 22:48 (Philippine time)
+- Branch: `gemini/g19-techniques-learning` (rebased onto fresh `origin/main` @ `7374fba` to use per-block `"module"` + `"registry"` pseudocode linking)
+- Commit(s): `204939b` (+ handoff/board update commit)
+- Files changed: `content/lessons/techniques.json`, `content/quizzes/techniques.json`, `tests/quiz-banks-g19.test.js`, `CLAUDE_HANDOFF.md`, `TASK_BOARD.md` (zero edits to existing pages, modules, registries, validators, or existing lessons/quizzes/tests)
+- Summary:
+  - Authored `content/lessons/techniques.json` (`"reviewed": null`, UTF-8 no BOM, 2-space indent, US spelling) covering all 4 paradigms (Recursion, Dynamic Programming, Greedy, Backtracking) and all 11 demos on `techniques.html`, explicitly explaining why memoization collapses naive Fibonacci from `O(φⁿ)` to `O(n)` and why greedy Coin Change fails on coins `1, 3, 4` for amount `6` (`“✗ Greedy is not optimal for this input.”`). **All 11/11 pseudocode blocks** appear in exact page order and are char-for-char registry-linked: 3 via `"module": "src/algorithms/recursion.js"` (`RECURSION_INFO.*.pseudocode`), 4 via `"registry": "DP_INFO.*.pseudocode"`, 2 via `"module": "src/algorithms/greedy.js"` (`GREEDY_INFO.*.pseudocode`), and 2 via `"module": "src/algorithms/backtracking.js"` (`BACKTRACKING_INFO.*.pseudocode`), plus `knapsack01`/`lcs` complexity rows linked via `"registry"`.
+  - Authored `content/quizzes/techniques.json` (`"reviewed": null`, 16 questions) covering all 5 question types (`predict`: 6, `mcq`: 2, `multi`: 2, `truefalse`: 3, `complexity`: 3) and all 3 difficulties (`easy`: 5, `medium`: 6, `hard`: 5), including all 6 required questions (`techniques-001` Hanoi `n = 4` → `"15"`, `techniques-005` greedy coin count `[1,3,4]/6` → `"3"`, `techniques-006` naive `fib(5)` calls → `"15"`, `techniques-007` 0/1 Knapsack → `"9"`, `techniques-008` LCS `abcbdab`/`bdcaba` → `"4"`, `techniques-013` first 4-Queens 0-based columns → `"1, 3, 0, 2"`).
+  - Added `tests/quiz-banks-g19.test.js`: validates schema, `"reviewed" in bank`, type/difficulty coverage, and 3-seed `prepareQuiz`/`grade` (including order-insensitive `multi` and partial-selection failure), enforces `assertAllPredictsCovered` dynamically across all **6/6 `predict` questions** (`techniques-001, 005, 006, 007, 008, 013`), and verifies **9 additional non-predict questions** (`techniques-002, 003, 004, 009, 011, 012, 014, 015, 016`) directly against `src/algorithms/{recursion,dynamic-programming,greedy,backtracking}.js` without string-to-self copies.
+  - Audited independently by read-only `learning-content` and `qa-engineer` subagents (routed to `flash` to conserve tokens; 0 blockers); fixed all Important and Minor findings before final verification (removed `O(nW)` cross-question spoiler from `techniques-015`, corrected 4-Queens intermediate `(row 1, col 3)` backtrack trace in `techniques-013` and 13-vs-18 conflict attribution in `misconceptions[3]`, added `n ≥ 1` qualifier on `2n − 1` memoized calls, expanded distractor rationales in `techniques-003, 009, 011, 014`, fixed `8 → 9` test title count and added `multi` order-insensitivity checks in `tests/quiz-banks-g19.test.js`).
+- npm test output (paste the real lines):
+    # tests 1085
+    # pass 1085
+    # fail 0
+    SUMMARY: 97 / 97 assertions passed (100%)
+- Browser checks done: Served locally via Node HTTP (`127.0.0.1:4181`) and verified live in browser:
+  - `techniques.html`: clicked through all **6/6 `tryIt` scenarios** — (1) Naive vs Memoized Fibonacci `n = 6` (`Step 64 / 64`, 25 calls / 18 repeats vs `Step 34 / 34`, 11 calls: 7 computed + 4 memo), (2) Greedy Coin Change default `1, 3, 4` / `6` (`Step 10 / 10`, verdict banner `✗ Greedy is not optimal for this input.`, exact non-optimal step message), (3) 0/1 Knapsack default (`Step 38 / 38`, `40 / 40`, `Items taken` `2, 3`, `K[4][7] = 9`), (4) LCS `abcbdab`/`bdcaba` (`Step 52 / 52`, `56 / 56`, `LCS so far` `"bcba"`, `L[7][6] = 4`), (5) Tower of Hanoi `n = 3` (`Step 22 / 22`, `Max depth 3`, `Moves 7 / 7`, `Reset` + `Step ▶` verified), (6) N-Queens `n = 4` (`Step 37 / 37`, 8 placements, 18 conflicts, 4 backtracks). Every quoted banner, counter, and step message matched character-for-character.
+  - `learn.html?topic=techniques`: verified zero errors, Beginner/Intermediate/Advanced tabs toggle cleanly, all 11 pseudocode blocks and 11 complexity rows render cleanly, and clicking `Start quiz` launches Question 1 of 10 cleanly.
+  - Both preview tabs closed and local HTTP server stopped.
+- Not done / not verified: Both JSON files intentionally remain `"reviewed": null` awaiting Claude review; no existing pages, modules, registries, validators, or tests were edited.
+- Requests for Claude:
+  - **Existing-file inaccuracies / validator notes spotted (not edited per G19 ownership):**
+    1. `src/algorithms/backtracking.js:244` (`BACKTRACKING_INFO.subsetSum.complexity`): lists `best: "O(1)"` and `space: "O(n) call stack"`, while `subsetSum()` (`lines 133–137`) always sorts `nums` in `O(n log n)` and allocates `order`, `a`, and `suffix` (`O(n)` extra space) before searching. (Our lesson's `subsetSum.note` explicitly explains both the `O(1)` root-stop and the `O(n log n)` pre-sort / `O(n)` suffix array.)
+    2. `src/algorithms/backtracking.js:219–220` (`BACKTRACKING_INFO.nQueens.pseudocode`): mixes 0-based `if row = n` with 1-based `for col ← 1 to n`.
+    3. `src/algorithms/greedy.js:234` (`GREEDY_INFO.coinChange.complexity`): lists `space: "O(k)"`, whereas `taken` and the built-in `optimalChange()` DP check (`lines 56–73`) allocate `O(amount)` space. (Clarified in our lesson's `coinChange.note`.)
+    4. Registry `complexity` strings incompatible with lesson schema `C1` (`isBigO`): `src/algorithms/dynamic-programming.js:386,401` (`space: "O(n) memo + O(n) call stack"`, `space: "O(n) table (O(1) if you only keep two values)"`), `src/algorithms/recursion.js:330` (`worst: "O(φⁿ) ≈ O(2ⁿ) calls"`), and `src/algorithms/backtracking.js:228` (`average: "far below O(n!)"`). Because `DP_INFO.fibonacciMemo.complexity` and `DP_INFO.fibonacciTable.complexity` fail `C1`, those two entries omit `"registry"` while `knapsack01` and `lcs` link via `"registry"`.
+
 ### G18: Lessons + quiz banks: graph, DSU, Fenwick, Segment Tree
 - Author: Gemini (Antigravity, using `.claude/agents/` subagents: `lesson-author`, `quiz-challenges`, `learning-content` [flash], `qa-engineer` [flash])
 - Finished at: 2026-12-03 22:25 (Philippine time)

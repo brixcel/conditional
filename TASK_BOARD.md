@@ -13,13 +13,13 @@ Owners: **Claude** (Claude Code), **Gemini** (Antigravity), or an agent name.
 ## Ready (pick up next)
 | ID | Task | Owner | Files owned | Spec |
 |---|---|---|---|---|
-| G19 | Lesson + quiz bank: Algorithm Techniques | Gemini | new content files, `tests/quiz-banks-g19.test.js` | GEMINI_HANDOFF.md#g19 (after G18) |
 
 **File conflicts to respect:** Gemini adds new files and appends one new section at the end of `main.css`; Claude edits shared files (`shared.js`, `index.html`, `src/core/*`) and merges one `main.css` append at a time.
 
 ## Review
 | ID | Task | Owner | Branch | Reviewer |
 |---|---|---|---|---|
+| G19 | Lesson + quiz bank: Algorithm Techniques | Gemini | `gemini/g19-techniques-learning` | Claude |
 | G10 | Graph representation module + `layoutCircle` + 3-view page | Gemini | `gemini/g10-graph` | Claude |
 
 ## Done
