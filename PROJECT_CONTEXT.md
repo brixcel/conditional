@@ -6,6 +6,17 @@ with the code, the code wins, so fix this file.
 
 Last updated: 2026-11-25 (Claude Code, foundation pass)
 
+## Token budget (read this first)
+- Read only the section you need: search for a heading instead of reading
+  whole files. `docs/archive/` holds old reports and specs; open it only when a
+  task names it.
+- Pick the cheapest agent that fits: `chores` (Haiku) for checklists,
+  Sonnet agents for pages, tests, audits and content, Opus agents
+  (`orchestrator`, `algorithms`, `data-structures`) only for planning and hard logic.
+- Brief a subagent with the exact files and acceptance criteria; it starts
+  without this conversation, so do not make it rediscover the repo.
+- Paste test summary lines, not full logs. Reports follow the template only.
+
 ## What it is
 An interactive Data Structures & Algorithms learning site for University of
 Rizal System – Antipolo Campus students.
