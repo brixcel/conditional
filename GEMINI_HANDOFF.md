@@ -42,6 +42,21 @@ times came from this PC's clock, which was about 8 minutes slow.
 > Never claim a check you did not run. If something is unclear, write the
 > question in your report rather than guessing.
 
+## Model routing (save tokens)
+Run the main Antigravity agent on **Gemini Neon**. It plans, owns the branch, writes
+the hard logic (`src/structures/`, `src/algorithms/`) and the final report. Hand
+everything else to a cheaper subagent, using the `.claude/agents/` role files:
+
+| Work | Model | Agent roles |
+|---|---|---|
+| Plan, hard module logic, tricky bugs, final review of your own diff | Neon (main) | `data-structures`, `algorithms` |
+| Page controllers, renderers, tests, a11y/QA audits, lesson and quiz drafts | Hydrogen or Argon | `visualization-engineer`, `qa-engineer`, `accessibility-performance`, `ui-ux-designer`, `learning-content`, `quiz-challenges` |
+| Running `npm test`, grep counts, CSS class lists, board/handoff edits | Flash | `chores` |
+
+Ignore the `model:` line in the role files; it is for Claude Code. Give a subagent
+the exact files and acceptance criteria, not the whole repo. If a cheaper model's
+work fails `npm test` twice, move that piece up one tier.
+
 ## Rules for every task
 - **One task per branch.** Never edit a file another open task owns (see `TASK_BOARD.md`).
 - **Never edit** `shared.js`, `index.html`, `package.json`, `src/core/*` or

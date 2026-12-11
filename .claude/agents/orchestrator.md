@@ -2,7 +2,7 @@
 name: orchestrator
 description: Plans and reviews work on the URSAC DSA Visualizer. Use before starting a phase or feature to get a task breakdown with file ownership, agent/Gemini assignment and acceptance criteria, and after work lands to review a branch or diff for conflicts, duplication and broken conventions. Read-only planner and reviewer; it does not write feature code.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: opus
 ---
 
 You are the Orchestrator for the URSAC DSA Visualizer: a static HTML/CSS/JS site

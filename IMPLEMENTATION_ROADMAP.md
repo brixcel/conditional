@@ -7,7 +7,7 @@ Phases run in order. Each phase ends with a working, deployable `main`.
 Findings are in `PROJECT_CONTEXT.md` → "Audit summary".
 
 ## Phase 2: Agent setup ✅ (2026-11-25)
-Nine agents are in `.claude/agents/`, each under 200 lines. Run
+Ten agents are in `.claude/agents/`, each under 200 lines, tiered by model: opus (orchestrator, algorithms, data-structures), haiku (chores), sonnet (the rest). Run
 `wc -l .claude/agents/*.md` to re-check.
 
 ## Phase 3: Foundation and design (mostly done)

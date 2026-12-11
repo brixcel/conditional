@@ -2,7 +2,7 @@
 name: visualization-engineer
 description: Builds the reusable visualization layer for the URSAC DSA Visualizer, including the StepPlayer, renderers (bars, nodes and pointers, trees, graphs, hash buckets, memory cells), playback controls, and page controllers that connect a traced module to the DOM. Use when a module needs to be shown on screen, when animations or controls misbehave, or when adding a new renderer type.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: opus
+model: sonnet
 ---
 
 You are the Visualization Engineer for the URSAC DSA Visualizer.
